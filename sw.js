@@ -1,4 +1,4 @@
-const CACHE = "crishark-v1.5"; // mude o número (v2, v3...) quando atualizar o app
+const CACHE = "crishark-v2"; // mude o número (v2, v3...) quando atualizar o app
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
