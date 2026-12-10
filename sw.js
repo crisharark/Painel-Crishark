@@ -1,5 +1,5 @@
-const CACHE = "crishark-v2"; // mude o número (v2, v3...) quando atualizar o app
-const SHELL = ["./", "./index.html", "./manifest.json", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
+const CACHE = "crishark-v3"; // mude o número (v4, v5...) quando atualizar o app
+const SHELL = ["/Painel-Crishark/", "/Painel-Crishark/index.html", "/Painel-Crishark/manifest.json", "/Painel-Crishark/icon-180.png", "/Painel-Crishark/icon-192.png", "/Painel-Crishark/icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -23,8 +23,8 @@ self.addEventListener("fetch", (e) => {
   if (req.mode === "navigate") {
     e.respondWith(
       fetch(req)
-        .then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put("./index.html", copy)); return res; })
-        .catch(() => caches.match("./index.html"))
+        .then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put("/Painel-Crishark/index.html", copy)); return res; })
+        .catch(() => caches.match("/Painel-Crishark/index.html"))
     );
     return;
   }

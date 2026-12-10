@@ -3,9 +3,10 @@
   "short_name": "Crishark",
   "description": "Assinar e renomear imagens, presets de personagens, prompts, controle de vendas e dado de roteiro.",
   "lang": "pt-BR",
-"start_url": "/Painel-Crishark/index.html",
+  "start_url": "/Painel-Crishark/index.html",
   "scope": "/Painel-Crishark/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#170b28",
   "theme_color": "#170b28",
   "icons": [
