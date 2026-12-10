@@ -371,6 +371,22 @@
       }
       .icon-action:hover, .icon-action:focus-visible { border-color: var(--danger); background: var(--surface-2); }
       .icon-action svg { flex: 0 0 auto; }
+      /* hover padronizado: lápis de editar e lixeira usam o mesmo efeito */
+      .icon-action.edit-sale:hover, .icon-action.edit-sale:focus-visible,
+      .icon-action.del:hover, .icon-action.del:focus-visible,
+      .icon-action.barcode-btn:hover, .icon-action.barcode-btn:focus-visible { border-color: var(--danger); background: var(--surface-2); }
+      /* ---------- CNPJs / notas fiscais ---------- */
+      .mei-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 16px; }
+      @media (max-width: 640px) { .mei-cards { grid-template-columns: 1fr; } }
+      .mei-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface-2); }
+      .mei-card .mei-name { font-weight: 700; }
+      .mei-card .mei-cnpj { font-family: "IBM Plex Mono", monospace; font-size: .85rem; color: var(--accent2); }
+      .barcode-text { font-family: "IBM Plex Mono", monospace; font-size: 1rem; word-break: break-all; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+      /* ---------- ordem do menu (arrastar) ---------- */
+      .nav-btn.dragging { opacity: .45; }
+      .nav-btn.drag-over { outline: 2px dashed var(--accent); outline-offset: -2px; }
+      .menu-order-row { display: flex; align-items: center; gap: 8px; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+      .menu-order-row .mo-name { flex: 1; }
       .sale-check { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
       .buyer-link { color: var(--accent2); text-decoration: none; font-weight: 600; }
       .buyer-link:hover, .buyer-link:focus-visible { color: var(--accent); text-decoration: underline; }
@@ -585,13 +601,17 @@
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
             Analytics
           </button>
-          <button class="nav-btn" type="button" data-nav="dice">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/></svg>
-            Dado do roteiro
-          </button>
           <button class="nav-btn" type="button" data-nav="subscriptions">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             Subscriptions
+          </button>
+          <button class="nav-btn" type="button" data-nav="invoices">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+            CNPJs / Notas
+          </button>
+          <button class="nav-btn" type="button" data-nav="dice">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/></svg>
+            Dado do roteiro
           </button>
           <button class="nav-btn" type="button" data-nav="config">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2" fill="var(--surface)"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.2" fill="var(--surface)"/></svg>
@@ -935,6 +955,120 @@
             </div>
           </section>
 
+          <!-- ================= CNPJS / NOTAS ================= -->
+          <section class="view" id="view-invoices" hidden>
+            <div class="wrap">
+              <span class="script">CNPJs / Notas</span>
+              <h2 class="view-title">Notas fiscais</h2>
+              <p class="lede">As notas que você emite pelo contador pra justificar os saques do DeviantArt, agrupadas por mês — o mês mais recente vem primeiro, igual às vendas. O <strong>código de barras</strong> fica guardado no ícone da linha: clique pra ver ou editar. Qualquer edição ou exclusão aqui <strong>pede confirmação</strong>. As notas entram no backup .json junto com todo o resto.</p>
+
+              <div class="mei-cards">
+                <div class="mei-card">
+                  <div class="mei-name">69.478.560 CRISTIAN LAZARO DA SILVA</div>
+                  <div class="mei-cnpj">CNPJ 69.478.560/0001-52</div>
+                </div>
+                <div class="mei-card">
+                  <div class="mei-name">69.478.817 DOMINIQUE FERNANDA PLACIDIO MENDONCA PEDROZO</div>
+                  <div class="mei-cnpj">CNPJ 69.478.817/0001-76</div>
+                </div>
+              </div>
+
+              <div class="sales-summary" id="invSummary">
+                <div><span class="lbl">Notas no período</span><span class="big-num" id="invCount">0</span></div>
+                <div><span class="lbl">Total R$</span><span class="val" id="invTotal">R$ 0,00</span></div>
+              </div>
+
+              <div class="filters-row">
+                <div class="field">
+                  <label for="invSearch">Buscar por nota</label>
+                  <input class="text-input" id="invSearch" type="text" placeholder="Nº da nota" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="invFrom">De</label>
+                  <input class="date-input" type="date" id="invFrom" />
+                </div>
+                <div class="field">
+                  <label for="invTo">Até</label>
+                  <input class="date-input" type="date" id="invTo" />
+                </div>
+                <div class="field">
+                  <label for="invMeiFilter">CNPJ / MEI</label>
+                  <select class="btn" id="invMeiFilter" style="width:100%; min-height:44px">
+                    <option value="">Todos</option>
+                    <option value="cris">Cristian Lazaro da Silva</option>
+                    <option value="dom">Dominique Fernanda Placidio Mendonca Pedrozo</option>
+                  </select>
+                </div>
+              </div>
+
+              <details class="fold">
+                <summary><span>+ Adicionar nota</span><span class="chev">›</span></summary>
+                <div class="fold-body">
+                  <p class="hint">Lançamento manual de uma nota. O código de barras é opcional aqui — dá pra adicionar depois clicando no ícone da linha.</p>
+                  <form class="form-grid" id="invForm">
+                    <div class="two" style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+                      <div class="field">
+                        <label for="invDate">Data</label>
+                        <input class="date-input" type="date" id="invDate" required />
+                      </div>
+                      <div class="field">
+                        <label for="invNumber">Número da nota</label>
+                        <input class="text-input" id="invNumber" type="text" required autocomplete="off" placeholder="Ex.: 000123" />
+                      </div>
+                    </div>
+                    <div class="two" style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+                      <div class="field">
+                        <label for="invMei">CNPJ / MEI</label>
+                        <select class="btn" id="invMei" style="width:100%">
+                          <option value="cris">Cristian Lazaro da Silva — 69.478.560/0001-52</option>
+                          <option value="dom">Dominique Fernanda Placidio Mendonca Pedrozo — 69.478.817/0001-76</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label for="invAmount">Valor (R$)</label>
+                        <input class="num-input" type="number" id="invAmount" min="0" step="0.01" required placeholder="0.00" />
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label for="invBarcode">Código de barras</label>
+                      <input class="text-input mono" id="invBarcode" type="text" autocomplete="off" placeholder="Cole o código de barras da nota (opcional)" />
+                    </div>
+                    <div class="row-actions">
+                      <button class="btn btn-primary" type="submit">Adicionar nota</button>
+                    </div>
+                  </form>
+                </div>
+              </details>
+
+              <details class="fold">
+                <summary><span>Importar notas (CSV / planilha do contador)</span><span class="chev">›</span></summary>
+                <div class="fold-body">
+                  <p class="hint">Escolha o arquivo que o contador mandar (CSV). O painel lê as colunas e <strong>já preenche tudo sozinho</strong> — data, número, valor, CNPJ e código de barras quando vier no arquivo. Confira na prévia: nota com o <strong>mesmo número e mesmo CNPJ</strong> que já existe é marcada como “Já existe” e não entra de novo. Se precisar corrigir alguma depois de importar, edite a nota pelo lápis da linha.</p>
+                  <div class="row-actions">
+                    <button class="btn" type="button" id="invCsvPickBtn">Escolher arquivo…</button>
+                    <input type="file" id="invCsvFile" accept=".csv,.tsv,.txt,text/csv" hidden />
+                    <span class="mono" id="invCsvStatus" style="font-size:.82rem; color:var(--ink-soft)"></span>
+                  </div>
+                  <div id="invImportWrap" hidden>
+                    <div class="sale-table-wrap" style="margin-top:12px">
+                      <table class="sales">
+                        <thead><tr><th>Data</th><th>Nº da nota</th><th>CNPJ / MEI</th><th class="num">Valor R$</th><th>Código de barras</th><th>Situação</th></tr></thead>
+                        <tbody id="invImportBody"></tbody>
+                      </table>
+                    </div>
+                    <div class="row-actions" style="margin-top:12px">
+                      <button class="btn btn-primary" type="button" id="invImportBtn">Importar as novas</button>
+                      <button class="btn" type="button" id="invImportCancelBtn">Descartar prévia</button>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <div id="invoicesList"></div>
+              <p class="empty-note" id="invoicesEmpty">Nenhuma nota lançada ainda. Adicione a primeira no formulário acima ou importe o arquivo do contador.</p>
+            </div>
+          </section>
+
           <!-- ================= DADO ================= -->
           <section class="view" id="view-dice" hidden>
             <div class="wrap">
@@ -1126,6 +1260,13 @@
                   </div>
                 </div>
               </details>
+              <details class="fold">
+                <summary><span>Ordem do menu</span><span class="chev">›</span></summary>
+                <div class="fold-body">
+                  <p class="hint">Arraste os botões do menu lateral pra cima ou pra baixo pra organizar do seu jeito — ou use as setinhas aqui. A ordem fica salva no backup .json.</p>
+                  <div id="menuOrderList"></div>
+                </div>
+              </details>
 
               <details class="fold">
                 <summary><span>Ícone do app (tela inicial)</span><span class="chev">›</span></summary>
@@ -1194,7 +1335,7 @@
               <details class="fold">
                 <summary><span>Backup: exportar / importar / apagar</span><span class="chev">›</span></summary>
                 <div class="fold-body">
-                  <p class="hint">O backup é um arquivo só (.json) com personagens, prompts, vendas, assinantes manuais, cores, ícone e a senha. Fluxo da noite: terminou o turno → exporta → joga no seu Drive → apaga daqui. Na noite seguinte: importa e continua. Sem exportar (e com o backup automático desligado), ao fechar a página tudo se perde — é de propósito, pra não deixar rastro no PC compartilhado.</p>
+                  <p class="hint">O backup é um arquivo só (.json) com personagens, prompts, vendas, notas fiscais, assinantes manuais, cores, ícone, ordem do menu e a senha. Fluxo da noite: terminou o turno → exporta → joga no seu Drive → apaga daqui. Na noite seguinte: importa e continua. Sem exportar (e com o backup automático desligado), ao fechar a página tudo se perde — é de propósito, pra não deixar rastro no PC compartilhado.</p>
                   <div class="row-actions">
                     <button class="btn btn-primary" type="button" id="exportBtn">Exportar backup (.json)</button>
                     <button class="btn" type="button" id="importBtn">Importar backup…</button>
@@ -2203,6 +2344,56 @@
     
     </script>
 
+    <div class="modal-backdrop" id="barcodeModal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="barcodeTitle" style="max-width:520px">
+        <h3 id="barcodeTitle">Código de barras</h3>
+        <p id="barcodeMeta" style="margin:0 0 10px; color:var(--ink-soft); font-size:.86rem"></p>
+        <p class="barcode-text" id="barcodeText"></p>
+        <div class="row-actions" style="justify-content:flex-end">
+          <button class="btn" type="button" id="barcodeCopyBtn">Copiar código</button>
+          <button class="btn" type="button" id="barcodeEditBtn">Editar</button>
+          <button class="btn btn-primary" type="button" id="barcodeCloseBtn">Fechar</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop" id="editInvoiceModal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="editInvoiceTitle" style="max-width:520px">
+        <h3 id="editInvoiceTitle">Editar nota</h3>
+        <form class="form-grid" id="editInvoiceForm">
+          <div class="two" style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+            <div class="field">
+              <label for="eiDate">Data</label>
+              <input class="date-input" type="date" id="eiDate" required />
+            </div>
+            <div class="field">
+              <label for="eiNumber">Número da nota</label>
+              <input class="text-input" id="eiNumber" type="text" required autocomplete="off" />
+            </div>
+          </div>
+          <div class="two" style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+            <div class="field">
+              <label for="eiMei">CNPJ / MEI</label>
+              <select class="btn" id="eiMei" style="width:100%">
+                <option value="cris">Cristian Lazaro da Silva — 69.478.560/0001-52</option>
+                <option value="dom">Dominique Fernanda Placidio Mendonca Pedrozo — 69.478.817/0001-76</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="eiAmount">Valor (R$)</label>
+              <input class="num-input" type="number" id="eiAmount" min="0" step="0.01" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="eiBarcode">Código de barras</label>
+            <input class="text-input mono" id="eiBarcode" type="text" autocomplete="off" />
+          </div>
+          <div class="row-actions" style="justify-content:flex-end">
+            <button class="btn" type="button" id="editInvoiceCancel">Cancelar</button>
+            <button class="btn btn-primary" type="submit">Salvar alterações</button>
+          </div>
+        </form>
+      </div>
+    </div>
     <script>
       (function () {
         "use strict";
@@ -2212,7 +2403,8 @@
 
         var DEFAULT_SETTINGS = {
           bg: "#170b28", surface: "#241239", accent: "#f7d117",
-          accent2: "#22d3ee", ink: "#f2eee3", fontScale: 100, rate: 5, autoLocal: false
+          accent2: "#22d3ee", ink: "#f2eee3", fontScale: 100, rate: 5, autoLocal: false,
+          menuOrder: ["sign", "rename", "presets", "prompts", "sales", "analytics", "subscriptions", "invoices", "dice", "config"]
         };
 
         function seedCharacters() {
@@ -2311,6 +2503,7 @@
             characters: seedCharacters(),
             prompts: seedPrompts(),
             sales: ensureKnownSubSale([]),
+            invoices: [],
             manualSubs: [],
             customIcon: null,
             lastDiceId: null
@@ -2406,6 +2599,7 @@
             prompts: Array.isArray(data.prompts) ? data.prompts : fresh.prompts,
             sales: ensureKnownSubSale((Array.isArray(data.sales) ? data.sales : []).map(normalizeSale)),
             manualSubs: (Array.isArray(data.manualSubs) ? data.manualSubs : []).map(normalizeManualSub),
+            invoices: (Array.isArray(data.invoices) ? data.invoices : []).map(normalizeInvoice).filter(function (x) { return !!x; }),
             customIcon: data.customIcon || null,
             lastDiceId: data.lastDiceId || null
           };
@@ -2634,12 +2828,13 @@
         function showView(name) {
           var view = name;
           if (name === "sign" || name === "rename") view = "sign";
-          ["sign", "presets", "prompts", "sales", "analytics", "dice", "subscriptions", "config"].forEach(function (v) {
+          ["sign", "presets", "prompts", "sales", "analytics", "dice", "subscriptions", "invoices", "config"].forEach(function (v) {
             $("view-" + v).hidden = v !== view;
           });
           if (name === "sales") renderSales();
           if (name === "analytics") renderAnalytics();
           if (name === "subscriptions") renderSubscriptions();
+          if (name === "invoices") renderInvoices();
           document.querySelectorAll(".nav-btn").forEach(function (b) {
             b.classList.toggle("active", b.getAttribute("data-nav") === name);
           });
@@ -2651,6 +2846,76 @@
         document.querySelectorAll(".nav-btn").forEach(function (b) {
           b.addEventListener("click", function () { showView(b.getAttribute("data-nav")); });
         });
+
+        /* ---------------- ordem do menu (arrastar + setinhas) ---------------- */
+        var MENU_LABELS = { sign: "Assinar imagens", rename: "Renomear originais", presets: "Presets", prompts: "Prompts", sales: "Vendas", analytics: "Analytics", subscriptions: "Subscriptions", invoices: "CNPJs / Notas", dice: "Dado do roteiro", config: "Configuração" };
+        var DEFAULT_MENU_ORDER = ["sign", "rename", "presets", "prompts", "sales", "analytics", "subscriptions", "invoices", "dice", "config"];
+        function menuOrder() {
+          var o = Array.isArray(DB.settings.menuOrder) ? DB.settings.menuOrder.slice() : [];
+          DEFAULT_MENU_ORDER.forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); });
+          return o.filter(function (k) { return DEFAULT_MENU_ORDER.indexOf(k) >= 0; });
+        }
+        function renderMenuOrderList() {
+          var list = $("menuOrderList"); if (!list) return;
+          var order = menuOrder();
+          list.innerHTML = "";
+          order.forEach(function (k, i) {
+            var row = document.createElement("div");
+            row.className = "menu-order-row";
+            row.innerHTML = '<span class="mo-name">' + (i + 1) + ". " + esc(MENU_LABELS[k] || k) + '</span>' +
+              '<button class="btn btn-small" type="button" data-mo="up"' + (i === 0 ? " disabled" : "") + '>↑</button>' +
+              '<button class="btn btn-small" type="button" data-mo="down"' + (i === order.length - 1 ? " disabled" : "") + '>↓</button>';
+            row.querySelector('[data-mo="up"]').addEventListener("click", function () {
+              var o = menuOrder(); var t = o[i - 1]; o[i - 1] = o[i]; o[i] = t; saveMenuOrder(o);
+            });
+            row.querySelector('[data-mo="down"]').addEventListener("click", function () {
+              var o = menuOrder(); var t = o[i + 1]; o[i + 1] = o[i]; o[i] = t; saveMenuOrder(o);
+            });
+            list.appendChild(row);
+          });
+        }
+        function applyMenuOrder() {
+          var aside = $("sidebar"); if (!aside) return;
+          var order = menuOrder();
+          var btns = {};
+          aside.querySelectorAll(".nav-btn").forEach(function (b) { btns[b.getAttribute("data-nav")] = b; });
+          var foot = aside.querySelector(".side-foot");
+          order.forEach(function (k) { if (btns[k]) aside.insertBefore(btns[k], foot); });
+          renderMenuOrderList();
+        }
+        function saveMenuOrder(order) {
+          DB.settings.menuOrder = order.slice();
+          markDirty();
+          applyMenuOrder();
+        }
+        document.querySelectorAll(".nav-btn").forEach(function (b) {
+          b.setAttribute("draggable", "true");
+          b.addEventListener("dragstart", function (e) {
+            e.dataTransfer.setData("text/plain", b.getAttribute("data-nav"));
+            e.dataTransfer.effectAllowed = "move";
+            b.classList.add("dragging");
+          });
+          b.addEventListener("dragend", function () {
+            b.classList.remove("dragging");
+            document.querySelectorAll(".nav-btn.drag-over").forEach(function (x) { x.classList.remove("drag-over"); });
+          });
+          b.addEventListener("dragover", function (e) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; b.classList.add("drag-over"); });
+          b.addEventListener("dragleave", function () { b.classList.remove("drag-over"); });
+          b.addEventListener("drop", function (e) {
+            e.preventDefault();
+            b.classList.remove("drag-over");
+            var dragged = e.dataTransfer.getData("text/plain");
+            var target = b.getAttribute("data-nav");
+            if (!dragged || dragged === target) return;
+            var order = menuOrder();
+            if (order.indexOf(dragged) < 0 || order.indexOf(target) < 0) return;
+            order.splice(order.indexOf(dragged), 1);
+            order.splice(order.indexOf(target), 0, dragged);
+            saveMenuOrder(order);
+            appToast("Ordem do menu salva — exporte o backup pra ela valer nas próximas noites.");
+          });
+        });
+        applyMenuOrder();
 
         /* ---------------- configurações / tema ---------------- */
 
@@ -4158,6 +4423,300 @@
           box.scrollIntoView({ behavior: "smooth", block: "nearest" });
         });
 
+        /* ---------------- CNPJs / notas fiscais ---------------- */
+        // Notas emitidas pelo contador pra justificar os saques do DA.
+        // Sem cliente e sem status pago/pendente, por decisão do Cris.
+        var INVOICE_MEIS = [
+          { key: "cris", name: "69.478.560 CRISTIAN LAZARO DA SILVA", cnpj: "69.478.560/0001-52" },
+          { key: "dom", name: "69.478.817 DOMINIQUE FERNANDA PLACIDIO MENDONCA PEDROZO", cnpj: "69.478.817/0001-76" }
+        ];
+        function meiByKey(k) { var f = null; INVOICE_MEIS.forEach(function (m) { if (m.key === k) f = m; }); return f; }
+        function meiKeyFromCnpj(raw) {
+          var digits = String(raw || "").replace(/\D/g, "");
+          var found = null;
+          INVOICE_MEIS.forEach(function (m) { if (m.cnpj.replace(/\D/g, "") === digits) found = m.key; });
+          return found;
+        }
+        function meiShort(k) {
+          var m = meiByKey(k);
+          if (!m) return "—";
+          return (k === "cris" ? "Cristian L. da Silva" : "Dominique F. P. M. Pedrozo") + " · " + m.cnpj;
+        }
+        function normalizeInvoice(x) {
+          if (!x || !String(x.number || "").trim()) return null;
+          var mei = x.mei || meiKeyFromCnpj(x.cnpj) || "cris";
+          return { id: x.id || uid("inv"), date: x.date || todayISO(), number: String(x.number).trim(), mei: mei, amount: roundMoney(x.amount), barcode: String(x.barcode || "").trim(), edited: !!x.edited };
+        }
+        function invoiceKey(inv) { return (inv.number || "").trim().toLowerCase() + "|" + (inv.mei || ""); }
+        function invoiceMonthLabel(ym) {
+          var p = ym.split("-");
+          var months = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+          return months[parseInt(p[1], 10) - 1] + " de " + p[0];
+        }
+        var editingInvoiceId = null;
+        var invImportPending = [];
+        var invBarcodeId = null;
+
+        function filteredInvoices() {
+          var q = $("invSearch") ? $("invSearch").value.trim().toLowerCase() : "";
+          var from = $("invFrom") ? $("invFrom").value : "";
+          var to = $("invTo") ? $("invTo").value : "";
+          var mei = $("invMeiFilter") ? $("invMeiFilter").value : "";
+          return (DB.invoices || []).slice()
+            .sort(function (a, b) {
+              if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+              return String(b.number || "").localeCompare(String(a.number || ""));
+            })
+            .filter(function (inv) {
+              if (q && String(inv.number || "").toLowerCase().indexOf(q) < 0) return false;
+              if (from && inv.date < from) return false;
+              if (to && inv.date > to) return false;
+              if (mei && inv.mei !== mei) return false;
+              return true;
+            });
+        }
+
+        function renderInvoices() {
+          var rows = filteredInvoices();
+          var list = $("invoicesList");
+          if (!list) return;
+          list.innerHTML = "";
+          var total = rows.reduce(function (acc, inv) { return acc + (parseFloat(inv.amount) || 0); }, 0);
+          $("invCount").textContent = rows.length;
+          $("invTotal").textContent = fmtBRL(total);
+          var byMonth = {};
+          rows.forEach(function (inv) { var m = String(inv.date || "").slice(0, 7); (byMonth[m] = byMonth[m] || []).push(inv); });
+          Object.keys(byMonth).sort().reverse().forEach(function (month) {
+            var mRows = byMonth[month];
+            var mTotal = mRows.reduce(function (acc, inv) { return acc + (parseFloat(inv.amount) || 0); }, 0);
+            var det = document.createElement("details");
+            det.className = "fold";
+            det.open = true;
+            det.innerHTML = '<summary><span class="day-head"><span>' + esc(invoiceMonthLabel(month)) + '</span>' +
+              '<span class="day-total">' + mRows.length + (mRows.length === 1 ? " nota" : " notas") + " · " + fmtBRL(mTotal) + '</span></span><span class="chev">›</span></summary>';
+            var body = document.createElement("div");
+            body.className = "fold-body";
+            var wrap = document.createElement("div");
+            wrap.className = "sale-table-wrap";
+            var table = document.createElement("table");
+            table.className = "sales";
+            table.innerHTML = "<thead><tr><th>Data</th><th>Nº da nota</th><th>CNPJ / MEI</th><th class='num'>Valor R$</th><th>Código de barras</th><th></th></tr></thead>";
+            var tbody = document.createElement("tbody");
+            mRows.forEach(function (inv) {
+              var tr = document.createElement("tr");
+              tr.innerHTML = "<td>" + esc(fmtDateBR(inv.date)) + "</td><td class='mono'>" + esc(inv.number) + "</td><td>" + esc(meiShort(inv.mei)) + "</td>" +
+                '<td class="num">' + fmtBRL(parseFloat(inv.amount) || 0) + "</td>" +
+                '<td><button type="button" class="icon-action barcode-btn" aria-label="Ver código de barras" title="Ver / editar código de barras"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="4" y2="18"/><line x1="8" y1="6" x2="8" y2="18" stroke-width="3"/><line x1="12" y1="6" x2="12" y2="18"/><line x1="16" y1="6" x2="16" y2="18" stroke-width="3"/><line x1="20" y1="6" x2="20" y2="18"/></svg></button></td>' +
+                '<td><span class="sale-actions">' +
+                '<button type="button" class="icon-action edit-sale" aria-label="Editar nota" title="Editar nota"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>' +
+                '<button type="button" class="icon-action del" aria-label="Excluir nota" title="Excluir nota"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>' +
+                "</span></td>";
+              tr.querySelector(".barcode-btn").addEventListener("click", function () { openBarcode(inv); });
+              tr.querySelector(".edit-sale").addEventListener("click", function () { openInvoiceEdit(inv); });
+              tr.querySelector(".del").addEventListener("click", function () {
+                askConfirm("Excluir esta nota?", "Nota nº " + inv.number + " · " + fmtDateBR(inv.date) + " · " + fmtBRL(parseFloat(inv.amount) || 0) + ". Essa ação não pode ser desfeita sem importar um backup.", "Excluir nota", function () {
+                  DB.invoices = (DB.invoices || []).filter(function (x) { return x.id !== inv.id; });
+                  markDirty();
+                  renderInvoices();
+                  appToast("Nota excluída.");
+                });
+              });
+              tbody.appendChild(tr);
+            });
+            table.appendChild(tbody);
+            wrap.appendChild(table);
+            body.appendChild(wrap);
+            det.appendChild(body);
+            list.appendChild(det);
+          });
+          $("invoicesEmpty").classList.toggle("visible", rows.length === 0);
+        }
+
+        /* ---- código de barras: ver / copiar / editar ---- */
+        function openBarcode(inv) {
+          invBarcodeId = inv.id;
+          var m = meiByKey(inv.mei);
+          $("barcodeMeta").textContent = "Nota nº " + inv.number + " · " + fmtDateBR(inv.date) + " · " + (m ? m.cnpj : "");
+          $("barcodeText").textContent = inv.barcode ? inv.barcode : "Sem código de barras lançado pra esta nota.";
+          $("barcodeCopyBtn").disabled = !inv.barcode;
+          $("barcodeModal").hidden = false;
+        }
+        function closeBarcode() { invBarcodeId = null; $("barcodeModal").hidden = true; }
+        $("barcodeCloseBtn").addEventListener("click", closeBarcode);
+        $("barcodeModal").addEventListener("click", function (e) { if (e.target === $("barcodeModal")) closeBarcode(); });
+        $("barcodeCopyBtn").addEventListener("click", function () {
+          var inv = null;
+          (DB.invoices || []).forEach(function (x) { if (x.id === invBarcodeId) inv = x; });
+          if (inv && inv.barcode) copyText(inv.barcode, "Código de barras copiado.");
+        });
+        $("barcodeEditBtn").addEventListener("click", function () {
+          var inv = null;
+          (DB.invoices || []).forEach(function (x) { if (x.id === invBarcodeId) inv = x; });
+          closeBarcode();
+          if (inv) openInvoiceEdit(inv, true);
+        });
+
+        /* ---- editar nota (sempre com confirmação ao salvar) ---- */
+        function closeInvoiceEdit() { editingInvoiceId = null; $("editInvoiceModal").hidden = true; }
+        function openInvoiceEdit(inv, focusBarcode) {
+          if (!inv) return;
+          editingInvoiceId = inv.id;
+          $("eiDate").value = inv.date || todayISO();
+          $("eiNumber").value = inv.number || "";
+          $("eiMei").value = inv.mei || "cris";
+          $("eiAmount").value = (parseFloat(inv.amount) || 0).toFixed(2);
+          $("eiBarcode").value = inv.barcode || "";
+          $("editInvoiceModal").hidden = false;
+          setTimeout(function () { var f = focusBarcode ? $("eiBarcode") : $("eiDate"); if (f) f.focus(); }, 30);
+        }
+        $("editInvoiceCancel").addEventListener("click", closeInvoiceEdit);
+        $("editInvoiceModal").addEventListener("click", function (e) { if (e.target === $("editInvoiceModal")) closeInvoiceEdit(); });
+        $("editInvoiceForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (!editingInvoiceId) return;
+          var target = null;
+          (DB.invoices || []).forEach(function (x) { if (x.id === editingInvoiceId) target = x; });
+          if (!target) { closeInvoiceEdit(); return; }
+          var nd = $("eiDate").value || target.date;
+          var nn = $("eiNumber").value.trim();
+          var nm = $("eiMei").value;
+          var na = roundMoney(parseFloat($("eiAmount").value) || 0);
+          var nb = $("eiBarcode").value.trim();
+          askConfirm("Salvar alterações na nota?", "Nota nº " + nn + " · " + fmtDateBR(nd) + " · " + fmtBRL(na) + ". Confere os dados antes de salvar.", "Salvar alterações", function () {
+            target.date = nd; target.number = nn; target.mei = nm; target.amount = na; target.barcode = nb; target.edited = true;
+            markDirty();
+            closeInvoiceEdit();
+            renderInvoices();
+            appToast("Nota editada.");
+          });
+        });
+
+        /* ---- adicionar nota manual ---- */
+        $("invForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var inv = normalizeInvoice({
+            date: $("invDate").value || todayISO(),
+            number: $("invNumber").value,
+            mei: $("invMei").value,
+            amount: parseFloat($("invAmount").value) || 0,
+            barcode: $("invBarcode").value
+          });
+          if (!inv) { appToast("Informe o número da nota."); return; }
+          var dup = (DB.invoices || []).some(function (x) { return invoiceKey(x) === invoiceKey(inv); });
+          if (dup) { appToast("Essa nota já existe pra esse CNPJ — confira o número."); return; }
+          DB.invoices = DB.invoices || [];
+          DB.invoices.unshift(inv);
+          markDirty();
+          $("invForm").reset();
+          renderInvoices();
+          appToast("Nota adicionada.");
+        });
+
+        /* ---- importar notas (CSV do contador) ---- */
+        function invColIndex(header) {
+          var idx = { date: -1, number: -1, cnpj: -1, amount: -1, barcode: -1 };
+          header.forEach(function (h, i) {
+            var t = String(h || "").toLowerCase().replace(/[áàâã]/g, "a").replace(/[éê]/g, "e").replace(/[í]/g, "i").replace(/[óôõ]/g, "o").replace(/[ú]/g, "u").replace(/[^a-z0-9 ]/g, " ").trim();
+            if (idx.date < 0 && /(^| )data( |$)/.test(t)) idx.date = i;
+            else if (idx.number < 0 && /(numero|nota|nf)/.test(t)) idx.number = i;
+            else if (idx.cnpj < 0 && /cnpj/.test(t)) idx.cnpj = i;
+            else if (idx.amount < 0 && /(valor|total)/.test(t)) idx.amount = i;
+            else if (idx.barcode < 0 && /(codigo|barra)/.test(t)) idx.barcode = i;
+          });
+          return idx;
+        }
+        function invParseFile(text) {
+          var rows = parseCSV(text);
+          if (!rows.length) return [];
+          var idx = invColIndex(rows[0]);
+          var hasHeader = idx.date >= 0 || idx.number >= 0 || idx.amount >= 0;
+          var start = hasHeader ? 1 : 0;
+          if (!hasHeader) idx = { date: 0, number: 1, cnpj: 2, amount: 3, barcode: 4 };
+          var out = [];
+          for (var r = start; r < rows.length; r++) {
+            var row = rows[r];
+            var num = idx.number >= 0 ? String(row[idx.number] || "").trim() : "";
+            if (!num) continue;
+            var date = idx.date >= 0 ? parseDateAny(row[idx.date]) : "";
+            var cnpjRaw = idx.cnpj >= 0 ? String(row[idx.cnpj] || "") : "";
+            out.push(normalizeInvoice({
+              date: date || todayISO(),
+              number: num,
+              mei: meiKeyFromCnpj(cnpjRaw) || "cris",
+              amount: idx.amount >= 0 ? parseAmountAny(row[idx.amount]) : 0,
+              barcode: idx.barcode >= 0 ? String(row[idx.barcode] || "").trim() : ""
+            }));
+          }
+          return out.filter(function (x) { return !!x; });
+        }
+        function invRenderPreview() {
+          var body = $("invImportBody");
+          body.innerHTML = "";
+          var existing = {};
+          (DB.invoices || []).forEach(function (x) { existing[invoiceKey(x)] = true; });
+          var seen = {};
+          var fresh = 0;
+          invImportPending.forEach(function (inv) {
+            var k = invoiceKey(inv);
+            var dup = !!existing[k] || !!seen[k];
+            seen[k] = true;
+            if (!dup) fresh++;
+            var tr = document.createElement("tr");
+            tr.innerHTML = "<td>" + esc(fmtDateBR(inv.date)) + "</td><td class='mono'>" + esc(inv.number) + "</td><td>" + esc(meiShort(inv.mei)) + "</td>" +
+              '<td class="num">' + fmtBRL(parseFloat(inv.amount) || 0) + "</td><td class='mono' style='word-break:break-all'>" + esc(inv.barcode || "—") + "</td><td>" + (dup ? "Já existe" : "Nova") + "</td>";
+            body.appendChild(tr);
+          });
+          $("invImportWrap").hidden = invImportPending.length === 0;
+          $("invCsvStatus").textContent = invImportPending.length + " linha(s) no arquivo · " + fresh + " nova(s).";
+          $("invImportBtn").disabled = fresh === 0;
+        }
+        $("invCsvPickBtn").addEventListener("click", function () { $("invCsvFile").click(); });
+        $("invCsvFile").addEventListener("change", function () {
+          var f = $("invCsvFile").files && $("invCsvFile").files[0];
+          $("invCsvFile").value = "";
+          if (!f) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              invImportPending = invParseFile(String(reader.result || ""));
+              if (!invImportPending.length) { appToast("Não achei notas nesse arquivo — confira as colunas (data, número, valor, CNPJ, código de barras)."); return; }
+              invRenderPreview();
+            } catch (err) { appToast("Não consegui ler esse arquivo."); }
+          };
+          reader.onerror = function () { appToast("Não consegui ler esse arquivo."); };
+          reader.readAsText(f);
+        });
+        $("invImportBtn").addEventListener("click", function () {
+          var existing = {};
+          (DB.invoices || []).forEach(function (x) { existing[invoiceKey(x)] = true; });
+          var added = 0;
+          invImportPending.forEach(function (inv) {
+            var k = invoiceKey(inv);
+            if (existing[k]) return;
+            existing[k] = true;
+            DB.invoices = DB.invoices || [];
+            DB.invoices.push(inv);
+            added++;
+          });
+          invImportPending = [];
+          $("invImportWrap").hidden = true;
+          $("invCsvStatus").textContent = "";
+          markDirty();
+          renderInvoices();
+          appToast(added > 0 ? added + (added === 1 ? " nota importada." : " notas importadas.") : "Nada novo pra importar — as notas do arquivo já estavam lançadas.");
+        });
+        $("invImportCancelBtn").addEventListener("click", function () {
+          invImportPending = [];
+          $("invImportWrap").hidden = true;
+          $("invCsvStatus").textContent = "";
+        });
+
+        /* ---- filtros da seção ---- */
+        ["invSearch", "invFrom", "invTo", "invMeiFilter"].forEach(function (id) {
+          var el = $(id);
+          if (el) el.addEventListener(id === "invSearch" ? "input" : "change", renderInvoices);
+        });
+
         /* ---------------- início ---------------- */
 
         function renderAll() {
@@ -4166,6 +4725,7 @@
           renderSales();
           renderSubscriptions();
           renderAnalytics();
+          renderInvoices();
         }
         loadAutoLocal();
         updateDirtyUI();
