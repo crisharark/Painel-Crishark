@@ -3,30 +3,14 @@
   "short_name": "Crishark",
   "description": "Assinar e renomear imagens, presets de personagens, prompts, controle de vendas e dado de roteiro.",
   "lang": "pt-BR",
-  "start_url": "./index.html",
-  "scope": "./",
+"start_url": "/Painel-Crishark/index.html",
+  "scope": "/Painel-Crishark/",
   "display": "standalone",
-  "orientation": "any",
   "background_color": "#170b28",
   "theme_color": "#170b28",
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "/Painel-Crishark/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/Painel-Crishark/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/Painel-Crishark/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
