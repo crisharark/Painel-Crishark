@@ -523,6 +523,68 @@
       }
       .ana-chart { margin-top: 8px; }
 
+      /* ---------- v10: personagens, compradores, calendário ---------- */
+      .char-avatar { width: 48px; height: 48px; border-radius: 14px; object-fit: cover; flex: 0 0 auto; border: 1px solid var(--line); background: var(--surface-2); }
+      .char-avatar-initial { display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.25rem; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+      .char-avatar-sm { width: 22px; height: 22px; border-radius: 7px; font-size: .72rem; }
+      .sale-chars { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 5px; }
+      .sale-char-chip { display: inline-flex; align-items: center; gap: 5px; font-size: .74rem; font-weight: 600; border: 1px solid var(--line); background: var(--surface-2); border-radius: 99px; padding: 2px 8px 2px 3px; }
+      .sale-char-chip.none { color: var(--ink-soft); font-weight: 500; padding-left: 8px; border-style: dashed; }
+      .sale-char-chip.teamup { border-color: var(--accent2); color: var(--accent2); padding-left: 8px; }
+      .tags-edit-btn { font-size: .74rem; min-height: 26px; padding: 2px 9px; border-radius: 99px; }
+      .tag-check-list { display: grid; gap: 4px; max-height: 46vh; overflow: auto; margin-top: 10px; }
+      .tag-check-row { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); cursor: pointer; }
+      .tag-check-row input { width: 19px; height: 19px; accent-color: var(--accent); flex: 0 0 auto; }
+      .ana-char-row { border-bottom: 1px solid var(--line); padding: 10px 0; }
+      .ana-char-row:last-child { border-bottom: none; }
+      .ana-char-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; cursor: pointer; background: none; border: 0; color: inherit; font: inherit; width: 100%; text-align: left; padding: 0; }
+      .ana-char-name { font-weight: 700; }
+      .ana-char-meta { font-family: "IBM Plex Mono", monospace; font-size: .78rem; color: var(--ink-soft); }
+      .ana-char-nums { margin-left: auto; text-align: right; font-family: "IBM Plex Mono", monospace; font-size: .84rem; }
+      .ana-char-nums .usd { color: var(--accent); font-weight: 700; }
+      .ana-char-detail { margin: 12px 0 4px 60px; display: grid; gap: 7px; }
+      @media (max-width: 560px) { .ana-char-detail { margin-left: 0; } .ana-char-nums { margin-left: 60px; text-align: left; width: 100%; } }
+      .month-bar-row { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: center; font-size: .82rem; }
+      .month-bar-track { display: flex; height: 15px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+      .month-bar-solo { background: var(--accent); height: 100%; min-width: 0; }
+      .month-bar-team { background: var(--accent2); height: 100%; min-width: 0; }
+      .month-bar-val { font-family: "IBM Plex Mono", monospace; font-size: .78rem; white-space: nowrap; }
+      .buyer-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); color: inherit; font: inherit; padding: 11px 2px; cursor: pointer; }
+      .buyer-row:last-child { border-bottom: none; }
+      .buyer-row:hover, .buyer-row.selected { background: var(--surface-2); }
+      .buyer-row .b-name { font-weight: 700; }
+      .buyer-row .b-meta { font-family: "IBM Plex Mono", monospace; font-size: .78rem; color: var(--ink-soft); }
+      .buyer-row .b-total { margin-left: auto; text-align: right; font-family: "IBM Plex Mono", monospace; font-size: .86rem; }
+      .buyer-row .b-total .usd { color: var(--accent); font-weight: 700; }
+      .profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; }
+      .profile-stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 11px; padding: 11px 13px; }
+      .profile-stat .lbl { font-family: "IBM Plex Mono", monospace; font-size: .7rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; display: block; }
+      .profile-stat .val { font-weight: 700; font-size: 1.02rem; }
+      .cal-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 10px; }
+      .cal-title { font-weight: 800; font-size: 1.08rem; text-transform: capitalize; }
+      .cal-total { font-family: "IBM Plex Mono", monospace; font-size: .84rem; color: var(--accent2); }
+      .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+      .cal-dow { font-family: "IBM Plex Mono", monospace; font-size: .72rem; color: var(--ink-soft); text-transform: uppercase; text-align: center; padding: 4px 0; }
+      .cal-day { min-height: 76px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; padding: 7px 8px; display: grid; align-content: start; gap: 2px; cursor: pointer; }
+      .cal-day:hover { border-color: var(--accent); }
+      .cal-day.empty { opacity: .38; }
+      .cal-day.out { opacity: .22; cursor: default; }
+      .cal-day.today { outline: 2px solid var(--accent); outline-offset: -2px; }
+      .cal-day .d-num { font-weight: 800; font-size: .92rem; }
+      .cal-day .d-qty { font-family: "IBM Plex Mono", monospace; font-size: .72rem; color: var(--ink-soft); }
+      .cal-day .d-usd { font-family: "IBM Plex Mono", monospace; font-size: .76rem; color: var(--accent); font-weight: 700; }
+      .cal-day .d-brl { font-family: "IBM Plex Mono", monospace; font-size: .76rem; color: var(--accent2); }
+      @media (max-width: 640px) {
+        .cal-grid { gap: 4px; }
+        .cal-day { min-height: 58px; padding: 5px; border-radius: 9px; }
+        .cal-day .d-usd { display: none; }
+        .cal-day .d-brl { font-size: .68rem; }
+        .cal-day .d-qty { font-size: .66rem; }
+      }
+      .temp-badge { font-family: "IBM Plex Mono", monospace; font-size: .72rem; color: var(--accent); border: 1px dashed var(--accent); border-radius: 99px; padding: 4px 10px; text-align: center; }
+      .icon-field-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+      .icon-field-row .char-avatar { width: 64px; height: 64px; border-radius: 18px; font-size: 1.6rem; }
+
       @media (prefers-reduced-motion: reduce) {
         * { transition: none !important; animation: none !important; }
       }
@@ -557,6 +619,10 @@
         </form>
         <div id="lockBioWrap" hidden style="margin-top:12px">
           <button class="btn" type="button" id="lockBioBtn" style="width:100%">Entrar com digital</button>
+        </div>
+        <div style="margin-top:14px; display:grid; gap:6px">
+          <button class="toggle" type="button" id="tempSessionToggle" aria-pressed="false"><span class="dot"></span>Sessão temporária (PC compartilhado)</button>
+          <p style="margin:0; color:var(--ink-soft); font-size:.82rem">Ligada: nada é gravado neste computador durante o uso — os dados vivem só na memória. Importe o backup, trabalhe, exporte no fim e feche a aba: não sobra nada salvo aqui.</p>
         </div>
         <div class="lock-alt">
           <p>Já tem um backup de uma noite anterior? Importe o arquivo pra continuar de onde parou — a senha dele passa a valer aqui.</p>
@@ -609,6 +675,10 @@
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
             Analytics
           </button>
+          <button class="nav-btn" type="button" data-nav="buyers">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Compradores
+          </button>
           <button class="nav-btn" type="button" data-nav="subscriptions">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             Subscriptions
@@ -626,6 +696,7 @@
             Configuração
           </button>
           <div class="side-foot">
+            <span class="temp-badge" id="tempSessionBadge" hidden>Sessão temporária — nada salvo neste aparelho</span>
             <button class="btn btn-small" type="button" id="exportQuickBtn">Exportar backup</button>
             <button class="btn btn-small" type="button" id="lockNowBtn">Bloquear painel</button>
           </div>
@@ -778,6 +849,23 @@
                   <div class="field">
                     <label for="cfFolderLink">Link da pasta</label>
                     <input class="text-input" id="cfFolderLink" type="url" placeholder="https://www.deviantart.com/crishark/gallery/..." autocomplete="off" />
+                  </div>
+                  <div class="field">
+                    <label for="cfKeywords">Palavras-chave nas vendas</label>
+                    <input class="text-input" id="cfKeywords" type="text" placeholder="Ex.: ace of clubs, little ace" autocomplete="off" />
+                    <span class="sub">Separadas por vírgula. O painel procura essas palavras no título de cada venda pra reconhecer a personagem automaticamente no Analytics. Vazio = usa o nome da personagem.</span>
+                  </div>
+                  <div class="field">
+                    <label>Ícone da personagem</label>
+                    <div class="icon-field-row">
+                      <span id="cfIconPreview"></span>
+                      <div class="row-actions">
+                        <button class="btn btn-small" type="button" id="cfIconPickBtn">Enviar imagem…</button>
+                        <input type="file" id="cfIconFile" accept="image/*" hidden />
+                        <button class="btn btn-small btn-danger" type="button" id="cfIconRemoveBtn" hidden>Remover ícone</button>
+                      </div>
+                    </div>
+                    <span class="sub">A imagem é reduzida pra miniatura leve e viaja no backup. Sem ícone, aparece a inicial do nome.</span>
                   </div>
                   <div class="row-actions">
                     <button class="btn btn-primary" type="submit">Salvar</button>
@@ -962,6 +1050,15 @@
                 </div>
               </details>
 
+              <div class="row-actions" style="margin-top:14px">
+                <button class="btn btn-small" type="button" id="salesModeListBtn" aria-pressed="true">Lista</button>
+                <button class="btn btn-small" type="button" id="salesModeCalBtn" aria-pressed="false">Calendário</button>
+                <label style="display:inline-flex; align-items:center; gap:8px; font-size:.9rem; font-weight:600; cursor:pointer">
+                  <input type="checkbox" class="sale-check" id="filterNoChar" />
+                  Sem personagem (pra revisar as tags)
+                </label>
+              </div>
+              <div id="salesCalendar" hidden></div>
               <div id="salesList"></div>
               <p class="empty-note" id="salesEmpty">Nenhuma venda lançada ainda. Lance a primeira no formulário acima ou importe o CSV do DA.</p>
             </div>
@@ -1170,6 +1267,36 @@
               </div>
 
               <section class="panel">
+                <h3>Personagens — quem vende</h3>
+                <p class="hint">Vendas reconhecidas pelo título (palavras-chave do preset) ou marcadas na mão na aba Vendas. <strong>Solo</strong> = arte só da personagem; <strong>teamup</strong> = arte com 2 ou mais personagens (conta pra cada uma). Clique numa personagem pra ver mês a mês.</p>
+                <div class="filters-row" style="margin-top:0">
+                  <div class="field">
+                    <label for="anaCharPeriod">Período</label>
+                    <select class="btn" id="anaCharPeriod" style="width:100%; min-height:44px">
+                      <option value="all">Tudo</option>
+                      <option value="month">Este mês</option>
+                      <option value="30">Últimos 30 dias</option>
+                      <option value="90">Últimos 90 dias</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="anaCharSearch">Buscar personagem</label>
+                    <input class="text-input" type="search" id="anaCharSearch" placeholder="Nome…" autocomplete="off" />
+                  </div>
+                  <div class="field">
+                    <label for="anaCharSort">Ordenar por</label>
+                    <select class="btn" id="anaCharSort" style="width:100%; min-height:44px">
+                      <option value="count">Quantidade de vendas</option>
+                      <option value="value">Valor líquido</option>
+                      <option value="last">Última venda</option>
+                    </select>
+                  </div>
+                </div>
+                <p class="hint" id="anaCharCoverage" style="margin-top:10px"></p>
+                <div id="anaCharacters"></div>
+              </section>
+
+              <section class="panel">
                 <h3>Compradores — quem domina as vendas</h3>
                 <p class="hint">Participação de cada comprador no total líquido do recorte. Os maiores aparecem um a um; quem compra pouco entra agrupado em <strong>Outros</strong>.</p>
                 <div id="anaBuyers"></div>
@@ -1200,6 +1327,47 @@
               </section>
 
               <p class="empty-note" id="anaEmpty">Nenhuma venda no recorte. Ajuste os filtros ou lance/importe vendas na aba Vendas.</p>
+            </div>
+          </section>
+
+          <!-- ================= COMPRADORES ================= -->
+          <section class="view" id="view-buyers" hidden>
+            <div class="wrap">
+              <span class="script">Compradores</span>
+              <h2 class="view-title">Quem compra suas artes</h2>
+              <p class="lede">Montado automaticamente das vendas lançadas — sem cadastro manual. Clique num comprador pra ver o perfil: total gasto, personagem favorita, artes que ele comprou e suas observações pessoais sobre ele.</p>
+
+              <div class="sales-summary" id="buyersSummary">
+                <div><span class="lbl">Compradores</span><span class="big-num" id="buyersCount">0</span></div>
+                <div><span class="lbl">Recorrentes (3+ compras)</span><span class="val" id="buyersRecurring">0</span></div>
+                <div><span class="lbl">Sumidos há 60+ dias</span><span class="val" id="buyersGone">0</span></div>
+              </div>
+
+              <div class="filters-row">
+                <div class="field">
+                  <label for="buyerSearch">Buscar comprador</label>
+                  <input class="text-input" type="search" id="buyerSearch" placeholder="Nome no DeviantArt…" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="buyerFilter">Mostrar</label>
+                  <select class="btn" id="buyerFilter" style="width:100%; min-height:44px">
+                    <option value="all">Todos</option>
+                    <option value="recurring">Recorrentes (3+ compras)</option>
+                    <option value="new">Novos (1ª compra nos últimos 30 dias)</option>
+                    <option value="gone">Sumidos há 60+ dias</option>
+                  </select>
+                </div>
+              </div>
+
+              <section class="panel" style="margin-top:14px">
+                <h3>Compradores por total gasto</h3>
+                <div id="buyersList"></div>
+                <p class="empty-note" id="buyersEmpty">Nenhum comprador encontrado. Importe o CSV do DA na aba Vendas que eles aparecem aqui sozinhos.</p>
+              </section>
+
+              <section class="panel" id="buyerProfile" hidden>
+                <div id="buyerProfileBody"></div>
+              </section>
             </div>
           </section>
 
@@ -1391,6 +1559,29 @@
               </details>
 
               <details class="fold">
+                <summary><span>Segurança: bloqueio automático e sessão</span><span class="chev">›</span></summary>
+                <div class="fold-body">
+                  <div class="field">
+                    <label for="cfgAutoLock">Bloquear por inatividade</label>
+                    <select class="btn" id="cfgAutoLock" style="width:100%; min-height:44px">
+                      <option value="0">Nunca</option>
+                      <option value="1">1 minuto</option>
+                      <option value="5">5 minutos</option>
+                      <option value="10">10 minutos</option>
+                      <option value="15">15 minutos</option>
+                      <option value="30">30 minutos</option>
+                    </select>
+                    <span class="sub">Sem mexer no painel por esse tempo, ele volta pra tela de senha/digital. Os dados continuam abertos atrás do cadeado — desbloqueou, volta de onde parou. Bom pro PC compartilhado do trabalho.</span>
+                  </div>
+                  <div class="row-actions" style="margin-top:12px">
+                    <button class="btn" type="button" id="cfgLockNowBtn">Bloquear agora</button>
+                    <button class="btn btn-danger" type="button" id="endWipeBtn">Encerrar e apagar tudo deste aparelho</button>
+                  </div>
+                  <p class="hint" style="margin-top:10px">“Encerrar e apagar tudo” apaga os dados salvos neste navegador (backup automático e caches do app) e volta pra tela de entrada como primeira vez. A digital ativada neste aparelho <strong>não</strong> é apagada. Seu arquivo .json no Drive não é afetado — exporte antes se tiver mudança nova.</p>
+                </div>
+              </details>
+
+              <details class="fold">
                 <summary><span>Backup: exportar / importar / apagar</span><span class="chev">›</span></summary>
                 <div class="fold-body">
                   <p class="hint">O backup é um arquivo só (.json) com personagens, prompts, vendas, notas fiscais, assinantes manuais, cores, ícone, ordem do menu e a senha. Fluxo da noite: terminou o turno → exporta → joga no seu Drive → apaga daqui. Na noite seguinte: importa e continua. Sem exportar (e com o backup automático desligado), ao fechar a página tudo se perde — é de propósito, pra não deixar rastro no PC compartilhado.</p>
@@ -1458,6 +1649,21 @@
             <button class="btn btn-primary" type="submit">Salvar alterações</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="charTagsModal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="charTagsTitle" style="max-width:520px">
+        <h3 id="charTagsTitle">Personagens desta venda</h3>
+        <p id="charTagsSaleName" style="margin:0 0 12px; color:var(--ink-soft); font-size:.9rem"></p>
+        <input class="text-input" type="search" id="charTagsSearch" placeholder="Buscar personagem…" autocomplete="off" />
+        <div class="tag-check-list" id="charTagsList"></div>
+        <p style="margin:12px 0 0; color:var(--ink-soft); font-size:.84rem">Marcou 2 ou mais, a venda conta como <strong>teamup/crossover</strong> pra cada personagem. A marcação manual vale pra sempre nesta venda — o reconhecimento automático pelo título não mexe mais nela.</p>
+        <div class="row-actions" style="margin-top:14px; justify-content:flex-end">
+          <button class="btn" type="button" id="charTagsAutoBtn" style="margin-right:auto">Voltar ao automático</button>
+          <button class="btn" type="button" id="charTagsCancelBtn">Cancelar</button>
+          <button class="btn btn-primary" type="button" id="charTagsSaveBtn">Salvar</button>
+        </div>
       </div>
     </div>
 
@@ -2463,7 +2669,8 @@
         var DEFAULT_SETTINGS = {
           bg: "#170b28", surface: "#241239", accent: "#f7d117",
           accent2: "#22d3ee", ink: "#f2eee3", fontScale: 100, rate: 5, autoLocal: false,
-          menuOrder: ["sign", "rename", "presets", "prompts", "sales", "analytics", "subscriptions", "invoices", "dice", "config"]
+          autoLockMin: 10,
+          menuOrder: ["sign", "rename", "presets", "prompts", "sales", "analytics", "buyers", "subscriptions", "invoices", "dice", "config"]
         };
 
         function seedCharacters() {
@@ -2565,6 +2772,7 @@
             invoices: [],
             meis: [],
             manualSubs: [],
+            buyerNotes: {},
             customIcon: null,
             lastDiceId: null
           };
@@ -2589,7 +2797,7 @@
         }
         var LS_KEY = "crishark-painel-autobackup-v1";
         var LS_FLAG = "crishark-painel-autobackup-enabled";
-        function isAutoLocalEnabled() { try { return localStorage.getItem(LS_FLAG) === "1"; } catch (e) { return false; } }
+        function isAutoLocalEnabled() { if (typeof tempSession !== "undefined" && tempSession) return false; try { return localStorage.getItem(LS_FLAG) === "1"; } catch (e) { return false; } }
         function roundMoney(v) { return Math.round((parseFloat(v) || 0) * 100) / 100; }
         function saleNet(s) { var v = s.netAmount != null ? parseFloat(s.netAmount) : parseFloat(s.amount); return isNaN(v) ? 0 : v; }
         function saleGross(s) { var v = s.grossAmount != null ? parseFloat(s.grossAmount) : saleNet(s); return isNaN(v) ? 0 : v; }
@@ -2642,7 +2850,9 @@
           if (isNaN(net)) net = 0;
           var gross = s.grossAmount != null ? parseFloat(s.grossAmount) : (s.gross != null ? parseFloat(s.gross) : net);
           if (isNaN(gross)) gross = net;
-          return { id: s.id || uid("s"), txId: s.txId || "", date: s.date || "", productName: s.productName || "", product: normalizeSaleType(s.product), customer: s.customer || "", amount: net, grossAmount: gross, netAmount: net, edited: !!(s.edited || s.manuallyEdited) };
+          return { id: s.id || uid("s"), txId: s.txId || "", date: s.date || "", productName: s.productName || "", product: normalizeSaleType(s.product), customer: s.customer || "", amount: net, grossAmount: gross, netAmount: net, edited: !!(s.edited || s.manuallyEdited),
+            characterIds: Array.isArray(s.characterIds) ? s.characterIds.slice() : undefined,
+            characterTagsManual: !!s.characterTagsManual };
         }
         function normalizeManualSub(m) {
           var amt = parseFloat(m.amount);
@@ -2659,6 +2869,7 @@
             prompts: Array.isArray(data.prompts) ? data.prompts : fresh.prompts,
             sales: ensureKnownSubSale((Array.isArray(data.sales) ? data.sales : []).map(normalizeSale)),
             manualSubs: (Array.isArray(data.manualSubs) ? data.manualSubs : []).map(normalizeManualSub),
+            buyerNotes: (data.buyerNotes && typeof data.buyerNotes === "object" && !Array.isArray(data.buyerNotes)) ? data.buyerNotes : {},
             meis: (Array.isArray(data.meis) ? data.meis : []).map(normalizeMei).filter(function (x) { return !!x; }),
             invoices: [],
             customIcon: data.customIcon || null,
@@ -2678,7 +2889,9 @@
           if (b) {
             b.hidden = !dirty || bannerDismissed;
             var tx = $("unsavedText");
-            if (tx) tx.textContent = isAutoLocalEnabled()
+            if (tx) tx.textContent = (typeof tempSession !== "undefined" && tempSession)
+              ? "● Sessão temporária: nada está salvo neste aparelho — exporte o .json antes de fechar."
+              : isAutoLocalEnabled()
               ? "● Mudanças salvas neste aparelho, mas ainda não exportadas em .json — exporte antes de fechar pra levar pro Drive."
               : "⚠ Mudanças ainda não exportadas — se fechar ou recarregar agora, você perde o trabalho desta sessão.";
           }
@@ -2693,6 +2906,7 @@
           if (DB && DB.settings) DB.settings.autoLocal = on;
         }
         function saveAutoLocal() {
+          if (typeof tempSession !== "undefined" && tempSession) return;
           if (!isAutoLocalEnabled()) return;
           try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) { /* armazenamento cheio/indisponível */ }
         }
@@ -2759,6 +2973,7 @@
         $("unsavedExportBtn").addEventListener("click", function () { exportBackup(); });
         $("unsavedCloseBtn").addEventListener("click", function () { bannerDismissed = true; updateDirtyUI(); });
         $("autoLocalToggle").addEventListener("click", function () {
+          if (typeof tempSession !== "undefined" && tempSession) { appToast("Sessão temporária ligada: nada é gravado neste aparelho."); return; }
           if (isAutoLocalEnabled()) {
             try { localStorage.removeItem(LS_FLAG); localStorage.removeItem(LS_KEY); } catch (e) {}
             updateDirtyUI();
@@ -2823,7 +3038,9 @@
           applySettings();
           renderAll();
           updateDirtyUI();
-          showView("sign");
+          if (typeof noteActivity === "function") noteActivity();
+          showView((typeof resumeOnUnlock !== "undefined" && resumeOnUnlock && typeof currentView !== "undefined" && currentView) ? currentView : "sign");
+          if (typeof resumeOnUnlock !== "undefined") resumeOnUnlock = false;
           setTimeout(function () { var b = $("menuToggle"); if (b) b.blur(); }, 50);
         }
 
@@ -2864,9 +3081,8 @@
 
         $("lockNowBtn").addEventListener("click", function () {
           if (dirty) appToast("Lembrete: exporte o backup antes de fechar, senão as mudanças se perdem.");
-          $("app").hidden = true;
-          $("lockScreen").hidden = false;
-          lockMode();
+          if (typeof lockApp === "function") lockApp(false);
+          else { $("app").hidden = true; $("lockScreen").hidden = false; lockMode(); }
         });
 
         /* ---------------- digital (WebAuthn) ---------------- */
@@ -3014,11 +3230,13 @@
         function showView(name) {
           var view = name;
           if (name === "sign" || name === "rename") view = "sign";
-          ["sign", "presets", "prompts", "sales", "analytics", "dice", "subscriptions", "invoices", "config"].forEach(function (v) {
+          if (typeof currentView !== "undefined") currentView = name;
+          ["sign", "presets", "prompts", "sales", "analytics", "buyers", "dice", "subscriptions", "invoices", "config"].forEach(function (v) {
             $("view-" + v).hidden = v !== view;
           });
           if (name === "sales") renderSales();
           if (name === "analytics") renderAnalytics();
+          if (name === "buyers" && typeof renderBuyers === "function") renderBuyers();
           if (name === "subscriptions") renderSubscriptions();
           if (name === "invoices") renderInvoices();
           document.querySelectorAll(".nav-btn").forEach(function (b) {
@@ -3034,10 +3252,11 @@
         });
 
         /* ---------------- ordem do menu (arrastar + setinhas) ---------------- */
-        var MENU_LABELS = { sign: "Assinar imagens", rename: "Renomear originais", presets: "Presets", prompts: "Prompts", sales: "Vendas", analytics: "Analytics", subscriptions: "Subscriptions", invoices: "CNPJs / Notas", dice: "Dado do roteiro", config: "Configuração" };
-        var DEFAULT_MENU_ORDER = ["sign", "rename", "presets", "prompts", "sales", "analytics", "subscriptions", "invoices", "dice", "config"];
+        var MENU_LABELS = { sign: "Assinar imagens", rename: "Renomear originais", presets: "Presets", prompts: "Prompts", sales: "Vendas", analytics: "Analytics", buyers: "Compradores", subscriptions: "Subscriptions", invoices: "CNPJs / Notas", dice: "Dado do roteiro", config: "Configuração" };
+        var DEFAULT_MENU_ORDER = ["sign", "rename", "presets", "prompts", "sales", "analytics", "buyers", "subscriptions", "invoices", "dice", "config"];
         function menuOrder() {
           var o = Array.isArray(DB.settings.menuOrder) ? DB.settings.menuOrder.slice() : [];
+          if (o.indexOf("buyers") < 0 && o.indexOf("analytics") >= 0) o.splice(o.indexOf("analytics") + 1, 0, "buyers");
           DEFAULT_MENU_ORDER.forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); });
           return o.filter(function (k) { return DEFAULT_MENU_ORDER.indexOf(k) >= 0; });
         }
@@ -3152,6 +3371,7 @@
           $("cfgFontSize").value = s.fontScale || 100;
           $("cfgFontOut").textContent = (s.fontScale || 100) + "%";
           if ($("rateInput")) $("rateInput").value = s.rate;
+          if ($("cfgAutoLock")) $("cfgAutoLock").value = String(s.autoLockMin == null ? 10 : s.autoLockMin);
           applyIcon();
         }
 
@@ -3169,7 +3389,7 @@
         });
         $("themeResetBtn").addEventListener("click", function () {
           var rate = DB.settings.rate;
-          DB.settings = Object.assign({}, DEFAULT_SETTINGS, { rate: rate });
+          DB.settings = Object.assign({}, DEFAULT_SETTINGS, { rate: rate, autoLockMin: DB.settings.autoLockMin, menuOrder: DB.settings.menuOrder });
           markDirty();
           applySettings();
           appToast("Visual padrão restaurado.");
@@ -3367,7 +3587,7 @@
             var mature = !!matureOn[ch.id];
 
             var sum = document.createElement("summary");
-            sum.innerHTML = '<span class="char-head"><span class="char-name">' + esc(ch.name) + '</span>' +
+            sum.innerHTML = '<span class="char-head">' + avatarHTML(ch, false) + '<span class="char-name">' + esc(ch.name) + '</span>' +
               (ch.series ? '<span class="char-series">' + esc(ch.series) + '</span>' : '') +
               (isReal ? '<span class="tag-real">pessoa real</span>' : '') +
               '</span><span class="chev">›</span>';
@@ -3444,6 +3664,9 @@
           $("cfTitles").value = ch ? ch.titles.join("\n") : "";
           $("cfObs").value = ch ? ch.obs : "";
           $("cfFolderLink").value = ch ? (ch.folderLink || "") : "";
+          $("cfKeywords").value = ch ? (Array.isArray(ch.keywords) ? ch.keywords.join(", ") : (ch.keywords || "")) : "";
+          cfIconData = ch && ch.icon ? ch.icon : null;
+          refreshCfIconPreview();
           $("charFormDelete").hidden = !ch;
           $("charFormPanel").hidden = false;
           updateTagCount();
@@ -3486,7 +3709,9 @@
             tags: parseTags($("cfTags").value),
             titles: $("cfTitles").value.split("\n").map(function (t) { return t.trim(); }).filter(Boolean),
             obs: $("cfObs").value.trim(),
-            folderLink: $("cfFolderLink").value.trim()
+            folderLink: $("cfFolderLink").value.trim(),
+            keywords: $("cfKeywords").value.trim(),
+            icon: cfIconData || null
           };
           if (!data.name) return;
           if (data.type === "real") {
@@ -3680,6 +3905,7 @@
               if (to && x.sale.date > to) return false;
               if (!buyerQueryMatch(x.sale.customer, buyer, buyerExact)) return false;
               if (type && normalizeSaleType(x.sale.product) !== type) return false;
+              if ($("filterNoChar") && $("filterNoChar").checked && saleCharacterIds(x.sale).length) return false;
               return true;
             })
             .sort(function (a, b) {
@@ -3710,6 +3936,17 @@
 
         function renderSales() {
           fillSalesFilterOptions();
+          var calWrap = $("salesCalendar");
+          if (typeof salesViewMode !== "undefined" && salesViewMode === "calendar") {
+            if (calWrap) calWrap.hidden = false;
+            $("salesList").hidden = true;
+            $("salesEmpty").classList.remove("visible");
+            renderCalendar();
+            updateSalesSummary();
+            return;
+          }
+          if (calWrap) calWrap.hidden = true;
+          $("salesList").hidden = false;
           syncBuyerClear("filterBuyer", "filterBuyerClear");
           var rows = filteredSales();
           var list = $("salesList");
@@ -3767,7 +4004,7 @@
               var tr = document.createElement("tr");
               var net = saleNet(s), gross = saleGross(s);
               tr.innerHTML = '<td><input type="checkbox" class="sale-check" ' + (selectedSales[s.id] ? "checked" : "") + ' aria-label="Marcar venda" /></td>' +
-                "<td>" + esc(s.productName) + "</td><td>" + (normalizeSaleType(s.product) ? esc(normalizeSaleType(s.product)) : "—") + "</td><td>" + buyerHTML(s.customer) + "</td>" +
+                "<td>" + esc(s.productName) + saleCharsHTML(s) + "</td><td>" + (normalizeSaleType(s.product) ? esc(normalizeSaleType(s.product)) : "—") + "</td><td>" + buyerHTML(s.customer) + "</td>" +
                 '<td class="num">' + fmtUSD(gross) + '</td><td class="num">' + fmtUSD(net) + '</td><td class="num">' + fmtBRL(net * (parseFloat(DB.settings.rate) || 0)) + "</td>" +
                 '<td><span class="sale-actions">' +
                 '<button type="button" class="icon-action edit-sale" aria-label="Editar venda" title="Editar venda"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>' +
@@ -4594,6 +4831,7 @@
             .slice(0, 10)
             .map(function (p) { return { name: p.name, sub: p.count + (p.count === 1 ? " venda" : " vendas"), cents: p.cents }; });
           $("anaProducts").innerHTML = barRowsHTML(prodItems, netCents, false);
+          if (typeof renderAnaCharacters === "function") renderAnaCharacters();
         }
         ["anaFrom", "anaTo", "anaType"].forEach(function (id) {
           $(id).addEventListener("change", renderAnalytics);
@@ -5231,12 +5469,639 @@
 
         /* ---------------- início ---------------- */
 
+        /* ---------------- v10: personagens nas vendas ---------------- */
+        // Identificação automática pelo título: palavras-chave do preset
+        // procuradas como palavra/frase inteira no título normalizado
+        // (minúsculas, sem acentos). "ace of clubs" casa "Ace of Clubs
+        // dançarina da noite"; "ace" sozinha NÃO casa "space"/"face".
+        // Marcação manual (characterTagsManual) prevalece pra sempre.
+        // Venda com 2+ personagens = teamup/crossover (derivado).
+        function normText(s) {
+          return String(s == null ? "" : s).toLowerCase()
+            .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+        }
+        function charKeywords(ch) {
+          var raw = ch.keywords;
+          var list = [];
+          if (Array.isArray(raw)) list = raw.slice();
+          else if (typeof raw === "string" && raw.trim()) list = raw.split(",");
+          list = list.map(function (k) { return normText(k); }).filter(Boolean);
+          if (!list.length) {
+            var base = String(ch.name || "").replace(/\([^)]*\)/g, " ");
+            var n = normText(base);
+            if (n) list = [n];
+          }
+          return list;
+        }
+        function autoCharacterIds(sale) {
+          var title = " " + normText(sale && sale.productName) + " ";
+          var out = [];
+          (DB.characters || []).forEach(function (ch) {
+            var kws = charKeywords(ch);
+            for (var i = 0; i < kws.length; i++) {
+              if (title.indexOf(" " + kws[i] + " ") >= 0) { out.push(ch.id); break; }
+            }
+          });
+          return out;
+        }
+        function saleCharacterIds(sale) {
+          var valid = {};
+          (DB.characters || []).forEach(function (c) { valid[c.id] = 1; });
+          if (sale && sale.characterTagsManual && Array.isArray(sale.characterIds)) {
+            return sale.characterIds.filter(function (id) { return valid[id]; });
+          }
+          return autoCharacterIds(sale || {});
+        }
+        function charById(id) {
+          var found = null;
+          (DB.characters || []).forEach(function (c) { if (c.id === id) found = c; });
+          return found;
+        }
+        function avatarColor(name) {
+          var h = 0, s = String(name || "?");
+          for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360;
+          return "hsl(" + h + ", 55%, 38%)";
+        }
+        function avatarHTML(ch, small) {
+          var cls = "char-avatar" + (small ? " char-avatar-sm" : "");
+          if (ch && ch.icon && /^data:image\//.test(ch.icon)) {
+            return '<img class="' + cls + '" src="' + ch.icon + '" alt="" />';
+          }
+          var initial = esc(String((ch && ch.name) || "?").trim().charAt(0).toUpperCase() || "?");
+          return '<span class="' + cls + ' char-avatar-initial" style="background:' + avatarColor(ch && ch.name) + '">' + initial + '</span>';
+        }
+        function saleCharsHTML(sale) {
+          var ids = saleCharacterIds(sale);
+          var html = '<div class="sale-chars">';
+          if (!ids.length) {
+            html += '<span class="sale-char-chip none">sem personagem</span>';
+          } else {
+            ids.forEach(function (id) {
+              var ch = charById(id);
+              if (ch) html += '<span class="sale-char-chip">' + avatarHTML(ch, true) + esc(ch.name) + '</span>';
+            });
+            if (ids.length >= 2) html += '<span class="sale-char-chip teamup">teamup</span>';
+          }
+          html += '<button type="button" class="btn btn-small tags-edit-btn" data-tags-edit="' + esc(sale.id) + '">Personagens</button></div>';
+          return html;
+        }
+
+        /* ---- modal de tags de personagem da venda ---- */
+        var editingTagsSaleId = null;
+        var editingTagsChecked = {};
+        function renderCharTagsList() {
+          var q = normText($("charTagsSearch").value || "");
+          var list = $("charTagsList");
+          list.innerHTML = "";
+          var shown = 0;
+          (DB.characters || []).forEach(function (ch) {
+            if (q && normText(ch.name + " " + (ch.series || "")).indexOf(q) < 0) return;
+            shown++;
+            var row = document.createElement("label");
+            row.className = "tag-check-row";
+            row.innerHTML = '<input type="checkbox" data-char-id="' + esc(ch.id) + '"' + (editingTagsChecked[ch.id] ? " checked" : "") + ' />' +
+              avatarHTML(ch, true) + '<span>' + esc(ch.name) + (ch.series ? ' <span style="color:var(--ink-soft); font-size:.82rem">· ' + esc(ch.series) + '</span>' : '') + '</span>';
+            row.querySelector("input").addEventListener("change", function (e) {
+              if (e.target.checked) editingTagsChecked[ch.id] = 1;
+              else delete editingTagsChecked[ch.id];
+            });
+            list.appendChild(row);
+          });
+          if (!shown) list.innerHTML = '<p class="hint" style="margin:0">Nenhuma personagem encontrada. Cadastre nos Presets primeiro.</p>';
+        }
+        function openCharTags(sale) {
+          if (!sale) return;
+          editingTagsSaleId = sale.id;
+          editingTagsChecked = {};
+          saleCharacterIds(sale).forEach(function (id) { editingTagsChecked[id] = 1; });
+          $("charTagsSaleName").textContent = (sale.productName || "Venda") + " · " + fmtDateBR(sale.date) + (sale.customer ? " · " + sale.customer : "") + (sale.characterTagsManual ? " · marcação manual" : " · reconhecido pelo título");
+          $("charTagsSearch").value = "";
+          renderCharTagsList();
+          $("charTagsModal").hidden = false;
+        }
+        function closeCharTags() { editingTagsSaleId = null; $("charTagsModal").hidden = true; }
+        function findSaleById(id) {
+          var found = null;
+          DB.sales.forEach(function (s) { if (s.id === id) found = s; });
+          return found;
+        }
+        $("charTagsSearch").addEventListener("input", renderCharTagsList);
+        $("charTagsCancelBtn").addEventListener("click", closeCharTags);
+        $("charTagsModal").addEventListener("click", function (e) { if (e.target === $("charTagsModal")) closeCharTags(); });
+        $("charTagsSaveBtn").addEventListener("click", function () {
+          var sale = findSaleById(editingTagsSaleId);
+          if (!sale) { closeCharTags(); return; }
+          sale.characterIds = Object.keys(editingTagsChecked);
+          sale.characterTagsManual = true;
+          markDirty();
+          closeCharTags();
+          renderSales();
+          appToast(sale.characterIds.length
+            ? "Personagens marcados na venda" + (sale.characterIds.length >= 2 ? " (teamup)." : ".")
+            : "Venda marcada sem personagem.");
+        });
+        $("charTagsAutoBtn").addEventListener("click", function () {
+          var sale = findSaleById(editingTagsSaleId);
+          if (!sale) { closeCharTags(); return; }
+          delete sale.characterIds;
+          sale.characterTagsManual = false;
+          markDirty();
+          closeCharTags();
+          renderSales();
+          appToast("Voltou ao reconhecimento automático pelo título.");
+        });
+        $("salesList").addEventListener("click", function (e) {
+          var btn = e.target.closest ? e.target.closest("[data-tags-edit]") : null;
+          if (!btn) return;
+          openCharTags(findSaleById(btn.getAttribute("data-tags-edit")));
+        });
+        $("filterNoChar").addEventListener("change", renderSales);
+
+        /* ---- ícone e palavras-chave no formulário da personagem ---- */
+        var cfIconData = null;
+        function refreshCfIconPreview() {
+          var name = $("cfName").value.trim() || "?";
+          $("cfIconPreview").innerHTML = avatarHTML({ name: name, icon: cfIconData }, false);
+          $("cfIconRemoveBtn").hidden = !cfIconData;
+        }
+        $("cfIconPickBtn").addEventListener("click", function () { $("cfIconFile").click(); });
+        $("cfIconRemoveBtn").addEventListener("click", function () { cfIconData = null; refreshCfIconPreview(); });
+        $("cfName").addEventListener("input", refreshCfIconPreview);
+        $("cfIconFile").addEventListener("change", function () {
+          var f = $("cfIconFile").files && $("cfIconFile").files[0];
+          $("cfIconFile").value = "";
+          if (!f) return;
+          var url = URL.createObjectURL(f);
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var side = Math.min(img.naturalWidth, img.naturalHeight);
+              var size = Math.min(128, side || 128);
+              var canvas = document.createElement("canvas");
+              canvas.width = size; canvas.height = size;
+              var ctx = canvas.getContext("2d");
+              var sx = (img.naturalWidth - side) / 2, sy = (img.naturalHeight - side) / 2;
+              ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+              var data = "";
+              try { data = canvas.toDataURL("image/webp", 0.85); } catch (e) { data = ""; }
+              if (!data || data.indexOf("data:image/webp") !== 0) data = canvas.toDataURL("image/jpeg", 0.85);
+              cfIconData = data;
+              refreshCfIconPreview();
+              appToast("Ícone pronto — salva o cadastro pra valer.");
+            } catch (e) {
+              appToast("Não consegui processar essa imagem.");
+            }
+            URL.revokeObjectURL(url);
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); appToast("Não consegui ler essa imagem."); };
+          img.src = url;
+        });
+
+        /* ---------------- Analytics: personagens ---------------- */
+        var expandedCharId = null;
+        function anaCharPeriodStart() {
+          var v = $("anaCharPeriod") ? $("anaCharPeriod").value : "all";
+          var now = new Date();
+          function iso(d) { function p(n) { return ("0" + n).slice(-2); } return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
+          if (v === "month") return iso(new Date(now.getFullYear(), now.getMonth(), 1));
+          if (v === "30" || v === "90") {
+            var d = new Date(now); d.setDate(d.getDate() - (parseInt(v, 10) - 1));
+            return iso(d);
+          }
+          return "";
+        }
+        function renderAnaCharacters() {
+          var wrap = $("anaCharacters");
+          if (!wrap) return;
+          var from = anaCharPeriodStart();
+          var q = normText($("anaCharSearch").value || "");
+          var sortBy = $("anaCharSort").value || "count";
+          var rate = parseFloat(DB.settings.rate) || 0;
+          var rows = DB.sales.filter(function (s) { return !from || s.date >= from; });
+          var stats = {};
+          (DB.characters || []).forEach(function (ch) {
+            stats[ch.id] = { ch: ch, count: 0, cents: 0, solo: 0, team: 0, soloCents: 0, teamCents: 0, last: "", months: {} };
+          });
+          var identified = 0;
+          rows.forEach(function (s) {
+            var ids = saleCharacterIds(s);
+            if (ids.length) identified++;
+            var cents = Math.round(saleNet(s) * 100);
+            var mk = (s.date || "").slice(0, 7);
+            ids.forEach(function (id) {
+              var st = stats[id];
+              if (!st) return;
+              st.count++; st.cents += cents;
+              if (ids.length >= 2) { st.team++; st.teamCents += cents; }
+              else { st.solo++; st.soloCents += cents; }
+              if (s.date > st.last) st.last = s.date;
+              if (mk) {
+                if (!st.months[mk]) st.months[mk] = { count: 0, cents: 0, soloCents: 0, teamCents: 0, solo: 0, team: 0 };
+                var m = st.months[mk];
+                m.count++; m.cents += cents;
+                if (ids.length >= 2) { m.team++; m.teamCents += cents; }
+                else { m.solo++; m.soloCents += cents; }
+              }
+            });
+          });
+          var cov = $("anaCharCoverage");
+          if (cov) {
+            cov.textContent = rows.length
+              ? "Cobertura: " + identified + " de " + rows.length + " vendas identificadas (" + Math.round(identified / rows.length * 100) + "%) no período. As outras dá pra marcar na mão na aba Vendas, no filtro “Sem personagem”."
+              : "Sem vendas no período.";
+          }
+          var list = Object.keys(stats).map(function (k) { return stats[k]; })
+            .filter(function (st) { return !q || normText(st.ch.name).indexOf(q) >= 0; });
+          list.sort(function (a, b) {
+            if (sortBy === "value") return (b.cents - a.cents) || (b.count - a.count);
+            if (sortBy === "last") return (a.last < b.last ? 1 : a.last > b.last ? -1 : b.count - a.count);
+            return (b.count - a.count) || (b.cents - a.cents);
+          });
+          if (!list.length) {
+            wrap.innerHTML = '<p class="hint" style="margin:0">Nenhuma personagem cadastrada nos Presets ainda.</p>';
+            return;
+          }
+          wrap.innerHTML = list.map(function (st) {
+            var usd = st.cents / 100;
+            var html = '<div class="ana-char-row">' +
+              '<button type="button" class="ana-char-head" data-ana-char="' + esc(st.ch.id) + '">' +
+              avatarHTML(st.ch, false) +
+              '<span><span class="ana-char-name">' + esc(st.ch.name) + '</span><br />' +
+              '<span class="ana-char-meta">' + st.count + (st.count === 1 ? " venda" : " vendas") +
+              " · " + st.solo + " solo · " + st.team + " teamup" +
+              (st.last ? " · última em " + fmtDateBR(st.last) : " · sem venda no período") + '</span></span>' +
+              '<span class="ana-char-nums"><span class="usd">' + fmtUSD(usd) + '</span><br />' + fmtBRL(usd * rate) + '</span>' +
+              '</button>';
+            if (expandedCharId === st.ch.id) {
+              var mks = Object.keys(st.months).sort();
+              if (!mks.length) {
+                html += '<div class="ana-char-detail"><span class="ana-char-meta">Sem vendas desta personagem no período.</span></div>';
+              } else {
+                var max = 0;
+                mks.forEach(function (k) { if (st.months[k].cents > max) max = st.months[k].cents; });
+                if (max <= 0) max = 1;
+                html += '<div class="ana-char-detail">' + mks.map(function (k) {
+                  var m = st.months[k];
+                  var soloW = (m.soloCents / max * 100).toFixed(1);
+                  var teamW = (m.teamCents / max * 100).toFixed(1);
+                  return '<div class="month-bar-row"><span class="mono">' + esc(monthLabelBR(k)) + '</span>' +
+                    '<span class="month-bar-track"><span class="month-bar-solo" style="width:' + soloW + '%"></span><span class="month-bar-team" style="width:' + teamW + '%"></span></span>' +
+                    '<span class="month-bar-val">' + m.count + " · " + fmtUSD(m.cents / 100) +
+                    ' <span style="color:var(--ink-soft)">(' + m.solo + " solo · " + m.team + ' teamup)</span></span></div>';
+                }).join("") +
+                '<span class="ana-char-meta">Barra amarela = solo · barra ciano = teamup. Valor é o líquido das vendas em que a personagem aparece.</span></div>';
+              }
+            }
+            return html + '</div>';
+          }).join("");
+          wrap.querySelectorAll("[data-ana-char]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var id = btn.getAttribute("data-ana-char");
+              expandedCharId = expandedCharId === id ? null : id;
+              renderAnaCharacters();
+            });
+          });
+        }
+        ["anaCharPeriod", "anaCharSort"].forEach(function (id) { $(id).addEventListener("change", renderAnaCharacters); });
+        $("anaCharSearch").addEventListener("input", renderAnaCharacters);
+
+        /* ---------------- Compradores ---------------- */
+        var selectedBuyer = "";
+        function daysAgoISO(iso) {
+          if (!iso) return null;
+          var a = parseISODateLocal(iso), b = parseISODateLocal(todayISO());
+          if (!a || !b) return null;
+          return Math.round((b - a) / 86400000);
+        }
+        function buyersData() {
+          var map = {};
+          DB.sales.forEach(function (s) {
+            var name = (s.customer || "").trim();
+            if (!name) return;
+            if (!map[name]) map[name] = { name: name, count: 0, cents: 0, first: s.date, last: s.date, sales: [], byChar: {}, byType: {} };
+            var b = map[name];
+            var cents = Math.round(saleNet(s) * 100);
+            b.count++; b.cents += cents; b.sales.push(s);
+            if (s.date && (!b.first || s.date < b.first)) b.first = s.date;
+            if (s.date && s.date > b.last) b.last = s.date;
+            saleCharacterIds(s).forEach(function (id) {
+              if (!b.byChar[id]) b.byChar[id] = { count: 0, cents: 0 };
+              b.byChar[id].count++; b.byChar[id].cents += cents;
+            });
+            var t = normalizeSaleType(s.product) || "(sem tipo)";
+            if (!b.byType[t]) b.byType[t] = { count: 0, cents: 0 };
+            b.byType[t].count++; b.byType[t].cents += cents;
+          });
+          return Object.keys(map).map(function (k) { return map[k]; })
+            .sort(function (a, b) { return (b.cents - a.cents) || (b.count - a.count); });
+        }
+        function buyerFavoriteChar(b) {
+          var best = null;
+          Object.keys(b.byChar).forEach(function (id) {
+            var v = b.byChar[id];
+            if (!best || v.count > best.count || (v.count === best.count && v.cents > best.cents)) {
+              best = { id: id, count: v.count, cents: v.cents };
+            }
+          });
+          if (!best) return null;
+          var ch = charById(best.id);
+          return ch ? { ch: ch, count: best.count, cents: best.cents } : null;
+        }
+        function buyerTopType(b) {
+          var best = null;
+          Object.keys(b.byType).forEach(function (t) {
+            var v = b.byType[t];
+            if (!best || v.count > best.count || (v.count === best.count && v.cents > best.cents)) {
+              best = { name: t, count: v.count, cents: v.cents };
+            }
+          });
+          return best;
+        }
+        function renderBuyers() {
+          var listEl = $("buyersList");
+          if (!listEl) return;
+          var all = buyersData();
+          var rate = parseFloat(DB.settings.rate) || 0;
+          var recurring = all.filter(function (b) { return b.count >= 3; }).length;
+          var gone = all.filter(function (b) { var d = daysAgoISO(b.last); return d != null && d >= 60; }).length;
+          $("buyersCount").textContent = all.length;
+          $("buyersRecurring").textContent = recurring;
+          $("buyersGone").textContent = gone;
+          var q = normText($("buyerSearch").value || "");
+          var filter = $("buyerFilter").value || "all";
+          var list = all.filter(function (b) {
+            if (q && normText(b.name).indexOf(q) < 0) return false;
+            if (filter === "recurring" && b.count < 3) return false;
+            if (filter === "new") { var d1 = daysAgoISO(b.first); if (d1 == null || d1 > 30) return false; }
+            if (filter === "gone") { var d2 = daysAgoISO(b.last); if (d2 == null || d2 < 60) return false; }
+            return true;
+          });
+          listEl.innerHTML = list.map(function (b) {
+            var usd = b.cents / 100;
+            var dLast = daysAgoISO(b.last);
+            return '<button type="button" class="buyer-row' + (selectedBuyer === b.name ? " selected" : "") + '" data-buyer="' + esc(b.name) + '">' +
+              '<span><span class="b-name">' + esc(b.name) + '</span> ' +
+              (b.count >= 3 ? '<span class="sub-badge">Recorrente</span>' : '') + '<br />' +
+              '<span class="b-meta">' + b.count + (b.count === 1 ? " compra" : " compras") +
+              " · última em " + fmtDateBR(b.last) + (dLast != null ? " (há " + dLast + (dLast === 1 ? " dia" : " dias") + ")" : "") + '</span></span>' +
+              '<span class="b-total"><span class="usd">' + fmtUSD(usd) + '</span><br />' + fmtBRL(usd * rate) + '</span></button>';
+          }).join("");
+          $("buyersEmpty").classList.toggle("visible", list.length === 0);
+          listEl.querySelectorAll("[data-buyer]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              selectedBuyer = btn.getAttribute("data-buyer");
+              renderBuyers();
+              var prof = $("buyerProfile");
+              if (prof && !prof.hidden) prof.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+          });
+          renderBuyerProfile(all);
+        }
+        function renderBuyerProfile(all) {
+          var panel = $("buyerProfile"), body = $("buyerProfileBody");
+          if (!panel || !body) return;
+          var b = null;
+          (all || buyersData()).forEach(function (x) { if (x.name === selectedBuyer) b = x; });
+          if (!b) { panel.hidden = true; body.innerHTML = ""; return; }
+          var rate = parseFloat(DB.settings.rate) || 0;
+          var usd = b.cents / 100;
+          var fav = buyerFavoriteChar(b);
+          var topType = buyerTopType(b);
+          var dLast = daysAgoISO(b.last);
+          var note = (DB.buyerNotes && DB.buyerNotes[b.name]) || "";
+          var salesSorted = b.sales.slice().sort(function (a, c) { return a.date < c.date ? 1 : a.date > c.date ? -1 : 0; });
+          panel.hidden = false;
+          body.innerHTML =
+            '<div class="switch-row" style="margin-top:0"><h3 style="margin:0">Perfil do comprador</h3>' +
+            (b.count >= 3 ? '<span class="sub-badge">Recorrente</span>' : '') + '</div>' +
+            '<p style="margin:4px 0 0; font-size:1.25rem; font-weight:800">' + buyerHTML(b.name) + '</p>' +
+            '<div class="profile-grid">' +
+            '<div class="profile-stat"><span class="lbl">Total comprado</span><span class="val">' + fmtUSD(usd) + '</span><br /><span class="ana-char-meta">' + fmtBRL(usd * rate) + '</span></div>' +
+            '<div class="profile-stat"><span class="lbl">Transações</span><span class="val">' + b.count + '</span></div>' +
+            '<div class="profile-stat"><span class="lbl">Ticket médio</span><span class="val">' + fmtUSD(b.count ? usd / b.count : 0) + '</span></div>' +
+            '<div class="profile-stat"><span class="lbl">Primeira compra</span><span class="val">' + fmtDateBR(b.first) + '</span></div>' +
+            '<div class="profile-stat"><span class="lbl">Última compra</span><span class="val">' + fmtDateBR(b.last) + '</span>' +
+            (dLast != null ? '<br /><span class="ana-char-meta">há ' + dLast + (dLast === 1 ? " dia" : " dias") + '</span>' : '') + '</div>' +
+            '<div class="profile-stat"><span class="lbl">Personagem favorita</span><span class="val">' +
+            (fav ? esc(fav.ch.name) : "—") + '</span>' +
+            (fav ? '<br /><span class="ana-char-meta">' + fav.count + (fav.count === 1 ? " compra" : " compras") + '</span>' : '<br /><span class="ana-char-meta">sem personagem identificada</span>') + '</div>' +
+            '<div class="profile-stat"><span class="lbl">Produto mais comprado</span><span class="val">' +
+            (topType ? esc(topType.name) : "—") + '</span>' +
+            (topType ? '<br /><span class="ana-char-meta">' + topType.count + (topType.count === 1 ? " compra" : " compras") + '</span>' : '') + '</div>' +
+            '</div>' +
+            '<div class="field"><label for="buyerNoteText">Observações pessoais</label>' +
+            '<textarea class="text-area" id="buyerNoteText" placeholder="Ex.: cliente recorrente, costuma comprar pacotes maiores…">' + esc(note) + '</textarea></div>' +
+            '<div class="row-actions" style="margin-top:10px"><button class="btn btn-primary btn-small" type="button" id="buyerNoteSaveBtn">Salvar observação</button></div>' +
+            '<h3 style="margin:20px 0 6px">Artes compradas (' + salesSorted.length + ')</h3>' +
+            '<div class="sale-table-wrap"><table class="sales"><thead><tr><th>Data</th><th>Arte</th><th>Tipo</th><th class="num">Líquido US$</th><th class="num">Líquido R$</th></tr></thead><tbody>' +
+            salesSorted.map(function (s) {
+              var net = saleNet(s);
+              return '<tr><td>' + fmtDateBR(s.date) + '</td><td>' + esc(s.productName) + saleCharsHTML(s) + '</td><td>' +
+                esc(normalizeSaleType(s.product) || "—") + '</td><td class="num">' + fmtUSD(net) +
+                '</td><td class="num">' + fmtBRL(net * rate) + '</td></tr>';
+            }).join("") +
+            '</tbody></table></div>';
+          $("buyerNoteSaveBtn").addEventListener("click", function () {
+            if (!DB.buyerNotes) DB.buyerNotes = {};
+            var v = $("buyerNoteText").value.trim();
+            if (v) DB.buyerNotes[b.name] = v;
+            else delete DB.buyerNotes[b.name];
+            markDirty();
+            appToast("Observação de " + b.name + " salva.");
+          });
+          body.querySelectorAll("[data-tags-edit]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              openCharTags(findSaleById(btn.getAttribute("data-tags-edit")));
+            });
+          });
+        }
+        $("buyerSearch").addEventListener("input", renderBuyers);
+        $("buyerFilter").addEventListener("change", renderBuyers);
+
+        /* ---------------- Calendário de vendas ---------------- */
+        var salesViewMode = "list";
+        var calCursor = null;
+        function setSalesViewMode(mode) {
+          salesViewMode = mode;
+          $("salesModeListBtn").setAttribute("aria-pressed", mode === "list" ? "true" : "false");
+          $("salesModeCalBtn").setAttribute("aria-pressed", mode === "calendar" ? "true" : "false");
+          renderSales();
+        }
+        $("salesModeListBtn").addEventListener("click", function () { setSalesViewMode("list"); });
+        $("salesModeCalBtn").addEventListener("click", function () { setSalesViewMode("calendar"); });
+        function renderCalendar() {
+          var wrap = $("salesCalendar");
+          if (!wrap) return;
+          var now = new Date();
+          if (!calCursor) calCursor = { y: now.getFullYear(), m: now.getMonth() };
+          var y = calCursor.y, m = calCursor.m;
+          var rate = parseFloat(DB.settings.rate) || 0;
+          function p(n) { return ("0" + n).slice(-2); }
+          var prefix = y + "-" + p(m + 1) + "-";
+          var byDay = {};
+          var monthCount = 0, monthCents = 0, maxCents = 0;
+          DB.sales.forEach(function (s) {
+            if (!s.date || s.date.indexOf(prefix) !== 0) return;
+            var day = parseInt(s.date.slice(8, 10), 10);
+            if (!byDay[day]) byDay[day] = { count: 0, cents: 0 };
+            byDay[day].count++;
+            byDay[day].cents += Math.round(saleNet(s) * 100);
+            monthCount++;
+            monthCents += Math.round(saleNet(s) * 100);
+          });
+          Object.keys(byDay).forEach(function (d) { if (byDay[d].cents > maxCents) maxCents = byDay[d].cents; });
+          if (maxCents <= 0) maxCents = 1;
+          var first = new Date(y, m, 1);
+          var startDow = first.getDay();
+          var daysInMonth = new Date(y, m + 1, 0).getDate();
+          var monthName = first.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+          var today = todayISO();
+          var html = '<div class="cal-head">' +
+            '<button class="btn btn-small" type="button" id="calPrevBtn" aria-label="Mês anterior">‹</button>' +
+            '<span class="cal-title">' + esc(monthName) + '</span>' +
+            '<button class="btn btn-small" type="button" id="calNextBtn" aria-label="Próximo mês">›</button>' +
+            '<button class="btn btn-small" type="button" id="calTodayBtn">Hoje</button>' +
+            '<span class="cal-total">' + monthCount + (monthCount === 1 ? " venda" : " vendas") + " · " +
+            fmtUSD(monthCents / 100) + " · " + fmtBRL(monthCents / 100 * rate) + '</span></div>' +
+            '<p class="hint">Cada dia mostra quantidade de artes e o líquido em US$ e R$ (pelo câmbio configurado). Clique num dia pra filtrar a lista só com as vendas dele.</p>' +
+            '<div class="cal-grid">' +
+            ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map(function (d) { return '<div class="cal-dow">' + d + '</div>'; }).join("");
+          var cells = Math.ceil((startDow + daysInMonth) / 7) * 7;
+          for (var i = 0; i < cells; i++) {
+            var dayNum = i - startDow + 1;
+            if (dayNum < 1 || dayNum > daysInMonth) {
+              html += '<div class="cal-day out" aria-hidden="true"></div>';
+              continue;
+            }
+            var iso = prefix + p(dayNum);
+            var info = byDay[dayNum];
+            var alpha = info ? (0.10 + 0.45 * (info.cents / maxCents)).toFixed(2) : "0";
+            html += '<button type="button" class="cal-day' + (info ? "" : " empty") + (iso === today ? " today" : "") +
+              '" data-cal-day="' + iso + '" style="background:rgba(34,211,238,' + alpha + ')"' +
+              ' aria-label="' + fmtDateBR(iso) + (info ? ": " + info.count + " vendas, " + fmtUSD(info.cents / 100) : ": sem vendas") + '">' +
+              '<span class="d-num">' + dayNum + '</span>' +
+              (info
+                ? '<span class="d-qty">' + info.count + (info.count === 1 ? " arte" : " artes") + '</span>' +
+                  '<span class="d-usd">' + fmtUSD(info.cents / 100) + '</span>' +
+                  '<span class="d-brl">' + fmtBRL(info.cents / 100 * rate) + '</span>'
+                : '<span class="d-qty">—</span>') +
+              '</button>';
+          }
+          html += '</div>';
+          wrap.innerHTML = html;
+          $("calPrevBtn").addEventListener("click", function () {
+            calCursor = m === 0 ? { y: y - 1, m: 11 } : { y: y, m: m - 1 };
+            renderCalendar();
+          });
+          $("calNextBtn").addEventListener("click", function () {
+            calCursor = m === 11 ? { y: y + 1, m: 0 } : { y: y, m: m + 1 };
+            renderCalendar();
+          });
+          $("calTodayBtn").addEventListener("click", function () {
+            var t = new Date();
+            calCursor = { y: t.getFullYear(), m: t.getMonth() };
+            renderCalendar();
+          });
+          wrap.querySelectorAll("[data-cal-day]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var iso = btn.getAttribute("data-cal-day");
+              $("filterFrom").value = iso;
+              $("filterTo").value = iso;
+              setSalesViewMode("list");
+              appToast("Mostrando as vendas de " + fmtDateBR(iso) + ". Limpe as datas pra ver tudo de novo.");
+            });
+          });
+        }
+
+        /* ---------------- bloqueio, inatividade e sessão ---------------- */
+        var tempSession = false;
+        var currentView = "sign";
+        var resumeOnUnlock = false;
+        var lastActivityAt = Date.now();
+        function isUnlocked() { return !$("app").hidden; }
+        function lockApp(resume) {
+          resumeOnUnlock = !!resume;
+          $("app").hidden = true;
+          $("lockScreen").hidden = false;
+          lockMode();
+        }
+        function noteActivity() { lastActivityAt = Date.now(); }
+        ["pointerdown", "keydown", "touchstart", "wheel", "scroll"].forEach(function (ev) {
+          document.addEventListener(ev, noteActivity, { passive: true, capture: true });
+        });
+        setInterval(function () {
+          if (!isUnlocked()) return;
+          var mins = parseInt(DB.settings && DB.settings.autoLockMin, 10);
+          if (isNaN(mins)) mins = 10;
+          if (mins <= 0) return;
+          if (!$("confirmModal").hidden || !$("charTagsModal").hidden) { noteActivity(); return; }
+          if (Date.now() - lastActivityAt >= mins * 60000) {
+            lockApp(true);
+            appToast("Painel bloqueado por inatividade.");
+          }
+        }, 1000);
+        $("cfgAutoLock").addEventListener("change", function () {
+          DB.settings.autoLockMin = parseInt($("cfgAutoLock").value, 10) || 0;
+          noteActivity();
+          markDirty();
+          appToast(DB.settings.autoLockMin
+            ? "Bloqueio automático: " + DB.settings.autoLockMin + (DB.settings.autoLockMin === 1 ? " minuto" : " minutos") + " sem mexer."
+            : "Bloqueio automático desligado.");
+        });
+        $("cfgLockNowBtn").addEventListener("click", function () {
+          if (dirty) appToast("Lembrete: exporte o backup antes de fechar, senão as mudanças se perdem.");
+          lockApp(false);
+        });
+        function refreshTempSessionUI() {
+          var tg = $("tempSessionToggle");
+          if (tg) tg.setAttribute("aria-pressed", tempSession ? "true" : "false");
+          var badge = $("tempSessionBadge");
+          if (badge) badge.hidden = !tempSession;
+          updateDirtyUI();
+        }
+        $("tempSessionToggle").addEventListener("click", function () {
+          tempSession = !tempSession;
+          refreshTempSessionUI();
+          appToast(tempSession
+            ? "Sessão temporária ligada: nada será gravado neste computador."
+            : "Sessão temporária desligada.");
+        });
+        $("endWipeBtn").addEventListener("click", function () {
+          askConfirm("Encerrar e apagar tudo deste aparelho?",
+            "Isso apaga os dados salvos neste navegador (backup automático e caches do app), limpa o que está aberto agora e volta pra tela de entrada como primeira vez. A digital ativada neste aparelho NÃO é apagada. Seu arquivo .json no Drive não é afetado — exporte antes se tiver mudança nova.",
+            "Encerrar e apagar tudo", function () {
+              try { localStorage.removeItem(LS_KEY); localStorage.removeItem(LS_FLAG); } catch (e) {}
+              try { sessionStorage.clear(); } catch (e) {}
+              if (window.caches && caches.keys) {
+                caches.keys().then(function (keys) {
+                  return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+                }).catch(function () {});
+              }
+              if (window.indexedDB && indexedDB.databases) {
+                indexedDB.databases().then(function (dbs) {
+                  (dbs || []).forEach(function (d) { if (d && d.name) indexedDB.deleteDatabase(d.name); });
+                }).catch(function () {});
+              }
+              DB = seedDB();
+              matureOn = {}; selectedSales = {}; csvPending = [];
+              selectedBuyer = ""; expandedCharId = null;
+              tempSession = false;
+              clearDirty();
+              refreshTempSessionUI();
+              applySettings();
+              lockApp(false);
+              appToast("Tudo apagado deste aparelho. A digital continua ativada.");
+            });
+        });
+
         function renderAll() {
           renderCharacters();
           renderPrompts();
           renderSales();
           renderSubscriptions();
           renderAnalytics();
+          if (typeof renderBuyers === "function") renderBuyers();
           renderMeis();
           renderInvoices();
         }
