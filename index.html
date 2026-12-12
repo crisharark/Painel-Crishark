@@ -555,6 +555,9 @@
           <p class="lock-error" id="lockError" hidden></p>
           <button class="btn btn-primary" type="submit" id="lockBtn">Criar senha e entrar</button>
         </form>
+        <div id="lockBioWrap" hidden style="margin-top:12px">
+          <button class="btn" type="button" id="lockBioBtn" style="width:100%">Entrar com digital</button>
+        </div>
         <div class="lock-alt">
           <p>Já tem um backup de uma noite anterior? Importe o arquivo pra continuar de onde parou — a senha dele passa a valer aqui.</p>
           <div class="row-actions">
@@ -727,7 +730,7 @@
             <div class="wrap">
               <span class="script">Presets</span>
               <h2 class="view-title">Personagens, tags e títulos</h2>
-              <p class="lede">Busque a personagem, copie as tags e o título com um clique e poste. O seletor <strong>mature</strong> soma as tags sexy, sensual, hot, lingerie e nsfw — e fica bloqueado pra atriz/pessoa real. Tudo aqui é editável: tags, títulos, peso no dado e observação.</p>
+              <p class="lede">Busque a personagem, copie as tags e o título com um clique e poste. O seletor <strong>mature</strong> soma as tags sexy, sensual, hot, lingerie e nsfw — e fica bloqueado pra atriz/pessoa real. Tudo aqui é editável: tags, títulos, peso no dado, observação e link da pasta.</p>
               <div class="search-row">
                 <input class="text-input" type="search" id="charSearch" placeholder="Buscar por personagem, série ou comprador…" autocomplete="off" />
                 <button class="btn btn-primary" type="button" id="charAddBtn">+ Nova personagem</button>
@@ -771,6 +774,10 @@
                   <div class="field">
                     <label for="cfObs">Observação</label>
                     <textarea class="text-area" id="cfObs" placeholder="Anotação livre: comprador principal, ideia de cena, o que quiser lembrar…"></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="cfFolderLink">Link da pasta</label>
+                    <input class="text-input" id="cfFolderLink" type="url" placeholder="https://www.deviantart.com/crishark/gallery/..." autocomplete="off" />
                   </div>
                   <div class="row-actions">
                     <button class="btn btn-primary" type="submit">Salvar</button>
@@ -1354,6 +1361,18 @@
                       <button class="btn btn-primary" type="submit">Trocar senha</button>
                     </div>
                   </form>
+                </div>
+              </details>
+
+              <details class="fold" id="bioFold" hidden>
+                <summary><span>Entrar com digital neste aparelho</span><span class="chev">›</span></summary>
+                <div class="fold-body">
+                  <p class="hint">Ative pra abrir o painel com a digital do celular, sem digitar a senha. A digital nunca sai do aparelho — o painel só recebe a confirmação. Vale só neste aparelho e só na versão online (site/PWA); a senha continua valendo como reserva.</p>
+                  <p class="hint" id="bioStatus">Digital não ativada neste aparelho.</p>
+                  <div class="row-actions">
+                    <button class="btn btn-primary" type="button" id="bioEnableBtn">Ativar digital neste aparelho</button>
+                    <button class="btn btn-danger" type="button" id="bioDisableBtn" hidden>Remover digital</button>
+                  </div>
                 </div>
               </details>
 
@@ -2795,6 +2814,7 @@
           $("lockPass2").value = "";
           ["lockCapsWarn", "lockCapsWarn2"].forEach(function (id) { var w = $(id); if (w) w.hidden = true; });
           hideAllPasswords();
+          refreshBioUI();
         }
 
         function unlock() {
@@ -2848,6 +2868,109 @@
           $("lockScreen").hidden = false;
           lockMode();
         });
+
+        /* ---------------- digital (WebAuthn) ---------------- */
+        // Cadeado de entrada equivalente à senha: sem servidor, a
+        // confirmação da digital só libera a tela. A credencial é
+        // específica deste aparelho e fica fora do backup .json.
+        // Só funciona em contexto seguro (HTTPS/localhost) com
+        // autenticador de plataforma; no arquivo offline a UI some.
+        var BIO_KEY = "crishark_biometric_cred";
+        var bioAvailable = false;
+
+        function bioSupported() {
+          return !!(window.isSecureContext && window.PublicKeyCredential &&
+            navigator.credentials && navigator.credentials.create && navigator.credentials.get);
+        }
+        function bioCredId() {
+          try { return localStorage.getItem(BIO_KEY) || ""; } catch (e) { return ""; }
+        }
+        function b64urlEncode(buf) {
+          var bytes = new Uint8Array(buf), s = "";
+          for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+          return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        }
+        function b64urlDecode(str) {
+          var s = str.replace(/-/g, "+").replace(/_/g, "/");
+          while (s.length % 4) s += "=";
+          var bin = atob(s), bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return bytes.buffer;
+        }
+        function refreshBioUI() {
+          var fold = $("bioFold"), wrap = $("lockBioWrap");
+          var has = !!bioCredId();
+          if (fold) fold.hidden = !bioAvailable;
+          if (wrap) wrap.hidden = !(bioAvailable && has && DB.passHash);
+          var st = $("bioStatus");
+          if (st) st.textContent = has
+            ? "Digital ativada neste aparelho — na tela de entrada aparece o botão \u201cEntrar com digital\u201d."
+            : "Digital não ativada neste aparelho.";
+          var en = $("bioEnableBtn"), dis = $("bioDisableBtn");
+          if (en) en.hidden = has;
+          if (dis) dis.hidden = !has;
+        }
+        if (bioSupported() && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
+          PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
+            .then(function (ok) { bioAvailable = !!ok; refreshBioUI(); })
+            .catch(function () { bioAvailable = false; refreshBioUI(); });
+        }
+        $("bioEnableBtn").addEventListener("click", function () {
+          var challenge = new Uint8Array(32);
+          crypto.getRandomValues(challenge);
+          var userId = new Uint8Array(16);
+          crypto.getRandomValues(userId);
+          navigator.credentials.create({
+            publicKey: {
+              challenge: challenge,
+              rp: { name: "Painel Crishark", id: location.hostname },
+              user: { id: userId, name: "crishark", displayName: "Crishark" },
+              pubKeyCredParams: [
+                { type: "public-key", alg: -7 },
+                { type: "public-key", alg: -257 }
+              ],
+              authenticatorSelection: {
+                authenticatorAttachment: "platform",
+                userVerification: "required",
+                residentKey: "preferred"
+              },
+              attestation: "none",
+              timeout: 60000
+            }
+          }).then(function (cred) {
+            try { localStorage.setItem(BIO_KEY, b64urlEncode(cred.rawId)); } catch (e) {}
+            refreshBioUI();
+            appToast("Digital ativada neste aparelho. Na próxima entrada, usa o botão \u201cEntrar com digital\u201d.");
+          }).catch(function () {
+            appToast("Não consegui ativar a digital — cancelado ou o aparelho não liberou. A senha continua valendo.");
+          });
+        });
+        $("bioDisableBtn").addEventListener("click", function () {
+          try { localStorage.removeItem(BIO_KEY); } catch (e) {}
+          refreshBioUI();
+          appToast("Digital removida deste aparelho. A entrada volta a ser só pela senha.");
+        });
+        $("lockBioBtn").addEventListener("click", function () {
+          var id = bioCredId();
+          if (!id) { refreshBioUI(); return; }
+          var challenge = new Uint8Array(32);
+          crypto.getRandomValues(challenge);
+          navigator.credentials.get({
+            publicKey: {
+              challenge: challenge,
+              allowCredentials: [{ type: "public-key", id: b64urlDecode(id) }],
+              userVerification: "required",
+              timeout: 60000
+            }
+          }).then(function () {
+            unlock();
+          }).catch(function () {
+            var err = $("lockError");
+            err.textContent = "Digital não confirmada. Tenta de novo ou entra com a senha.";
+            err.hidden = false;
+          });
+        });
+
 
         /* ---------------- olho da senha ---------------- */
         // Por padrão todo campo de senha vem oculto (type="password" no
@@ -3139,7 +3262,7 @@
         function exportBackup() {
           var d = new Date();
           function p(n) { return ("0" + n).slice(-2); }
-          var name = "crishark-painel-" + d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + ".json";
+          var name = "Crishark Painel " + p(d.getDate()) + "-" + p(d.getMonth() + 1) + "-" + d.getFullYear() + " " + p(d.getHours()) + "h" + p(d.getMinutes()) + ".json";
           downloadJSON(DB, name);
           clearDirty();
           saveAutoLocal();
@@ -3271,6 +3394,8 @@
                 }).join("") + '</ul>';
             }
             if (ch.obs) html += '<strong style="font-size:.9rem">Observação</strong><p class="obs-text">' + esc(ch.obs) + '</p>';
+            if (ch.folderLink) html += '<strong style="font-size:.9rem">Link da pasta</strong><p class="obs-text">' + esc(ch.folderLink) + '</p>' +
+              '<div class="row-actions"><button class="btn btn-small btn-primary" type="button" data-act="copycomment">Copiar comentário</button></div>';
             html += '<div class="row-actions" style="margin-top:10px"><button class="btn btn-small" type="button" data-act="edit">Editar cadastro</button></div>';
             body.innerHTML = html;
             det.appendChild(body);
@@ -3295,6 +3420,10 @@
               });
             });
             body.querySelector('[data-act="edit"]').addEventListener("click", function () { openCharForm(ch.id); });
+            var ccBtn = body.querySelector('[data-act="copycomment"]');
+            if (ccBtn) ccBtn.addEventListener("click", function () {
+              copyText("More from " + ch.name + ".\n" + ch.folderLink, "Comentário copiado — cola no DA que o link vira clicável.");
+            });
             list.appendChild(det);
           });
           $("charEmpty").classList.toggle("visible", shown === 0);
@@ -3314,6 +3443,7 @@
           $("cfTags").value = ch ? ch.tags.join(", ") : "";
           $("cfTitles").value = ch ? ch.titles.join("\n") : "";
           $("cfObs").value = ch ? ch.obs : "";
+          $("cfFolderLink").value = ch ? (ch.folderLink || "") : "";
           $("charFormDelete").hidden = !ch;
           $("charFormPanel").hidden = false;
           updateTagCount();
@@ -3355,7 +3485,8 @@
             weight: Math.min(10, Math.max(1, parseInt($("cfWeight").value, 10) || 3)),
             tags: parseTags($("cfTags").value),
             titles: $("cfTitles").value.split("\n").map(function (t) { return t.trim(); }).filter(Boolean),
-            obs: $("cfObs").value.trim()
+            obs: $("cfObs").value.trim(),
+            folderLink: $("cfFolderLink").value.trim()
           };
           if (!data.name) return;
           if (data.type === "real") {
