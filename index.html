@@ -5474,6 +5474,12 @@
         // procuradas como palavra/frase inteira no título normalizado
         // (minúsculas, sem acentos). "ace of clubs" casa "Ace of Clubs
         // dançarina da noite"; "ace" sozinha NÃO casa "space"/"face".
+        // v10.1: tolera grafia errada no título (ex.: "Maria Robotinik"
+        // casa a palavra-chave "maria robotnik"). Palavra da palavra-chave
+        // com 5+ letras aceita distância de edição até 1; com 8+ letras,
+        // até 2. Palavra curta (<5) continua exata. O casamento aproximado
+        // exige a mesma primeira letra (e, abaixo de 8 letras, a mesma
+        // última letra — evita "maria" casar "mario").
         // Marcação manual (characterTagsManual) prevalece pra sempre.
         // Venda com 2+ personagens = teamup/crossover (derivado).
         function normText(s) {
@@ -5494,13 +5500,56 @@
           }
           return list;
         }
+        function editDistance(a, b, max) {
+          // Levenshtein com corte: devolve max+1 assim que passar do limite.
+          var la = a.length, lb = b.length;
+          if (Math.abs(la - lb) > max) return max + 1;
+          var prev = [], cur = [], i, j;
+          for (j = 0; j <= lb; j++) prev[j] = j;
+          for (i = 1; i <= la; i++) {
+            cur[0] = i;
+            var rowMin = cur[0];
+            for (j = 1; j <= lb; j++) {
+              var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+              cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+              if (cur[j] < rowMin) rowMin = cur[j];
+            }
+            if (rowMin > max) return max + 1;
+            var tmp = prev; prev = cur; cur = tmp;
+          }
+          return prev[lb];
+        }
+        function keywordWordMatches(kwWord, titleWord) {
+          if (kwWord === titleWord) return true;
+          var len = kwWord.length;
+          if (len < 5) return false; // palavra curta: só exata
+          if (kwWord.charAt(0) !== titleWord.charAt(0)) return false;
+          var tol = len >= 8 ? 2 : 1;
+          if (Math.abs(len - titleWord.length) > tol) return false;
+          if (len < 8 && kwWord.charAt(len - 1) !== titleWord.charAt(titleWord.length - 1)) return false;
+          return editDistance(kwWord, titleWord, tol) <= tol;
+        }
+        function keywordMatchesTitle(kw, title, titleWords) {
+          if (title.indexOf(" " + kw + " ") >= 0) return true; // exato, rápido
+          var kwWords = kw.split(" ");
+          for (var start = 0; start + kwWords.length <= titleWords.length; start++) {
+            var ok = true;
+            for (var w = 0; w < kwWords.length; w++) {
+              if (!keywordWordMatches(kwWords[w], titleWords[start + w])) { ok = false; break; }
+            }
+            if (ok) return true;
+          }
+          return false;
+        }
         function autoCharacterIds(sale) {
-          var title = " " + normText(sale && sale.productName) + " ";
+          var norm = normText(sale && sale.productName);
+          var title = " " + norm + " ";
+          var titleWords = norm ? norm.split(" ") : [];
           var out = [];
           (DB.characters || []).forEach(function (ch) {
             var kws = charKeywords(ch);
             for (var i = 0; i < kws.length; i++) {
-              if (title.indexOf(" " + kws[i] + " ") >= 0) { out.push(ch.id); break; }
+              if (keywordMatchesTitle(kws[i], title, titleWords)) { out.push(ch.id); break; }
             }
           });
           return out;
