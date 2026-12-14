@@ -532,6 +532,11 @@
       .sale-char-chip.none { color: var(--ink-soft); font-weight: 500; padding-left: 8px; border-style: dashed; }
       .sale-char-chip.teamup { border-color: var(--accent2); color: var(--accent2); padding-left: 8px; }
       .tags-edit-btn { font-size: .74rem; min-height: 26px; padding: 2px 9px; border-radius: 99px; }
+      button.sale-char-chip { cursor: pointer; color: inherit; font: inherit; }
+      button.sale-char-chip:hover { border-color: var(--accent2); }
+      .tags-add-btn { font-size: .95rem; font-weight: 700; line-height: 1; min-height: 26px; width: 26px; padding: 2px 0; border-radius: 99px; }
+      .char-money-btn { font-weight: 700; min-height: 26px; width: 28px; padding: 2px 0; border-radius: 99px; margin-left: auto; }
+      .ana-char-row.flash { background: var(--surface-2); border-radius: 10px; }
       .tag-check-list { display: grid; gap: 4px; max-height: 46vh; overflow: auto; margin-top: 10px; }
       .tag-check-row { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); cursor: pointer; }
       .tag-check-row input { width: 19px; height: 19px; accent-color: var(--accent); flex: 0 0 auto; }
@@ -3590,7 +3595,7 @@
             sum.innerHTML = '<span class="char-head">' + avatarHTML(ch, false) + '<span class="char-name">' + esc(ch.name) + '</span>' +
               (ch.series ? '<span class="char-series">' + esc(ch.series) + '</span>' : '') +
               (isReal ? '<span class="tag-real">pessoa real</span>' : '') +
-              '</span><span class="chev">›</span>';
+              '</span><button type="button" class="btn btn-small char-money-btn" data-act="stats" title="Ver dados de venda de ' + esc(ch.name) + '" aria-label="Ver dados de venda de ' + esc(ch.name) + '">$</button><span class="chev">›</span>';
             det.appendChild(sum);
 
             var body = document.createElement("div");
@@ -3640,6 +3645,11 @@
               });
             });
             body.querySelector('[data-act="edit"]').addEventListener("click", function () { openCharForm(ch.id); });
+            var statsBtn = sum.querySelector('[data-act="stats"]');
+            if (statsBtn) statsBtn.addEventListener("click", function (e) {
+              e.preventDefault(); e.stopPropagation();
+              openCharStats(ch.id);
+            });
             var ccBtn = body.querySelector('[data-act="copycomment"]');
             if (ccBtn) ccBtn.addEventListener("click", function () {
               copyText("More from " + ch.name + ".\n" + ch.folderLink, "Comentário copiado — cola no DA que o link vira clicável.");
@@ -5519,8 +5529,14 @@
           }
           return prev[lb];
         }
+        function singularWord(w) {
+          // v10.2: plural simples — "clubs" e "club" são a mesma palavra
+          // (Ace of Club = Ace of Clubs, nos dois sentidos).
+          return (w.length >= 4 && w.charAt(w.length - 1) === "s") ? w.slice(0, -1) : w;
+        }
         function keywordWordMatches(kwWord, titleWord) {
           if (kwWord === titleWord) return true;
+          if (singularWord(kwWord) === singularWord(titleWord)) return true;
           var len = kwWord.length;
           if (len < 5) return false; // palavra curta: só exata
           if (kwWord.charAt(0) !== titleWord.charAt(0)) return false;
@@ -5588,11 +5604,11 @@
           } else {
             ids.forEach(function (id) {
               var ch = charById(id);
-              if (ch) html += '<span class="sale-char-chip">' + avatarHTML(ch, true) + esc(ch.name) + '</span>';
+              if (ch) html += '<button type="button" class="sale-char-chip" data-char-stats="' + esc(ch.id) + '" title="Ver dados de ' + esc(ch.name) + ' no Analytics">' + avatarHTML(ch, true) + esc(ch.name) + '</button>';
             });
             if (ids.length >= 2) html += '<span class="sale-char-chip teamup">teamup</span>';
           }
-          html += '<button type="button" class="btn btn-small tags-edit-btn" data-tags-edit="' + esc(sale.id) + '">Personagens</button></div>';
+          html += '<button type="button" class="btn btn-small tags-add-btn" data-tags-edit="' + esc(sale.id) + '" title="Adicionar personagem" aria-label="Adicionar personagem">+</button></div>';
           return html;
         }
 
@@ -5661,7 +5677,10 @@
           appToast("Voltou ao reconhecimento automático pelo título.");
         });
         $("salesList").addEventListener("click", function (e) {
-          var btn = e.target.closest ? e.target.closest("[data-tags-edit]") : null;
+          if (!e.target.closest) return;
+          var chip = e.target.closest("[data-char-stats]");
+          if (chip) { openCharStats(chip.getAttribute("data-char-stats")); return; }
+          var btn = e.target.closest("[data-tags-edit]");
           if (!btn) return;
           openCharTags(findSaleById(btn.getAttribute("data-tags-edit")));
         });
@@ -5709,6 +5728,20 @@
 
         /* ---------------- Analytics: personagens ---------------- */
         var expandedCharId = null;
+        // v10.2: atalho pros dados da personagem (chip na venda / $ no preset)
+        function openCharStats(id) {
+          if (!charById(id)) return;
+          expandedCharId = id;
+          if ($("anaCharSearch")) $("anaCharSearch").value = "";
+          if ($("anaCharPeriod")) $("anaCharPeriod").value = "all";
+          showView("analytics");
+          var head = document.querySelector('[data-ana-char="' + id + '"]');
+          if (head) {
+            var row = head.closest ? head.closest(".ana-char-row") : null;
+            if (row) { row.classList.add("flash"); setTimeout(function () { row.classList.remove("flash"); }, 1600); }
+            if (head.scrollIntoView) { try { head.scrollIntoView({ block: "center" }); } catch (e) { head.scrollIntoView(); } }
+          }
+        }
         function anaCharPeriodStart() {
           var v = $("anaCharPeriod") ? $("anaCharPeriod").value : "all";
           var now = new Date();
