@@ -335,6 +335,16 @@
       .toggle[aria-pressed="true"] .dot { background: var(--accent); }
       .toggle:disabled { opacity: .45; cursor: not-allowed; }
       .obs-text { color: var(--ink-soft); font-size: .9rem; white-space: pre-wrap; }
+      .copy-icon-btn { appearance: none; background: none; border: 0; color: var(--ink-soft); cursor: pointer; width: 24px; height: 24px; padding: 0; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+      .copy-icon-btn:hover, .copy-icon-btn:focus-visible { color: var(--accent2); background: var(--surface-2); }
+      .copy-icon-btn svg { display: block; }
+      .copy-head { display: flex; align-items: center; gap: 4px; }
+      .tag-editor { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px; cursor: text; min-height: 44px; }
+      .tag-editor:focus-within { border-color: var(--accent2); }
+      .tag-chip { display: inline-flex; align-items: center; gap: 5px; font-family: "IBM Plex Mono", monospace; font-size: .76rem; background: var(--surface-2); border: 1px solid var(--line); border-radius: 99px; padding: 3px 5px 3px 10px; color: var(--ink); line-height: 1.3; }
+      .tag-chip-x { appearance: none; background: none; border: 0; color: var(--ink-soft); cursor: pointer; width: 17px; height: 17px; padding: 0; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; font-size: .78rem; line-height: 1; }
+      .tag-chip-x:hover { color: var(--danger); background: var(--surface); }
+      .tag-input { flex: 1 1 150px; min-width: 120px; background: none; border: 0; outline: none; color: var(--ink); font: inherit; font-size: .95rem; padding: 4px 2px; }
       .form-grid { display: grid; gap: 12px; }
       .form-grid .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
       @media (max-width: 560px) { .form-grid .two { grid-template-columns: 1fr; } }
@@ -534,8 +544,8 @@
       .tags-edit-btn { font-size: .74rem; min-height: 26px; padding: 2px 9px; border-radius: 99px; }
       button.sale-char-chip { cursor: pointer; color: inherit; font: inherit; }
       button.sale-char-chip:hover { border-color: var(--accent2); }
-      .tags-add-btn { font-size: .95rem; font-weight: 700; line-height: 1; min-height: 26px; width: 26px; padding: 2px 0; border-radius: 99px; }
-      .char-money-btn { font-weight: 700; min-height: 26px; width: 28px; padding: 2px 0; border-radius: 99px; margin-left: auto; }
+      .tags-add-btn { font-size: .95rem; font-weight: 700; line-height: 1; min-height: 26px; height: 26px; width: 26px; padding: 0; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; text-align: center; flex: 0 0 auto; }
+      .char-money-btn { font-weight: 700; line-height: 1; min-height: 26px; height: 26px; width: 28px; padding: 0; border-radius: 99px; margin-left: auto; display: inline-flex; align-items: center; justify-content: center; text-align: center; flex: 0 0 auto; }
       .ana-char-row.flash { background: var(--surface-2); border-radius: 10px; }
       .tag-check-list { display: grid; gap: 4px; max-height: 46vh; overflow: auto; margin-top: 10px; }
       .tag-check-row { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); cursor: pointer; }
@@ -841,7 +851,8 @@
                   </div>
                   <div class="field">
                     <label for="cfTags">Tags <span class="mono" id="cfTagCount" style="color:var(--accent2)"></span></label>
-                    <textarea class="text-area" id="cfTags"></textarea>
+                    <div class="tag-editor" id="cfTagEditor"><span id="cfTagChips" style="display:contents"></span><input class="tag-input" id="cfTags" type="text" placeholder="Digite e aperte Enter, vírgula ou espaço" autocomplete="off" /></div>
+                    <span class="sub">Cada tag vira um quadradinho, igual ao DA. Repetida não entra; x remove.</span>
                   </div>
                   <div class="field">
                     <label for="cfTitles">Títulos (um por linha)</label>
@@ -3577,6 +3588,11 @@
           return tags.slice(0, 30);
         }
 
+        var COPY_ICON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+        function copyIconBtn(act, label) {
+          return '<button type="button" class="copy-icon-btn" data-act="' + act + '" title="' + label + '" aria-label="' + label + '">' + COPY_ICON_SVG + '</button>';
+        }
+
         function renderCharacters() {
           var q = ($("charSearch").value || "").toLowerCase().trim();
           var list = $("charList");
@@ -3592,7 +3608,7 @@
             var mature = !!matureOn[ch.id];
 
             var sum = document.createElement("summary");
-            sum.innerHTML = '<span class="char-head">' + avatarHTML(ch, false) + '<span class="char-name">' + esc(ch.name) + '</span>' +
+            sum.innerHTML = '<span class="char-head">' + avatarHTML(ch, false) + '<span class="char-name">' + esc(ch.name) + '</span>' + copyIconBtn("copyname", "Copiar nome") +
               (ch.series ? '<span class="char-series">' + esc(ch.series) + '</span>' : '') +
               (isReal ? '<span class="tag-real">pessoa real</span>' : '') +
               '</span><button type="button" class="btn btn-small char-money-btn" data-act="stats" title="Ver dados de venda de ' + esc(ch.name) + '" aria-label="Ver dados de venda de ' + esc(ch.name) + '">$</button><span class="chev">›</span>';
@@ -3618,8 +3634,8 @@
                   return '<li><span>' + esc(t) + '</span><button class="btn btn-small" type="button" data-act="copytitle" data-idx="' + i + '">Copiar</button></li>';
                 }).join("") + '</ul>';
             }
-            if (ch.obs) html += '<strong style="font-size:.9rem">Observação</strong><p class="obs-text">' + esc(ch.obs) + '</p>';
-            if (ch.folderLink) html += '<strong style="font-size:.9rem">Link da pasta</strong><p class="obs-text">' + esc(ch.folderLink) + '</p>' +
+            if (ch.obs) html += '<div class="copy-head"><strong style="font-size:.9rem">Observação</strong>' + copyIconBtn("copyobs", "Copiar observação") + '</div><p class="obs-text">' + esc(ch.obs) + '</p>';
+            if (ch.folderLink) html += '<div class="copy-head"><strong style="font-size:.9rem">Link da pasta</strong>' + copyIconBtn("copyfolder", "Copiar link da pasta") + '</div><p class="obs-text">' + esc(ch.folderLink) + '</p>' +
               '<div class="row-actions"><button class="btn btn-small btn-primary" type="button" data-act="copycomment">Copiar comentário</button></div>';
             html += '<div class="row-actions" style="margin-top:10px"><button class="btn btn-small" type="button" data-act="edit">Editar cadastro</button></div>';
             body.innerHTML = html;
@@ -3645,6 +3661,15 @@
               });
             });
             body.querySelector('[data-act="edit"]').addEventListener("click", function () { openCharForm(ch.id); });
+            var copyNameBtn = sum.querySelector('[data-act="copyname"]');
+            if (copyNameBtn) copyNameBtn.addEventListener("click", function (e) {
+              e.preventDefault(); e.stopPropagation();
+              copyText(ch.name, "Nome copiado: " + ch.name);
+            });
+            var copyObsBtn = body.querySelector('[data-act="copyobs"]');
+            if (copyObsBtn) copyObsBtn.addEventListener("click", function () { copyText(ch.obs, "Observação copiada."); });
+            var copyFolderBtn = body.querySelector('[data-act="copyfolder"]');
+            if (copyFolderBtn) copyFolderBtn.addEventListener("click", function () { copyText(ch.folderLink, "Link da pasta copiado."); });
             var statsBtn = sum.querySelector('[data-act="stats"]');
             if (statsBtn) statsBtn.addEventListener("click", function (e) {
               e.preventDefault(); e.stopPropagation();
@@ -3670,7 +3695,7 @@
           $("cfSeries").value = ch ? ch.series : "";
           $("cfType").value = ch ? ch.type : "char";
           $("cfWeight").value = ch ? ch.weight : 3;
-          $("cfTags").value = ch ? ch.tags.join(", ") : "";
+          setCfTags(ch ? ch.tags : []);
           $("cfTitles").value = ch ? ch.titles.join("\n") : "";
           $("cfObs").value = ch ? ch.obs : "";
           $("cfFolderLink").value = ch ? (ch.folderLink || "") : "";
@@ -3682,19 +3707,71 @@
           updateTagCount();
           $("charFormPanel").scrollIntoView({ behavior: "smooth", block: "start" });
         }
-        function updateTagCount() {
-          var tags = parseTags($("cfTags").value);
-          $("cfTagCount").textContent = tags.length ? "· " + tags.length + "/30" : "";
-        }
+        var cfTagsState = [];
         function parseTags(raw) {
           var seen = {}, out = [];
-          (raw || "").split(/[,\n]/).forEach(function (t) {
-            t = t.trim().toLowerCase().replace(/\s+/g, "");
+          String(raw || "").split(/[,\s]+/).forEach(function (t) {
+            t = t.trim().toLowerCase().replace(/^#+/, "");
             if (t && !seen[t]) { seen[t] = 1; out.push(t); }
           });
           return out.slice(0, 30);
         }
-        $("cfTags").addEventListener("input", updateTagCount);
+        function updateTagCount() {
+          $("cfTagCount").textContent = cfTagsState.length ? "· " + cfTagsState.length + "/30" : "";
+        }
+        function renderCfTagChips() {
+          $("cfTagChips").innerHTML = cfTagsState.map(function (t, i) {
+            return '<span class="tag-chip">' + esc(t) + '<button type="button" class="tag-chip-x" data-tag-remove="' + i + '" title="Remover tag" aria-label="Remover tag ' + esc(t) + '">×</button></span>';
+          }).join("");
+          updateTagCount();
+        }
+        function setCfTags(tags) {
+          cfTagsState = parseTags(Array.isArray(tags) ? tags.join(",") : (tags || ""));
+          $("cfTags").value = "";
+          renderCfTagChips();
+        }
+        function addCfTags(raw) {
+          parseTags(raw).forEach(function (t) {
+            if (cfTagsState.indexOf(t) < 0 && cfTagsState.length < 30) cfTagsState.push(t);
+          });
+          renderCfTagChips();
+        }
+        function commitCfTagInput() {
+          var v = $("cfTags").value;
+          if (v.trim()) addCfTags(v);
+          $("cfTags").value = "";
+        }
+        $("cfTags").addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === "," || e.key === " ") {
+            e.preventDefault();
+            commitCfTagInput();
+          } else if (e.key === "Backspace" && !$("cfTags").value && cfTagsState.length) {
+            e.preventDefault();
+            cfTagsState.pop();
+            renderCfTagChips();
+          }
+        });
+        $("cfTags").addEventListener("paste", function (e) {
+          var text = (e.clipboardData || window.clipboardData) && (e.clipboardData || window.clipboardData).getData("text");
+          if (text && /[,\s]/.test(text.trim())) {
+            e.preventDefault();
+            commitCfTagInput();
+            addCfTags(text);
+          }
+        });
+        $("cfTags").addEventListener("input", function () {
+          var v = $("cfTags").value;
+          if (/[,\s]$/.test(v)) commitCfTagInput();
+        });
+        $("cfTags").addEventListener("blur", commitCfTagInput);
+        $("cfTagEditor").addEventListener("click", function (e) {
+          var x = e.target.closest ? e.target.closest("[data-tag-remove]") : null;
+          if (x) {
+            cfTagsState.splice(parseInt(x.getAttribute("data-tag-remove"), 10), 1);
+            renderCfTagChips();
+          }
+          $("cfTags").focus();
+        });
         $("charAddBtn").addEventListener("click", function () { openCharForm(null); });
         $("charFormCancel").addEventListener("click", function () { $("charFormPanel").hidden = true; editingCharId = null; });
         $("charFormDelete").addEventListener("click", function () {
@@ -3711,12 +3788,13 @@
         });
         $("charForm").addEventListener("submit", function (e) {
           e.preventDefault();
+          commitCfTagInput();
           var data = {
             name: $("cfName").value.trim(),
             series: $("cfSeries").value.trim(),
             type: $("cfType").value,
             weight: Math.min(10, Math.max(1, parseInt($("cfWeight").value, 10) || 3)),
-            tags: parseTags($("cfTags").value),
+            tags: cfTagsState.slice(0, 30),
             titles: $("cfTitles").value.split("\n").map(function (t) { return t.trim(); }).filter(Boolean),
             obs: $("cfObs").value.trim(),
             folderLink: $("cfFolderLink").value.trim(),
