@@ -375,6 +375,16 @@
       .goal-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--accent2), var(--accent)); transition: width .4s ease; }
       .goal-text { margin: 8px 0 0; font-size: .88rem; color: var(--ink-soft); }
       .goal-text strong { color: var(--accent); }
+      /* ---------- limites de saque / notas (v10.5) ---------- */
+      .goal-fill.warn { background: linear-gradient(90deg, #f59e0b, #f97316); }
+      .goal-fill.over { background: linear-gradient(90deg, #e5484d, #b91c1c); }
+      .goal-text .over-txt { color: #e5484d; }
+      .wd-list { margin-top: 10px; }
+      .wd-month { font-family: "IBM Plex Mono", monospace; font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--accent2); margin: 12px 0 4px; }
+      .wd-row { display: flex; align-items: center; gap: 10px; padding: 6px 2px; border-bottom: 1px solid var(--line); font-size: .9rem; }
+      .wd-row .wd-date { color: var(--ink-soft); }
+      .wd-row .wd-amt { margin-left: auto; font-family: "IBM Plex Mono", monospace; font-weight: 700; }
+      .wd-row .del { color: var(--danger); background: none; border: none; cursor: pointer; font: inherit; font-size: .82rem; font-weight: 600; min-height: 32px; padding: 4px 6px; }
       .sig-color-row { display: flex; align-items: center; gap: 12px; }
       .sale-table-wrap { overflow-x: auto; }
       table.sales { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 560px; }
@@ -1126,6 +1136,47 @@
 
               <div class="mei-cards" id="meiCards"></div>
               <p class="empty-note" id="meiEmpty" hidden>Nenhum MEI carregado ainda. Importe o CCMEI (PDF) abaixo — os dados ficam só neste aparelho e no backup .json.</p>
+
+              <div class="goal-box" id="wdMonthBox">
+                <div class="goal-head">
+                  <div><span class="lbl" id="wdMonthLabel">Saque do mês</span><span class="val" id="wdMonthNow" style="font-weight:700">R$ 0,00</span></div>
+                  <div>
+                    <span class="lbl">Seu limite mensal de saque (R$)</span>
+                    <input class="num-input mono" id="wdMonthLimitInput" type="number" min="0" step="50" placeholder="Defina seu limite" style="width:170px; min-height:38px; padding:6px 10px" />
+                  </div>
+                </div>
+                <div class="goal-track"><div class="goal-fill" id="wdMonthFill"></div></div>
+                <p class="goal-text" id="wdMonthText">Defina seu limite mensal no campo acima pra acompanhar os saques do mês.</p>
+                <form class="form-grid" id="wdForm" style="margin-top:12px">
+                  <div class="two" style="display:grid; grid-template-columns:1fr 1fr auto; gap:12px; align-items:end">
+                    <div class="field">
+                      <label for="wdDate">Data do saque</label>
+                      <input class="date-input" type="date" id="wdDate" required />
+                    </div>
+                    <div class="field">
+                      <label for="wdAmount">Valor sacado (R$)</label>
+                      <input class="num-input" type="number" id="wdAmount" min="0" step="0.01" required placeholder="0.00" />
+                    </div>
+                    <div class="row-actions">
+                      <button class="btn btn-primary" type="submit">Lançar saque</button>
+                    </div>
+                  </div>
+                </form>
+                <div class="wd-list" id="wdList"></div>
+                <p class="empty-note" id="wdEmpty">Nenhum saque lançado ainda.</p>
+              </div>
+
+              <div class="goal-box" id="wdYearBox">
+                <div class="goal-head">
+                  <div><span class="lbl" id="wdYearLabel">Notas emitidas no ano</span><span class="val" id="wdYearNow" style="font-weight:700">R$ 0,00</span></div>
+                  <div>
+                    <span class="lbl">Seu limite anual (R$)</span>
+                    <input class="num-input mono" id="wdYearLimitInput" type="number" min="0" step="100" placeholder="Defina seu limite" style="width:170px; min-height:38px; padding:6px 10px" />
+                  </div>
+                </div>
+                <div class="goal-track"><div class="goal-fill" id="wdYearFill"></div></div>
+                <p class="goal-text" id="wdYearText">Defina seu limite anual no campo acima — a soma vem sozinha das notas emitidas (pela competência).</p>
+              </div>
 
               <details class="fold" id="meiImportFold">
                 <summary><span>Importar / cadastrar MEI</span><span class="chev">›</span></summary>
@@ -2815,7 +2866,7 @@
 
         var DEFAULT_SETTINGS = {
           bg: "#170b28", surface: "#241239", accent: "#f7d117",
-          accent2: "#22d3ee", ink: "#f2eee3", fontScale: 100, rate: 5, monthlyGoalBRL: 0, autoLocal: false,
+          accent2: "#22d3ee", ink: "#f2eee3", fontScale: 100, rate: 5, monthlyGoalBRL: 0, monthlyWithdrawLimitBRL: 0, yearlyInvoiceLimitBRL: 0, autoLocal: false,
           autoLockMin: 10,
           menuOrder: ["sign", "rename", "presets", "prompts", "sales", "analytics", "buyers", "subscriptions", "invoices", "dice", "config"]
         };
@@ -2917,6 +2968,7 @@
             prompts: seedPrompts(),
             sales: ensureKnownSubSale([]),
             invoices: [],
+            withdrawals: [],
             meis: [],
             manualSubs: [],
             buyerNotes: {},
@@ -3018,6 +3070,7 @@
             manualSubs: (Array.isArray(data.manualSubs) ? data.manualSubs : []).map(normalizeManualSub),
             buyerNotes: (data.buyerNotes && typeof data.buyerNotes === "object" && !Array.isArray(data.buyerNotes)) ? data.buyerNotes : {},
             meis: (Array.isArray(data.meis) ? data.meis : []).map(normalizeMei).filter(function (x) { return !!x; }),
+            withdrawals: (Array.isArray(data.withdrawals) ? data.withdrawals : []).map(normalizeWithdrawal).filter(function (x) { return !!x; }),
             invoices: [],
             customIcon: data.customIcon || null,
             lastDiceId: data.lastDiceId || null
@@ -3519,6 +3572,8 @@
           $("cfgFontOut").textContent = (s.fontScale || 100) + "%";
           if ($("rateInput")) $("rateInput").value = s.rate;
           if ($("goalInput") && document.activeElement !== $("goalInput")) $("goalInput").value = s.monthlyGoalBRL > 0 ? s.monthlyGoalBRL : "";
+          if ($("wdMonthLimitInput") && document.activeElement !== $("wdMonthLimitInput")) $("wdMonthLimitInput").value = s.monthlyWithdrawLimitBRL > 0 ? s.monthlyWithdrawLimitBRL : "";
+          if ($("wdYearLimitInput") && document.activeElement !== $("wdYearLimitInput")) $("wdYearLimitInput").value = s.yearlyInvoiceLimitBRL > 0 ? s.yearlyInvoiceLimitBRL : "";
           if ($("cfgAutoLock")) $("cfgAutoLock").value = String(s.autoLockMin == null ? 10 : s.autoLockMin);
           applyIcon();
         }
@@ -3537,7 +3592,7 @@
         });
         $("themeResetBtn").addEventListener("click", function () {
           var rate = DB.settings.rate;
-          DB.settings = Object.assign({}, DEFAULT_SETTINGS, { rate: rate, monthlyGoalBRL: DB.settings.monthlyGoalBRL, autoLockMin: DB.settings.autoLockMin, menuOrder: DB.settings.menuOrder });
+          DB.settings = Object.assign({}, DEFAULT_SETTINGS, { rate: rate, monthlyGoalBRL: DB.settings.monthlyGoalBRL, monthlyWithdrawLimitBRL: DB.settings.monthlyWithdrawLimitBRL, yearlyInvoiceLimitBRL: DB.settings.yearlyInvoiceLimitBRL, autoLockMin: DB.settings.autoLockMin, menuOrder: DB.settings.menuOrder });
           markDirty();
           applySettings();
           appToast("Visual padrão restaurado.");
@@ -5394,6 +5449,7 @@
         }
 
         function renderInvoices() {
+          renderWithdrawals();
           var rows = filteredInvoices();
           var list = $("invoicesList");
           if (!list) return;
@@ -5448,6 +5504,128 @@
           });
           $("invoicesEmpty").classList.toggle("visible", rows.length === 0);
         }
+
+
+        /* ---- limites de saque / notas (v10.5) ---- */
+        // Barra mensal: UMA barra só somando todos os saques lançados
+        // pelo Cris (valor + data) — sem separar por MEI, quem cuida de
+        // cada MEI é o contador. Barra anual: soma automática das
+        // NFS-e do ano atual pela competência. Os dois limites começam
+        // ZERADOS e só o Cris edita — vivem em settings e os saques em
+        // DB.withdrawals, tudo dentro do backup .json.
+        function normalizeWithdrawal(x) {
+          if (!x) return null;
+          var amt = roundMoney(x.amount);
+          var date = String(x.date || "").slice(0, 10);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !(amt > 0)) return null;
+          return { id: x.id || uid("wd"), date: date, amount: amt };
+        }
+        function limitBarState(fill, pct) {
+          fill.classList.toggle("warn", pct >= 80 && pct < 100);
+          fill.classList.toggle("over", pct >= 100);
+        }
+        function renderWithdrawals() {
+          var mFill = $("wdMonthFill"), mText = $("wdMonthText"), mNow = $("wdMonthNow"), mLabel = $("wdMonthLabel");
+          var yFill = $("wdYearFill"), yText = $("wdYearText"), yNow = $("wdYearNow"), yLabel = $("wdYearLabel");
+          if (!mFill || !yFill) return;
+          var now = new Date();
+          var mk = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2);
+          var yk = String(now.getFullYear());
+          var list = (DB.withdrawals || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+          var monthCents = 0;
+          list.forEach(function (w) { if (w.date.slice(0, 7) === mk) monthCents += Math.round(w.amount * 100); });
+          var monthTotal = monthCents / 100;
+          var mLimit = parseFloat(DB.settings.monthlyWithdrawLimitBRL) || 0;
+          if (mLabel) mLabel.textContent = "Saque de " + invoiceMonthLabel(mk);
+          if (mNow) mNow.textContent = fmtBRL(monthTotal) + (mLimit > 0 ? " de " + fmtBRL(mLimit) : "");
+          if (mLimit <= 0) {
+            mFill.style.width = "0%"; limitBarState(mFill, 0);
+            mText.innerHTML = "Defina seu limite mensal no campo acima pra acompanhar os saques do mês.";
+          } else {
+            var mpct = monthTotal / mLimit * 100;
+            mFill.style.width = Math.min(100, mpct).toFixed(1) + "%";
+            limitBarState(mFill, mpct);
+            var mLeft = mLimit - monthTotal;
+            mText.innerHTML = mLeft >= 0
+              ? "<strong>" + Math.round(mpct) + "%</strong> do limite · ainda pode sacar <strong>" + fmtBRL(mLeft) + "</strong> este mês."
+              : "<strong class=\"over-txt\">Limite estourado!</strong> " + fmtBRL(monthTotal) + " sacados (" + Math.round(mpct) + "% do limite) · passou " + fmtBRL(-mLeft) + ".";
+          }
+          var yearCents = 0;
+          (DB.invoices || []).forEach(function (inv) {
+            var comp = inv.competence || String(inv.date || "").slice(0, 7);
+            if (comp.slice(0, 4) === yk) yearCents += Math.round((parseFloat(inv.amount) || 0) * 100);
+          });
+          var yearTotal = yearCents / 100;
+          var yLimit = parseFloat(DB.settings.yearlyInvoiceLimitBRL) || 0;
+          if (yLabel) yLabel.textContent = "Notas emitidas em " + yk;
+          if (yNow) yNow.textContent = fmtBRL(yearTotal) + (yLimit > 0 ? " de " + fmtBRL(yLimit) : "");
+          if (yLimit <= 0) {
+            yFill.style.width = "0%"; limitBarState(yFill, 0);
+            yText.innerHTML = "Defina seu limite anual no campo acima — a soma vem sozinha das notas emitidas (pela competência).";
+          } else {
+            var ypct = yearTotal / yLimit * 100;
+            yFill.style.width = Math.min(100, ypct).toFixed(1) + "%";
+            limitBarState(yFill, ypct);
+            var yLeft = yLimit - yearTotal;
+            yText.innerHTML = yLeft >= 0
+              ? "<strong>" + Math.round(ypct) + "%</strong> do limite · faltam <strong>" + fmtBRL(yLeft) + "</strong> até o teto do ano."
+              : "<strong class=\"over-txt\">Limite anual estourado!</strong> " + fmtBRL(yearTotal) + " emitidos (" + Math.round(ypct) + "% do limite) · passou " + fmtBRL(-yLeft) + ".";
+          }
+          var wrap = $("wdList");
+          if (wrap) {
+            wrap.innerHTML = "";
+            var byMonth = {};
+            list.forEach(function (w) { var m = w.date.slice(0, 7); (byMonth[m] = byMonth[m] || []).push(w); });
+            Object.keys(byMonth).sort().reverse().forEach(function (month) {
+              var rows = byMonth[month];
+              var mTot = rows.reduce(function (acc, w) { return acc + Math.round(w.amount * 100); }, 0) / 100;
+              var head = document.createElement("div");
+              head.className = "wd-month";
+              head.textContent = invoiceMonthLabel(month) + " · " + fmtBRL(mTot);
+              wrap.appendChild(head);
+              rows.forEach(function (w) {
+                var row = document.createElement("div");
+                row.className = "wd-row";
+                row.innerHTML = '<span class="wd-date">' + esc(fmtDateBR(w.date)) + '</span>' +
+                  '<span class="wd-amt">' + fmtBRL(w.amount) + '</span>' +
+                  '<button type="button" class="del" aria-label="Excluir saque" title="Excluir saque">Excluir</button>';
+                row.querySelector(".del").addEventListener("click", function () {
+                  askConfirm("Excluir este saque?", fmtDateBR(w.date) + " · " + fmtBRL(w.amount) + ". Essa ação não pode ser desfeita sem importar um backup.", "Excluir saque", function () {
+                    DB.withdrawals = (DB.withdrawals || []).filter(function (x) { return x.id !== w.id; });
+                    markDirty();
+                    renderWithdrawals();
+                    appToast("Saque excluído.");
+                  });
+                });
+                wrap.appendChild(row);
+              });
+            });
+          }
+          var empty = $("wdEmpty");
+          if (empty) empty.classList.toggle("visible", list.length === 0);
+          if ($("wdDate") && !$("wdDate").value) $("wdDate").value = todayISO();
+        }
+        $("wdMonthLimitInput").addEventListener("input", function () {
+          DB.settings.monthlyWithdrawLimitBRL = parseFloat($("wdMonthLimitInput").value) || 0;
+          markDirty();
+          renderWithdrawals();
+        });
+        $("wdYearLimitInput").addEventListener("input", function () {
+          DB.settings.yearlyInvoiceLimitBRL = parseFloat($("wdYearLimitInput").value) || 0;
+          markDirty();
+          renderWithdrawals();
+        });
+        $("wdForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var w = normalizeWithdrawal({ date: $("wdDate").value || todayISO(), amount: parseFloat($("wdAmount").value) || 0 });
+          if (!w) { appToast("Informe a data e um valor maior que zero."); return; }
+          DB.withdrawals = DB.withdrawals || [];
+          DB.withdrawals.unshift(w);
+          markDirty();
+          $("wdAmount").value = "";
+          renderWithdrawals();
+          appToast("Saque lançado.");
+        });
 
         /* ---- chave de acesso: ver / copiar / editar ---- */
         function openAccessKey(inv) {
