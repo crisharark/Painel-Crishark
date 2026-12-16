@@ -617,6 +617,29 @@
       .temp-badge { font-family: "IBM Plex Mono", monospace; font-size: .72rem; color: var(--accent); border: 1px dashed var(--accent); border-radius: 99px; padding: 4px 10px; text-align: center; }
       .icon-field-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
       .icon-field-row .char-avatar { width: 64px; height: 64px; border-radius: 18px; font-size: 1.6rem; }
+      /* ---------- cortador de ícone do preset (v10.6) ---------- */
+      .icon-crop-stage {
+        position: relative; width: min(100%, 380px); aspect-ratio: 1 / 1;
+        margin: 4px auto 14px; overflow: hidden; background: #000;
+        border: 2px solid var(--accent); border-radius: 18px;
+        touch-action: none; cursor: grab;
+      }
+      .icon-crop-stage:active { cursor: grabbing; }
+      .icon-crop-stage img {
+        position: absolute; left: 0; top: 0; max-width: none;
+        user-select: none; -webkit-user-drag: none; pointer-events: none;
+      }
+      .icon-crop-grid {
+        position: absolute; inset: 0; pointer-events: none;
+        background:
+          linear-gradient(to right, transparent calc(33.333% - 1px), rgba(255,255,255,.28) 33.333%, transparent calc(33.333% + 1px)),
+          linear-gradient(to right, transparent calc(66.666% - 1px), rgba(255,255,255,.28) 66.666%, transparent calc(66.666% + 1px)),
+          linear-gradient(to bottom, transparent calc(33.333% - 1px), rgba(255,255,255,.28) 33.333%, transparent calc(33.333% + 1px)),
+          linear-gradient(to bottom, transparent calc(66.666% - 1px), rgba(255,255,255,.28) 66.666%, transparent calc(66.666% + 1px));
+      }
+      .icon-crop-zoom { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+      .icon-crop-zoom label { font-weight: 600; font-size: .92rem; white-space: nowrap; }
+      .icon-crop-zoom input[type="range"] { flex: 1; }
 
       @media (prefers-reduced-motion: reduce) {
         * { transition: none !important; animation: none !important; }
@@ -916,7 +939,7 @@
                         <button class="btn btn-small btn-danger" type="button" id="cfIconRemoveBtn" hidden>Remover ícone</button>
                       </div>
                     </div>
-                    <span class="sub">A imagem é reduzida pra miniatura leve e viaja no backup. Sem ícone, aparece a inicial do nome.</span>
+                    <span class="sub">Enviar ou colar (Ctrl+V) uma imagem abre o cortador pra escolher o enquadramento; ela vira miniatura leve e viaja no backup. Sem ícone, aparece a inicial do nome.</span>
                   </div>
                   <div class="row-actions">
                     <button class="btn btn-primary" type="submit">Salvar</button>
@@ -1782,6 +1805,25 @@
       </div>
     </div>
 
+    <div class="modal-backdrop" id="iconCropModal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="iconCropTitle" style="max-width:520px">
+        <h3 id="iconCropTitle">Cortar ícone</h3>
+        <p>Arraste a imagem pra posicionar e use o zoom (slider, roda do mouse ou pinça no celular) pra escolher o enquadramento. O que está dentro do quadrado é o ícone.</p>
+        <div class="icon-crop-stage" id="iconCropStage">
+          <img id="iconCropImg" alt="Imagem sendo cortada pro ícone da personagem" draggable="false" />
+          <div class="icon-crop-grid"></div>
+        </div>
+        <div class="icon-crop-zoom">
+          <label for="iconCropZoom">Zoom</label>
+          <input type="range" id="iconCropZoom" min="100" max="400" step="1" value="100" />
+        </div>
+        <div class="row-actions">
+          <button class="btn" type="button" id="iconCropCancel">Cancelar</button>
+          <button class="btn btn-primary" type="button" id="iconCropOk">Usar este corte</button>
+        </div>
+      </div>
+    </div>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
@@ -1958,12 +2000,14 @@
 
         els.opacity.addEventListener("input", function () {
           els.opacityOut.textContent = els.opacity.value + "%";
+          refreshSigPreview();
           renderAllPreviews();
           invalidateAllCaches();
           schedulePreRender();
         });
         els.scale.addEventListener("input", function () {
           els.scaleOut.textContent = els.scale.value + "%";
+          refreshSigPreview();
           renderAllPreviews();
           invalidateAllCaches();
           schedulePreRender();
@@ -2023,9 +2067,40 @@
         function refreshSigPreview() {
           var view = document.getElementById("sigPreviewImg");
           if (!view || !state.sigImg) return;
-          var src = sigSource();
-          if (src === state.sigImg) return; // branco: prévia original já está certa
-          try { view.src = src.toDataURL("image/png"); } catch (e) { /* mantém a prévia atual */ }
+          // Pré-visualização composta (v10.6): quadro 16:9 com a assinatura
+          // recortada no canto escolhido, no tamanho, na opacidade e na cor
+          // atuais — igual ao que sai no download. Antes ela só mudava a cor
+          // e trocar de canto não aparecia no visualizador. Sem recorte
+          // (region null), cai pra imagem inteira alinhada pelo
+          // object-position do canto.
+          try {
+            var src = sigSource() || state.sigImg;
+            var region = state.sigRegion;
+            if (!region) {
+              view.src = src === state.sigImg ? state.sigImg.src : src.toDataURL("image/png");
+              var corner = String(state.sigCorner || "bottom-right");
+              view.style.objectPosition = (corner.indexOf("left") >= 0 ? "left" : "right") + " " + (corner.indexOf("top") >= 0 ? "top" : "bottom");
+              view.style.opacity = currentOpacity();
+              return;
+            }
+            view.style.objectPosition = "";
+            view.style.opacity = "";
+            var W = 640, H = 360;
+            var c = document.createElement("canvas");
+            c.width = W; c.height = H;
+            var cx = c.getContext("2d");
+            var k = (H / region.frameH) * currentScale();
+            var sw = region.w * k, sh = region.h * k;
+            var marginX = region.marginR * k, marginY = region.marginB * k;
+            var corner2 = String(state.sigCorner || "bottom-right");
+            var dx = corner2.indexOf("left") >= 0 ? marginX : W - marginX - sw;
+            var dy = corner2.indexOf("top") >= 0 ? marginY : H - marginY - sh;
+            cx.save();
+            cx.globalAlpha = currentOpacity();
+            cx.drawImage(src, region.x, region.y, region.w, region.h, dx, dy, sw, sh);
+            cx.restore();
+            view.src = c.toDataURL("image/png");
+          } catch (e) { /* mantém a prévia atual */ }
         }
         function sigSettingsChanged() {
           refreshSigPreview();
@@ -6149,35 +6224,186 @@
         $("cfIconPickBtn").addEventListener("click", function () { $("cfIconFile").click(); });
         $("cfIconRemoveBtn").addEventListener("click", function () { cfIconData = null; refreshCfIconPreview(); });
         $("cfName").addEventListener("input", refreshCfIconPreview);
-        $("cfIconFile").addEventListener("change", function () {
-          var f = $("cfIconFile").files && $("cfIconFile").files[0];
-          $("cfIconFile").value = "";
-          if (!f) return;
-          var url = URL.createObjectURL(f);
+        /* ---- cortador de ícone (v10.6): enquadramento antes de salvar ----
+           Antes o corte era sempre o quadrado central; imagem copiada da
+           internet fora de quadro exigia Photoshop. Agora enviar ou colar
+           (Ctrl+V com o formulário aberto) abre o cortador: arrastar pra
+           posicionar, zoom por slider/roda/pinça, confirmar salva no mesmo
+           formato de sempre (quadrado até 128px, webp/jpeg, no backup) e
+           cancelar mantém o ícone anterior. */
+        var iconCrop = null;
+        function iconCropStageSize() {
+          var st = $("iconCropStage");
+          var w = st ? (st.clientWidth || 0) : 0;
+          return w > 0 ? w : 320;
+        }
+        function iconCropClamp() {
+          if (!iconCrop) return;
+          var size = iconCropStageSize();
+          var w = iconCrop.img.naturalWidth * iconCrop.scale;
+          var h = iconCrop.img.naturalHeight * iconCrop.scale;
+          iconCrop.x = Math.min(0, Math.max(size - w, iconCrop.x));
+          iconCrop.y = Math.min(0, Math.max(size - h, iconCrop.y));
+        }
+        function iconCropRender() {
+          if (!iconCrop) return;
+          var el = $("iconCropImg");
+          el.style.width = (iconCrop.img.naturalWidth * iconCrop.scale) + "px";
+          el.style.height = (iconCrop.img.naturalHeight * iconCrop.scale) + "px";
+          el.style.transform = "translate(" + iconCrop.x + "px," + iconCrop.y + "px)";
+          var zoom = $("iconCropZoom");
+          if (zoom) zoom.value = String(Math.round(iconCrop.scale / iconCrop.minScale * 100));
+        }
+        function iconCropSetScale(newScale, cx, cy) {
+          if (!iconCrop) return;
+          var size = iconCropStageSize();
+          if (cx == null) cx = size / 2;
+          if (cy == null) cy = size / 2;
+          newScale = Math.min(iconCrop.minScale * 4, Math.max(iconCrop.minScale, newScale));
+          var ratio = newScale / iconCrop.scale;
+          iconCrop.x = cx - (cx - iconCrop.x) * ratio;
+          iconCrop.y = cy - (cy - iconCrop.y) * ratio;
+          iconCrop.scale = newScale;
+          iconCropClamp();
+          iconCropRender();
+        }
+        function closeIconCrop() {
+          if (iconCrop && iconCrop.url) { try { URL.revokeObjectURL(iconCrop.url); } catch (e) {} }
+          iconCrop = null;
+          $("iconCropModal").hidden = true;
+        }
+        function openIconCrop(file) {
+          if (!file) return;
+          var url = URL.createObjectURL(file);
           var img = new Image();
           img.onload = function () {
-            try {
-              var side = Math.min(img.naturalWidth, img.naturalHeight);
-              var size = Math.min(128, side || 128);
-              var canvas = document.createElement("canvas");
-              canvas.width = size; canvas.height = size;
-              var ctx = canvas.getContext("2d");
-              var sx = (img.naturalWidth - side) / 2, sy = (img.naturalHeight - side) / 2;
-              ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
-              var data = "";
-              try { data = canvas.toDataURL("image/webp", 0.85); } catch (e) { data = ""; }
-              if (!data || data.indexOf("data:image/webp") !== 0) data = canvas.toDataURL("image/jpeg", 0.85);
-              cfIconData = data;
-              refreshCfIconPreview();
-              appToast("Ícone pronto — salva o cadastro pra valer.");
-            } catch (e) {
-              appToast("Não consegui processar essa imagem.");
+            if (!img.naturalWidth || !img.naturalHeight) {
+              URL.revokeObjectURL(url);
+              appToast("Não consegui ler essa imagem.");
+              return;
             }
-            URL.revokeObjectURL(url);
+            $("iconCropImg").src = url;
+            $("iconCropModal").hidden = false;
+            var size = iconCropStageSize();
+            var minScale = Math.max(size / img.naturalWidth, size / img.naturalHeight);
+            iconCrop = {
+              img: img, url: url, scale: minScale, minScale: minScale,
+              x: (size - img.naturalWidth * minScale) / 2,
+              y: (size - img.naturalHeight * minScale) / 2,
+              pointers: {}
+            };
+            iconCropClamp();
+            iconCropRender();
           };
           img.onerror = function () { URL.revokeObjectURL(url); appToast("Não consegui ler essa imagem."); };
           img.src = url;
+        }
+        $("cfIconFile").addEventListener("change", function () {
+          var f = $("cfIconFile").files && $("cfIconFile").files[0];
+          $("cfIconFile").value = "";
+          if (f) openIconCrop(f);
         });
+        document.addEventListener("paste", function (e) {
+          if ($("charFormPanel").hidden || !$("iconCropModal").hidden) return;
+          var items = (e.clipboardData && e.clipboardData.items) || [];
+          for (var i = 0; i < items.length; i++) {
+            if (items[i].type && items[i].type.indexOf("image/") === 0) {
+              var f = items[i].getAsFile && items[i].getAsFile();
+              if (f) { e.preventDefault(); openIconCrop(f); }
+              return;
+            }
+          }
+        });
+        $("iconCropZoom").addEventListener("input", function () {
+          if (iconCrop) iconCropSetScale(iconCrop.minScale * (parseInt(this.value, 10) / 100));
+        });
+        $("iconCropCancel").addEventListener("click", closeIconCrop);
+        $("iconCropModal").addEventListener("click", function (e) {
+          if (e.target === this) closeIconCrop();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !$("iconCropModal").hidden) closeIconCrop();
+        });
+        $("iconCropOk").addEventListener("click", function () {
+          if (!iconCrop) return;
+          try {
+            var size = iconCropStageSize();
+            var side = size / iconCrop.scale;
+            var sx = -iconCrop.x / iconCrop.scale;
+            var sy = -iconCrop.y / iconCrop.scale;
+            var out = Math.max(1, Math.min(128, Math.round(side)));
+            var canvas = document.createElement("canvas");
+            canvas.width = out; canvas.height = out;
+            var ctx = canvas.getContext("2d");
+            ctx.drawImage(iconCrop.img, sx, sy, side, side, 0, 0, out, out);
+            var data = "";
+            try { data = canvas.toDataURL("image/webp", 0.85); } catch (e) { data = ""; }
+            if (!data || data.indexOf("data:image/webp") !== 0) data = canvas.toDataURL("image/jpeg", 0.85);
+            cfIconData = data;
+            refreshCfIconPreview();
+            closeIconCrop();
+            appToast("Ícone pronto — salva o cadastro pra valer.");
+          } catch (e) {
+            appToast("Não consegui processar essa imagem.");
+          }
+        });
+        (function () {
+          var stage = $("iconCropStage");
+          function stagePoint(e) {
+            var r = stage.getBoundingClientRect();
+            return { x: e.clientX - r.left, y: e.clientY - r.top };
+          }
+          stage.addEventListener("wheel", function (e) {
+            if (!iconCrop) return;
+            e.preventDefault();
+            var p = stagePoint(e);
+            iconCropSetScale(iconCrop.scale * (e.deltaY < 0 ? 1.1 : 1 / 1.1), p.x, p.y);
+          }, { passive: false });
+          stage.addEventListener("pointerdown", function (e) {
+            if (!iconCrop) return;
+            e.preventDefault();
+            try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+            iconCrop.pointers[e.pointerId] = stagePoint(e);
+            var pts = Object.keys(iconCrop.pointers);
+            if (pts.length === 2) {
+              var a = iconCrop.pointers[pts[0]], b = iconCrop.pointers[pts[1]];
+              iconCrop.pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+              iconCrop.pinchMid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+            }
+          });
+          stage.addEventListener("pointermove", function (e) {
+            if (!iconCrop || !iconCrop.pointers[e.pointerId]) return;
+            e.preventDefault();
+            var prev = iconCrop.pointers[e.pointerId];
+            var now = stagePoint(e);
+            iconCrop.pointers[e.pointerId] = now;
+            var pts = Object.keys(iconCrop.pointers);
+            if (pts.length === 1) {
+              iconCrop.x += now.x - prev.x;
+              iconCrop.y += now.y - prev.y;
+              iconCropClamp();
+              iconCropRender();
+            } else if (pts.length === 2) {
+              var a = iconCrop.pointers[pts[0]], b = iconCrop.pointers[pts[1]];
+              var dist = Math.hypot(a.x - b.x, a.y - b.y);
+              var mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+              if (iconCrop.pinchDist > 0) {
+                iconCrop.x += mid.x - iconCrop.pinchMid.x;
+                iconCrop.y += mid.y - iconCrop.pinchMid.y;
+                iconCropSetScale(iconCrop.scale * (dist / iconCrop.pinchDist), mid.x, mid.y);
+              }
+              iconCrop.pinchDist = dist;
+              iconCrop.pinchMid = mid;
+            }
+          });
+          function endPointer(e) {
+            if (!iconCrop) return;
+            delete iconCrop.pointers[e.pointerId];
+            iconCrop.pinchDist = 0;
+          }
+          stage.addEventListener("pointerup", endPointer);
+          stage.addEventListener("pointercancel", endPointer);
+        })();
 
         /* ---------------- Analytics: personagens ---------------- */
         var expandedCharId = null;
