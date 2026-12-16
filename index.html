@@ -641,6 +641,30 @@
       .icon-crop-zoom label { font-weight: 600; font-size: .92rem; white-space: nowrap; }
       .icon-crop-zoom input[type="range"] { flex: 1; }
 
+
+      /* ---------- v10.8: assinatura recolhível, ordenação, Minhas IAs ---------- */
+      #sidebar { overflow-y: auto; }
+      .sig-fold { margin-top: 20px; }
+      .sig-fold .fold-body { padding-top: 2px; }
+      .sig-fold-hint { font-weight: 500; font-size: .82rem; color: var(--ink-soft); }
+      .sort-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+      .sort-row label { font-weight: 600; font-size: .92rem; }
+      .sort-row select { min-height: 40px; }
+      .side-ias { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 6px; }
+      .side-ias-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px 8px; }
+      .side-ias-title { font-family: "IBM Plex Mono", monospace; font-size: .72rem; color: var(--accent2); letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
+      .ia-add-btn { min-height: 28px; height: 28px; width: 28px; padding: 0; border-radius: 8px; font-size: 1.05rem; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+      .ia-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 6px; padding: 2px 2px 6px; }
+      .ia-item { position: relative; display: grid; justify-items: center; text-align: center; min-width: 0; }
+      .ia-link { display: grid; justify-items: center; gap: 5px; text-decoration: none; color: var(--ink); width: 100%; min-width: 0; }
+      .ia-link:hover .ia-icon, .ia-link:focus-visible .ia-icon { border-color: var(--accent); }
+      .ia-icon { width: 46px; height: 46px; border-radius: 13px; object-fit: cover; border: 1px solid var(--line); background: var(--surface-2); display: block; }
+      .ia-icon-initial { display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.15rem; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+      .ia-name { font-size: .72rem; font-weight: 600; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .ia-edit-btn { position: absolute; top: -7px; right: -3px; width: 20px; height: 20px; min-height: 20px; padding: 0; border-radius: 99px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-soft); cursor: pointer; font-size: .68rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; z-index: 1; }
+      .ia-edit-btn:hover, .ia-edit-btn:focus-visible { color: var(--accent); border-color: var(--accent); }
+      .ia-empty { font-size: .8rem; color: var(--ink-soft); margin: 0 8px 6px; line-height: 1.4; }
+
       @media (prefers-reduced-motion: reduce) {
         * { transition: none !important; animation: none !important; }
       }
@@ -751,6 +775,14 @@
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2" fill="var(--surface)"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.2" fill="var(--surface)"/></svg>
             Configuração
           </button>
+          <div class="side-ias" id="sideIas">
+            <div class="side-ias-head">
+              <span class="side-ias-title">Minhas IAs</span>
+              <button class="btn btn-small ia-add-btn" type="button" id="iaAddBtn" title="Adicionar IA" aria-label="Adicionar IA">+</button>
+            </div>
+            <div class="ia-grid" id="iaGrid"></div>
+            <p class="ia-empty" id="iaEmpty">Nenhuma IA cadastrada ainda. Toque no + pra adicionar as que você usa — o ícone vem do site e clicar abre em nova aba.</p>
+          </div>
           <div class="side-foot">
             <span class="temp-badge" id="tempSessionBadge" hidden>Sessão temporária — nada salvo neste aparelho</span>
             <button class="btn btn-small" type="button" id="exportQuickBtn">Exportar backup</button>
@@ -780,8 +812,9 @@
         <p style="margin-top:10px">A numeração tem prioridade por formato: <strong>16:9 primeiro</strong>, depois os outros formatos (como 4:5) e <strong>9:16 sempre por último</strong>, com os números maiores. Dentro de cada formato, vale a ordem em que você adicionou. O número final aparece em cada cartão, em “Renomeia pra:”.</p>
       </section>
 
-      <section class="panel" id="sigPanel" aria-labelledby="sig-title">
-        <h2 id="sig-title">Sua assinatura</h2>
+      <details class="fold sig-fold" id="sigPanel">
+        <summary><span id="sig-title">Sua assinatura</span><span class="sig-fold-hint">personalizar</span><span class="chev">›</span></summary>
+        <div class="fold-body">
         <p class="hint">É o seu PNG original, 2752 × 1536 com fundo transparente. Nas imagens 16:9 ele entra como sempre entrou — pixel a pixel sobre imagens desse tamanho, sem redimensionar nem suavizar. Nos outros formatos (9:16, 4:5, o que vier), a ferramenta recorta só a assinatura do PNG e aplica ela sozinha no canto inferior direito, no mesmo tamanho relativo que ela tem no 16:9, sem esticar o overlay inteiro e sem distorcer. A opacidade é aplicada uma vez só. Dá pra ajustar a opacidade e o tamanho aqui embaixo, e a prévia das imagens atualiza na hora.</p>
         <div class="sig-grid">
           <div>
@@ -825,7 +858,8 @@
             </div>
           </div>
         </div>
-      </section>
+        </div>
+      </details>
 
       <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Adicionar imagens">
         <span class="script">solta as artes aqui</span>
@@ -878,6 +912,15 @@
               <div class="search-row">
                 <input class="text-input" type="search" id="charSearch" placeholder="Buscar por personagem, série ou comprador…" autocomplete="off" />
                 <button class="btn btn-primary" type="button" id="charAddBtn">+ Nova personagem</button>
+              </div>
+              <div class="sort-row">
+                <label for="charSort">Ordenar por</label>
+                <select class="btn btn-small" id="charSort">
+                  <option value="az">Nome (A–Z)</option>
+                  <option value="za">Nome (Z–A)</option>
+                  <option value="sales-desc">Mais vendas</option>
+                  <option value="sales-asc">Menos vendas</option>
+                </select>
               </div>
 
               <section class="panel" id="charFormPanel" hidden>
@@ -1821,6 +1864,40 @@
           <button class="btn" type="button" id="iconCropCancel">Cancelar</button>
           <button class="btn btn-primary" type="button" id="iconCropOk">Usar este corte</button>
         </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="iaModal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="iaModalTitle" style="max-width:520px">
+        <h3 id="iaModalTitle">Adicionar IA</h3>
+        <form class="form-grid" id="iaForm">
+          <div class="field">
+            <label for="iaName">Nome</label>
+            <input class="text-input" id="iaName" type="text" required autocomplete="off" placeholder="Ex.: Google Flow" />
+          </div>
+          <div class="field">
+            <label for="iaUrl">Site (URL)</label>
+            <input class="text-input" id="iaUrl" type="text" required autocomplete="off" placeholder="Ex.: labs.google/flow" />
+            <span class="sub">Sem https:// também funciona — o painel completa. O ícone é puxado do site automaticamente.</span>
+          </div>
+          <div class="field">
+            <label>Ícone</label>
+            <div class="icon-field-row">
+              <span id="iaIconPreview"></span>
+              <div class="row-actions">
+                <button class="btn btn-small" type="button" id="iaIconPickBtn">Enviar imagem…</button>
+                <input type="file" id="iaIconFile" accept="image/*" hidden />
+                <button class="btn btn-small btn-danger" type="button" id="iaIconRemoveBtn" hidden>Usar o do site</button>
+              </div>
+            </div>
+            <span class="sub">Enviar ou colar (Ctrl+V) uma imagem abre o cortador pra escolher o enquadramento. Sem imagem própria, vale o ícone do site.</span>
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-danger" type="button" id="iaDeleteBtn" hidden style="margin-right:auto">Excluir IA</button>
+            <button class="btn" type="button" id="iaCancelBtn">Cancelar</button>
+            <button class="btn btn-primary" type="submit">Salvar</button>
+          </div>
+        </form>
       </div>
     </div>
 
@@ -2941,7 +3018,7 @@
 
         var DEFAULT_SETTINGS = {
           bg: "#170b28", surface: "#241239", accent: "#f7d117",
-          accent2: "#22d3ee", ink: "#f2eee3", fontScale: 100, rate: 5, monthlyGoalBRL: 0, monthlyWithdrawLimitBRL: 0, yearlyInvoiceLimitBRL: 0, autoLocal: false,
+          accent2: "#22d3ee", ink: "#f2eee3", fontScale: 100, rate: 5, monthlyGoalBRL: 0, monthlyWithdrawLimitBRL: 0, yearlyInvoiceLimitBRL: 0, autoLocal: false, presetSort: "az",
           autoLockMin: 10,
           menuOrder: ["sign", "rename", "presets", "prompts", "sales", "analytics", "buyers", "subscriptions", "invoices", "dice", "config"]
         };
@@ -3044,6 +3121,7 @@
             sales: ensureKnownSubSale([]),
             invoices: [],
             withdrawals: [],
+            aiLinks: [],
             meis: [],
             manualSubs: [],
             buyerNotes: {},
@@ -3133,6 +3211,14 @@
           if (isNaN(amt) || amt < 0) amt = 0;
           return { id: m.id || uid("ms"), customer: m.customer || "", tier: m.tier || "", amount: amt, date: m.date || "" };
         }
+        function normalizeAiLink(x) {
+          if (!x || typeof x !== "object") return null;
+          var name = String(x.name || "").trim();
+          var url = String(x.url || "").trim();
+          if (!name || !url) return null;
+          return { id: x.id || uid("ia"), name: name, url: url,
+            icon: (x.icon && /^data:image\//.test(x.icon)) ? x.icon : null };
+        }
         function buildDB(data) {
           var fresh = seedDB();
           var db = {
@@ -3146,6 +3232,7 @@
             buyerNotes: (data.buyerNotes && typeof data.buyerNotes === "object" && !Array.isArray(data.buyerNotes)) ? data.buyerNotes : {},
             meis: (Array.isArray(data.meis) ? data.meis : []).map(normalizeMei).filter(function (x) { return !!x; }),
             withdrawals: (Array.isArray(data.withdrawals) ? data.withdrawals : []).map(normalizeWithdrawal).filter(function (x) { return !!x; }),
+            aiLinks: (Array.isArray(data.aiLinks) ? data.aiLinks : []).map(normalizeAiLink).filter(function (x) { return !!x; }),
             invoices: [],
             customIcon: data.customIcon || null,
             lastDiceId: data.lastDiceId || null
@@ -3559,7 +3646,7 @@
           var order = menuOrder();
           var btns = {};
           aside.querySelectorAll(".nav-btn").forEach(function (b) { btns[b.getAttribute("data-nav")] = b; });
-          var foot = aside.querySelector(".side-foot");
+          var foot = aside.querySelector("#sideIas") || aside.querySelector(".side-foot");
           order.forEach(function (k) { if (btns[k]) aside.insertBefore(btns[k], foot); });
           renderMenuOrderList();
         }
@@ -3667,7 +3754,7 @@
         });
         $("themeResetBtn").addEventListener("click", function () {
           var rate = DB.settings.rate;
-          DB.settings = Object.assign({}, DEFAULT_SETTINGS, { rate: rate, monthlyGoalBRL: DB.settings.monthlyGoalBRL, monthlyWithdrawLimitBRL: DB.settings.monthlyWithdrawLimitBRL, yearlyInvoiceLimitBRL: DB.settings.yearlyInvoiceLimitBRL, autoLockMin: DB.settings.autoLockMin, menuOrder: DB.settings.menuOrder });
+          DB.settings = Object.assign({}, DEFAULT_SETTINGS, { rate: rate, monthlyGoalBRL: DB.settings.monthlyGoalBRL, monthlyWithdrawLimitBRL: DB.settings.monthlyWithdrawLimitBRL, yearlyInvoiceLimitBRL: DB.settings.yearlyInvoiceLimitBRL, autoLockMin: DB.settings.autoLockMin, menuOrder: DB.settings.menuOrder, presetSort: DB.settings.presetSort });
           markDirty();
           applySettings();
           appToast("Visual padrão restaurado.");
@@ -3855,12 +3942,43 @@
           return '<button type="button" class="copy-icon-btn" data-act="' + act + '" title="' + label + '" aria-label="' + label + '">' + COPY_ICON_SVG + '</button>';
         }
 
+        // Ordenação dos presets (v10.8): A-Z, Z-A, mais/menos vendas.
+        // Vendas contam igual ao dado inteligente (saleCharacterIds).
+        // A escolha fica em settings.presetSort — viaja no backup.
+        function presetSortMode() {
+          var m = DB.settings && DB.settings.presetSort;
+          return (m === "za" || m === "sales-desc" || m === "sales-asc") ? m : "az";
+        }
+        function sortedCharacters() {
+          var mode = presetSortMode();
+          var arr = DB.characters.slice();
+          function byName(a, b) {
+            var na = String(a.name || "").toLowerCase(), nb = String(b.name || "").toLowerCase();
+            return na < nb ? -1 : (na > nb ? 1 : 0);
+          }
+          if (mode === "az") arr.sort(byName);
+          else if (mode === "za") arr.sort(function (a, b) { return byName(b, a); });
+          else {
+            var counts = {};
+            (DB.sales || []).forEach(function (sale) {
+              saleCharacterIds(sale).forEach(function (id) { counts[id] = (counts[id] || 0) + 1; });
+            });
+            var dir = mode === "sales-desc" ? -1 : 1;
+            arr.sort(function (a, b) {
+              var d = ((counts[a.id] || 0) - (counts[b.id] || 0)) * dir;
+              return d !== 0 ? d : byName(a, b);
+            });
+          }
+          return arr;
+        }
         function renderCharacters() {
           var q = ($("charSearch").value || "").toLowerCase().trim();
+          var sortSel = $("charSort");
+          if (sortSel && sortSel.value !== presetSortMode()) sortSel.value = presetSortMode();
           var list = $("charList");
           list.innerHTML = "";
           var shown = 0;
-          DB.characters.forEach(function (ch) {
+          sortedCharacters().forEach(function (ch) {
             var hay = (ch.name + " " + ch.series + " " + ch.tags.join(" ")).toLowerCase();
             if (q && hay.indexOf(q) < 0) return;
             shown++;
@@ -3948,6 +4066,11 @@
           var cnEl = $("charNames"); if (cnEl) cnEl.innerHTML = DB.characters.map(function (c) { return '<option value="' + esc(c.name) + '"></option>'; }).join("");
         }
         $("charSearch").addEventListener("input", renderCharacters);
+        $("charSort").addEventListener("change", function () {
+          DB.settings.presetSort = this.value;
+          markDirty();
+          renderCharacters();
+        });
 
         function openCharForm(id) {
           editingCharId = id || null;
@@ -4089,7 +4212,7 @@
           DB.prompts.forEach(function (p) {
             var det = document.createElement("details");
             det.className = "fold";
-            det.innerHTML = '<summary><span class="char-name">' + esc(p.name) + '</span><span class="chev">›</span></summary>';
+            det.innerHTML = '<summary><span class="char-head"><span class="char-name">' + esc(p.name) + '</span>' + copyIconBtn("copyprompt", "Copiar prompt") + '</span><span class="chev">›</span></summary>';
             var body = document.createElement("div");
             body.className = "fold-body";
             body.innerHTML = '<div class="prompt-text">' + esc(p.text) + '</div>' +
@@ -4098,6 +4221,11 @@
               '<button class="btn btn-small btn-danger" type="button" data-act="del">Excluir</button></div>';
             det.appendChild(body);
             body.querySelector('[data-act="copy"]').addEventListener("click", function () { copyText(p.text, "Prompt copiado."); });
+            var copyPromptBtn = det.querySelector('[data-act="copyprompt"]');
+            if (copyPromptBtn) copyPromptBtn.addEventListener("click", function (e) {
+              e.preventDefault(); e.stopPropagation();
+              copyText(p.text, "Prompt copiado.");
+            });
             body.querySelector('[data-act="edit"]').addEventListener("click", function () {
               editingPromptId = p.id;
               $("promptFormTitle").textContent = "Editar: " + p.name;
@@ -6232,6 +6360,7 @@
            formato de sempre (quadrado até 128px, webp/jpeg, no backup) e
            cancelar mantém o ícone anterior. */
         var iconCrop = null;
+        var iconCropTarget = "char"; // "char" = preset | "ia" = Minhas IAs (v10.8)
         function iconCropStageSize() {
           var st = $("iconCropStage");
           var w = st ? (st.clientWidth || 0) : 0;
@@ -6272,8 +6401,9 @@
           iconCrop = null;
           $("iconCropModal").hidden = true;
         }
-        function openIconCrop(file) {
+        function openIconCrop(file, target) {
           if (!file) return;
+          iconCropTarget = target === "ia" ? "ia" : "char";
           var url = URL.createObjectURL(file);
           var img = new Image();
           img.onload = function () {
@@ -6304,12 +6434,13 @@
           if (f) openIconCrop(f);
         });
         document.addEventListener("paste", function (e) {
-          if ($("charFormPanel").hidden || !$("iconCropModal").hidden) return;
+          var iaOpen = !$("iaModal").hidden;
+          if (($("charFormPanel").hidden && !iaOpen) || !$("iconCropModal").hidden) return;
           var items = (e.clipboardData && e.clipboardData.items) || [];
           for (var i = 0; i < items.length; i++) {
             if (items[i].type && items[i].type.indexOf("image/") === 0) {
               var f = items[i].getAsFile && items[i].getAsFile();
-              if (f) { e.preventDefault(); openIconCrop(f); }
+              if (f) { e.preventDefault(); openIconCrop(f, iaOpen ? "ia" : "char"); }
               return;
             }
           }
@@ -6339,8 +6470,13 @@
             var data = "";
             try { data = canvas.toDataURL("image/webp", 0.85); } catch (e) { data = ""; }
             if (!data || data.indexOf("data:image/webp") !== 0) data = canvas.toDataURL("image/jpeg", 0.85);
-            cfIconData = data;
-            refreshCfIconPreview();
+            if (iconCropTarget === "ia") {
+              iaIconData = data;
+              refreshIaIconPreview();
+            } else {
+              cfIconData = data;
+              refreshCfIconPreview();
+            }
             closeIconCrop();
             appToast("Ícone pronto — salva o cadastro pra valer.");
           } catch (e) {
@@ -6404,6 +6540,124 @@
           stage.addEventListener("pointerup", endPointer);
           stage.addEventListener("pointercancel", endPointer);
         })();
+
+
+        /* ---------------- Minhas IAs (v10.8) ----------------
+           Atalhos pras IAs que o Cris usa, no menu lateral: ícone
+           quadrado com bordas arredondadas + nome, clique abre o site
+           em nova aba. Ícone automático = favicon do domínio; imagem
+           própria (cortador da v10.6) tem prioridade. Começa vazio,
+           viaja no backup em DB.aiLinks. */
+        var editingIaId = null;
+        var iaIconData = null;
+        function iaUrlNorm(raw) {
+          var u = String(raw || "").trim();
+          if (!u) return "";
+          if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+          return u;
+        }
+        function iaFaviconUrl(url) {
+          try {
+            var host = new URL(iaUrlNorm(url)).hostname;
+            if (!host) return "";
+            return "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(host) + "&sz=128";
+          } catch (e) { return ""; }
+        }
+        function iaIconHTML(ia) {
+          if (ia && ia.icon && /^data:image\//.test(ia.icon)) {
+            return '<img class="ia-icon" src="' + ia.icon + '" alt="" />';
+          }
+          var fav = iaFaviconUrl(ia && ia.url);
+          var initial = esc(String((ia && ia.name) || "?").trim().charAt(0).toUpperCase() || "?");
+          var fallback = '<span class="ia-icon ia-icon-initial" style="background:' + avatarColor(ia && ia.name) + '">' + initial + '</span>';
+          if (!fav) return fallback;
+          return '<img class="ia-icon" src="' + esc(fav) + '" alt="" onerror="this.outerHTML=\'' +
+            fallback.replace(/'/g, "\\'") + '\'" />';
+        }
+        function renderAiLinks() {
+          var grid = $("iaGrid");
+          if (!grid) return;
+          var list = Array.isArray(DB.aiLinks) ? DB.aiLinks : [];
+          grid.innerHTML = "";
+          list.forEach(function (ia) {
+            var item = document.createElement("div");
+            item.className = "ia-item";
+            item.innerHTML =
+              '<a class="ia-link" href="' + esc(iaUrlNorm(ia.url)) + '" target="_blank" rel="noopener noreferrer" title="Abrir ' + esc(ia.name) + '">' +
+                iaIconHTML(ia) +
+                '<span class="ia-name">' + esc(ia.name) + '</span>' +
+              '</a>' +
+              '<button class="ia-edit-btn" type="button" data-ia-edit="' + esc(ia.id) + '" title="Editar ' + esc(ia.name) + '" aria-label="Editar ' + esc(ia.name) + '">✎</button>';
+            item.querySelector("[data-ia-edit]").addEventListener("click", function () { openIaForm(ia.id); });
+            grid.appendChild(item);
+          });
+          var empty = $("iaEmpty");
+          if (empty) empty.hidden = list.length > 0;
+        }
+        function refreshIaIconPreview() {
+          var name = $("iaName").value.trim() || "?";
+          var url = $("iaUrl").value.trim();
+          $("iaIconPreview").innerHTML = iaIconHTML({ name: name, url: url, icon: iaIconData });
+          var prev = $("iaIconPreview").querySelector(".ia-icon");
+          if (prev) { prev.style.width = "64px"; prev.style.height = "64px"; prev.style.borderRadius = "18px"; }
+          $("iaIconRemoveBtn").hidden = !iaIconData;
+        }
+        function openIaForm(id) {
+          editingIaId = id || null;
+          var ia = id ? (DB.aiLinks || []).filter(function (x) { return x.id === id; })[0] : null;
+          $("iaModalTitle").textContent = ia ? "Editar IA" : "Adicionar IA";
+          $("iaName").value = ia ? ia.name : "";
+          $("iaUrl").value = ia ? ia.url : "";
+          iaIconData = ia && ia.icon ? ia.icon : null;
+          $("iaDeleteBtn").hidden = !ia;
+          refreshIaIconPreview();
+          $("iaModal").hidden = false;
+          $("iaName").focus();
+        }
+        function closeIaForm() { editingIaId = null; $("iaModal").hidden = true; }
+        $("iaAddBtn").addEventListener("click", function () { openIaForm(null); });
+        $("iaCancelBtn").addEventListener("click", closeIaForm);
+        $("iaModal").addEventListener("click", function (e) { if (e.target === this) closeIaForm(); });
+        $("iaName").addEventListener("input", refreshIaIconPreview);
+        $("iaUrl").addEventListener("input", refreshIaIconPreview);
+        $("iaIconPickBtn").addEventListener("click", function () { $("iaIconFile").click(); });
+        $("iaIconFile").addEventListener("change", function () {
+          var f = $("iaIconFile").files && $("iaIconFile").files[0];
+          $("iaIconFile").value = "";
+          if (f) openIconCrop(f, "ia");
+        });
+        $("iaIconRemoveBtn").addEventListener("click", function () { iaIconData = null; refreshIaIconPreview(); });
+        $("iaDeleteBtn").addEventListener("click", function () {
+          if (!editingIaId) return;
+          var iaDel = (DB.aiLinks || []).filter(function (x) { return x.id === editingIaId; })[0];
+          var idDel = editingIaId;
+          askConfirm("Excluir IA?", "Excluir \"" + (iaDel ? iaDel.name : "esta IA") + "\" das Minhas IAs? Essa ação não pode ser desfeita sem importar um backup.", "Excluir IA", function () {
+            DB.aiLinks = (DB.aiLinks || []).filter(function (x) { return x.id !== idDel; });
+            closeIaForm();
+            markDirty();
+            renderAiLinks();
+            appToast("IA excluída.");
+          });
+        });
+        $("iaForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var name = $("iaName").value.trim();
+          var url = iaUrlNorm($("iaUrl").value);
+          if (!name || !url) return;
+          DB.aiLinks = Array.isArray(DB.aiLinks) ? DB.aiLinks : [];
+          if (editingIaId) {
+            DB.aiLinks.forEach(function (x) {
+              if (x.id === editingIaId) { x.name = name; x.url = url; x.icon = iaIconData || null; }
+            });
+            appToast(name + " atualizada.");
+          } else {
+            DB.aiLinks.push({ id: uid("ia"), name: name, url: url, icon: iaIconData || null });
+            appToast(name + " adicionada às Minhas IAs.");
+          }
+          closeIaForm();
+          markDirty();
+          renderAiLinks();
+        });
 
         /* ---------------- Analytics: personagens ---------------- */
         var expandedCharId = null;
@@ -6857,6 +7111,7 @@
         });
 
         function renderAll() {
+          renderAiLinks();
           renderCharacters();
           renderPrompts();
           renderSales();
