@@ -368,6 +368,14 @@
       .sales-summary .big-num { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
       .sales-summary .lbl { font-family: "IBM Plex Mono", monospace; font-size: .72rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; display: block; }
       .sales-summary .val { font-weight: 700; }
+      .goal-box { margin-top: 16px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+      .goal-head { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: end; justify-content: space-between; }
+      .goal-head .lbl { font-family: "IBM Plex Mono", monospace; font-size: .72rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; display: block; }
+      .goal-track { height: 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; margin-top: 10px; }
+      .goal-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--accent2), var(--accent)); transition: width .4s ease; }
+      .goal-text { margin: 8px 0 0; font-size: .88rem; color: var(--ink-soft); }
+      .goal-text strong { color: var(--accent); }
+      .sig-color-row { display: flex; align-items: center; gap: 12px; }
       .sale-table-wrap { overflow-x: auto; }
       table.sales { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 560px; }
       table.sales th { text-align: left; font-family: "IBM Plex Mono", monospace; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--accent2); padding: 8px 8px; border-bottom: 1px solid var(--line); }
@@ -758,7 +766,24 @@
             <div class="control">
               <label for="scaleRange">Tamanho <output id="scaleOut">100%</output></label>
               <input type="range" id="scaleRange" min="40" max="150" step="5" value="100" />
-              <p class="sub">100% é o tamanho relativo do seu modelo 16:9. Em qualquer formato — 16:9, 9:16, 4:5 ou outro — a assinatura mantém esse mesmo tamanho em relação à altura da imagem, sempre no canto inferior direito e sem distorcer.</p>
+              <p class="sub">100% é o tamanho relativo do seu modelo 16:9. Em qualquer formato — 16:9, 9:16, 4:5 ou outro — a assinatura mantém esse mesmo tamanho em relação à altura da imagem, no canto escolhido abaixo e sem distorcer.</p>
+            </div>
+            <div class="control">
+              <label for="sigColor">Cor da assinatura</label>
+              <div class="sig-color-row">
+                <input type="color" id="sigColor" value="#ffffff" aria-label="Cor da assinatura" />
+                <button class="btn btn-small" id="sigColorReset" type="button">Voltar pro branco</button>
+              </div>
+              <p class="sub">Branco é o padrão. Escolhendo outra cor, só a parte branca da assinatura muda — a silhueta preta em volta fica como está.</p>
+            </div>
+            <div class="control">
+              <label for="sigCorner">Posição da assinatura</label>
+              <select class="btn" id="sigCorner" style="width:100%; min-height:44px">
+                <option value="bottom-right" selected>Inferior direito</option>
+                <option value="bottom-left">Inferior esquerdo</option>
+                <option value="top-right">Superior direito</option>
+                <option value="top-left">Superior esquerdo</option>
+              </select>
             </div>
             <div class="row-actions">
               <button class="btn btn-small" id="swapSigBtn" type="button">Trocar arquivo da assinatura</button>
@@ -934,6 +959,18 @@
               <span class="script">Vendas</span>
               <h2 class="view-title">Controle de vendas</h2>
               <p class="lede">Organizado por dia, como na sua planilha — o dia mais recente vem primeiro e, dentro de cada dia, a venda mais nova fica no topo: lançou, ela aparece por cima, não no fim da fila. Pra saber o turno ou qualquer período: filtre pelas datas, pelo <strong>comprador</strong> ou pelo <strong>tipo de venda</strong>, ou marque as linhas — o resumo no topo conta as vendas e soma US$ e R$ do que estiver selecionado, sem desfazer a organização por dia. Cada dia tem uma <strong>caixinha no cabeçalho</strong> que marca todas as vendas daquele dia de uma vez, e o botão <strong>⇅</strong> (ou um clique no cabeçalho “Produto” da tabela) inverte a ordem <strong>só dentro de cada dia</strong> — a primeira venda do dia vai pro fim daquele dia e vice-versa, sem mexer na ordem dos dias, que ficam sempre do mais recente pro mais antigo. A coluna <strong>Tipo</strong> mostra o <strong>Product</strong> da venda no DA — Exclusives Fixed Price, PayPal, Subscription etc. — que é diferente do nome da arte (Product Name). A tabela mostra o valor <strong>bruto</strong> e o <strong>líquido</strong> (já com o desconto do DA nas importações do CSV), mas <strong>totais e balanço usam sempre o líquido</strong>. Venda por fora do DA? Lance manualmente abaixo marcando o tipo como <strong>PayPal</strong> — o valor digitado entra como líquido, sem desconto. Clique no nome do comprador pra abrir o perfil dele no DeviantArt.</p>
+
+              <div class="goal-box" id="goalBox">
+                <div class="goal-head">
+                  <div><span class="lbl" id="goalLabel">Meta do mês</span><span class="val" id="goalNow" style="font-weight:700">R$ 0,00</span></div>
+                  <div>
+                    <span class="lbl">Sua meta do mês (R$)</span>
+                    <input class="num-input mono" id="goalInput" type="number" min="0" step="50" placeholder="Defina sua meta" style="width:150px; min-height:38px; padding:6px 10px" />
+                  </div>
+                </div>
+                <div class="goal-track"><div class="goal-fill" id="goalFill"></div></div>
+                <p class="goal-text" id="goalText">Defina sua meta no campo acima pra acompanhar o mês.</p>
+              </div>
 
               <div class="sales-summary" id="salesSummary">
                 <div><span class="lbl" id="sumLabel">Vendas no período</span><span class="big-num" id="sumCount">0</span></div>
@@ -1230,7 +1267,7 @@
             <div class="wrap">
               <span class="script">Dado do roteiro</span>
               <h2 class="view-title">Quem sai agora?</h2>
-              <p class="lede">Um clique e o dado escolhe uma personagem dos seus presets pra você fazer na hora. Quem vende mais tem peso maior no sorteio (dá pra ajustar o peso no cadastro de cada uma), e a personagem que acabou de sair não se repete em seguida.</p>
+              <p class="lede">Um clique e o dado escolhe uma personagem dos seus presets pra você fazer na hora. O sorteio é inteligente: pesa quem vende mais nas suas vendas, quem está há mais tempo sem vender e o peso manual de cada cadastro — e a personagem que acabou de sair não se repete em seguida.</p>
               <div class="dice-zone">
                 <button class="dice-btn" id="diceBtn" type="button" aria-label="Sortear personagem">
                   <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
@@ -1709,6 +1746,9 @@
           sigRegion: null,     // recorte da assinatura dentro do PNG (ver analyzeSignature)
           sigIsCustom: false,
           sigStamp: 0,         // sobe a cada troca de assinatura — invalida o cache de downloads
+          sigColor: "#ffffff", // cor da parte branca da assinatura (branco = original)
+          sigCorner: "bottom-right", // canto da assinatura
+          sigTinted: null,     // { stamp, color, canvas } cache da assinatura recolorida
           items: []            // { id, file, url, img, name, w, h, cache }
         };
 
@@ -1733,6 +1773,9 @@
           opacityOut: document.getElementById("opacityOut"),
           scale: document.getElementById("scaleRange"),
           scaleOut: document.getElementById("scaleOut"),
+          sigColor: document.getElementById("sigColor"),
+          sigColorReset: document.getElementById("sigColorReset"),
+          sigCorner: document.getElementById("sigCorner"),
           swapSigBtn: document.getElementById("swapSigBtn"),
           resetSigBtn: document.getElementById("resetSigBtn"),
           sigFile: document.getElementById("sigFile"),
@@ -1813,13 +1856,16 @@
               state.sigStamp++;
               invalidateAllCaches();
               schedulePreRender();
+              state.sigTinted = null;
               els.sigPreview.innerHTML = "";
               var view = document.createElement("img");
+              view.id = "sigPreviewImg";
               view.src = src;
               view.alt = "Prévia da assinatura Crishark sobre fundo xadrez, para mostrar a transparência";
               els.sigPreview.appendChild(view);
               els.sigMeta.textContent = label + " · " + img.naturalWidth + " × " + img.naturalHeight;
               els.resetSigBtn.hidden = !isCustom;
+              refreshSigPreview();
               resolve(img);
             };
             img.onerror = reject;
@@ -1872,6 +1918,86 @@
           schedulePreRender();
         });
 
+        // Recolore SÓ a parte branca/clara da assinatura: cada pixel
+        // entra na cor nova na proporção do quanto ele é branco e
+        // neutro (min dos canais × neutralidade). Branco puro vira a
+        // cor cheia; a silhueta preta (min ≈ 0) não muda nada; os
+        // cinzas da borda anti-aliased misturam proporcionalmente,
+        // sem halo nem serrilhado. Alfa fica intacto.
+        function hexToRgb(hex) {
+          var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
+          if (!m) return { r: 255, g: 255, b: 255 };
+          var n = parseInt(m[1], 16);
+          return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+        }
+        function tintSignature(img, hex) {
+          var c = document.createElement("canvas");
+          c.width = img.naturalWidth;
+          c.height = img.naturalHeight;
+          var cx = c.getContext("2d", { willReadFrequently: true });
+          cx.drawImage(img, 0, 0);
+          var target = hexToRgb(hex);
+          var id = cx.getImageData(0, 0, c.width, c.height);
+          var d = id.data;
+          for (var i = 0; i < d.length; i += 4) {
+            if (d[i + 3] === 0) continue;
+            var mn = Math.min(d[i], d[i + 1], d[i + 2]);
+            var mx = Math.max(d[i], d[i + 1], d[i + 2]);
+            var t = (mn / 255) * (1 - (mx - mn) / 255);
+            if (t <= 0) continue;
+            d[i]     = Math.round(d[i]     + (target.r - d[i])     * t);
+            d[i + 1] = Math.round(d[i + 1] + (target.g - d[i + 1]) * t);
+            d[i + 2] = Math.round(d[i + 2] + (target.b - d[i + 2]) * t);
+          }
+          cx.putImageData(id, 0, 0);
+          return c;
+        }
+        // Fonte pra desenhar: original se branco; senão o canvas
+        // recolorido (com cache por assinatura + cor).
+        function sigSource() {
+          if (!state.sigImg) return null;
+          var color = String(state.sigColor || "#ffffff").toLowerCase();
+          if (color === "#ffffff" || color === "#fff") return state.sigImg;
+          if (state.sigTinted && state.sigTinted.stamp === state.sigStamp && state.sigTinted.color === color) {
+            return state.sigTinted.canvas;
+          }
+          try {
+            var canvas = tintSignature(state.sigImg, color);
+            state.sigTinted = { stamp: state.sigStamp, color: color, canvas: canvas };
+            return canvas;
+          } catch (e) {
+            return state.sigImg;
+          }
+        }
+        function refreshSigPreview() {
+          var view = document.getElementById("sigPreviewImg");
+          if (!view || !state.sigImg) return;
+          var src = sigSource();
+          if (src === state.sigImg) return; // branco: prévia original já está certa
+          try { view.src = src.toDataURL("image/png"); } catch (e) { /* mantém a prévia atual */ }
+        }
+        function sigSettingsChanged() {
+          refreshSigPreview();
+          renderAllPreviews();
+          invalidateAllCaches();
+          schedulePreRender();
+        }
+        if (els.sigColor) els.sigColor.addEventListener("input", function () {
+          state.sigColor = els.sigColor.value;
+          sigSettingsChanged();
+        });
+        if (els.sigColorReset) els.sigColorReset.addEventListener("click", function () {
+          state.sigColor = "#ffffff";
+          if (els.sigColor) els.sigColor.value = "#ffffff";
+          var view = document.getElementById("sigPreviewImg");
+          if (view && state.sigImg) view.src = state.sigImg.src;
+          sigSettingsChanged();
+        });
+        if (els.sigCorner) els.sigCorner.addEventListener("change", function () {
+          state.sigCorner = els.sigCorner.value;
+          sigSettingsChanged();
+        });
+
         /* ---------------- formato ---------------- */
 
         function gcd(a, b) { while (b) { var t = a % b; a = b; b = t; } return a || 1; }
@@ -1910,16 +2036,19 @@
         // suavização. O PNG é usado exatamente como veio: nada de
         // converter branco em transparência nem mexer nas cores.
         function drawWholeOverlay(ctx, sig, w, h) {
+          var src = sigSource() || sig;
           var drawW = Math.round(w * currentScale());
           var drawH = Math.round(sig.naturalHeight * (drawW / sig.naturalWidth));
+          var dx = state.sigCorner.indexOf("left") >= 0 ? 0 : w - drawW;
+          var dy = state.sigCorner.indexOf("top") >= 0 ? 0 : h - drawH;
           ctx.save();
           ctx.globalAlpha = currentOpacity();
           if (drawW === sig.naturalWidth && drawH === sig.naturalHeight) {
             // 1:1 — tamanho natural, sem suavizar e sem reamostrar
             ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(sig, w - drawW, h - drawH);
+            ctx.drawImage(src, dx, dy);
           } else {
-            ctx.drawImage(sig, w - drawW, h - drawH, drawW, drawH);
+            ctx.drawImage(src, dx, dy, drawW, drawH);
           }
           ctx.restore();
         }
@@ -1955,17 +2084,19 @@
             var region = state.sigRegion;
             var sigAspect = sig.naturalWidth / sig.naturalHeight;
             var sameAspect = Math.abs(w / h - sigAspect) / sigAspect < 0.002;
-            if (!region || sameAspect) {
+            if (!region || (sameAspect && state.sigCorner === "bottom-right")) {
               drawWholeOverlay(ctx, sig, w, h);
             } else {
               var k = (h / region.frameH) * currentScale();
               var sw = region.w * k;
               var sh = region.h * k;
-              var dx = w - region.marginR * k - sw;
-              var dy = h - region.marginB * k - sh;
+              var marginX = region.marginR * k;
+              var marginY = region.marginB * k;
+              var dx = state.sigCorner.indexOf("left") >= 0 ? marginX : w - marginX - sw;
+              var dy = state.sigCorner.indexOf("top") >= 0 ? marginY : h - marginY - sh;
               ctx.save();
               ctx.globalAlpha = currentOpacity();
-              ctx.drawImage(sig, region.x, region.y, region.w, region.h, dx, dy, sw, sh);
+              ctx.drawImage(sigSource() || sig, region.x, region.y, region.w, region.h, dx, dy, sw, sh);
               ctx.restore();
             }
           }
@@ -2286,7 +2417,7 @@
            seguintes são bloqueados em silêncio. */
 
         function cacheKey() {
-          return [state.mode, els.opacity.value, els.scale.value, els.formatSelect.value, state.sigStamp].join("|");
+          return [state.mode, els.opacity.value, els.scale.value, els.formatSelect.value, state.sigStamp, state.sigColor, state.sigCorner].join("|");
         }
 
         function invalidateCache(item) {
@@ -2684,7 +2815,7 @@
 
         var DEFAULT_SETTINGS = {
           bg: "#170b28", surface: "#241239", accent: "#f7d117",
-          accent2: "#22d3ee", ink: "#f2eee3", fontScale: 100, rate: 5, autoLocal: false,
+          accent2: "#22d3ee", ink: "#f2eee3", fontScale: 100, rate: 5, monthlyGoalBRL: 0, autoLocal: false,
           autoLockMin: 10,
           menuOrder: ["sign", "rename", "presets", "prompts", "sales", "analytics", "buyers", "subscriptions", "invoices", "dice", "config"]
         };
@@ -3387,6 +3518,7 @@
           $("cfgFontSize").value = s.fontScale || 100;
           $("cfgFontOut").textContent = (s.fontScale || 100) + "%";
           if ($("rateInput")) $("rateInput").value = s.rate;
+          if ($("goalInput") && document.activeElement !== $("goalInput")) $("goalInput").value = s.monthlyGoalBRL > 0 ? s.monthlyGoalBRL : "";
           if ($("cfgAutoLock")) $("cfgAutoLock").value = String(s.autoLockMin == null ? 10 : s.autoLockMin);
           applyIcon();
         }
@@ -3405,7 +3537,7 @@
         });
         $("themeResetBtn").addEventListener("click", function () {
           var rate = DB.settings.rate;
-          DB.settings = Object.assign({}, DEFAULT_SETTINGS, { rate: rate, autoLockMin: DB.settings.autoLockMin, menuOrder: DB.settings.menuOrder });
+          DB.settings = Object.assign({}, DEFAULT_SETTINGS, { rate: rate, monthlyGoalBRL: DB.settings.monthlyGoalBRL, autoLockMin: DB.settings.autoLockMin, menuOrder: DB.settings.menuOrder });
           markDirty();
           applySettings();
           appToast("Visual padrão restaurado.");
@@ -4010,7 +4142,42 @@
           renderSales();
         }
 
+        // Barra da meta do mês: líquido do mês atual (todas as
+        // vendas, sem filtro) em R$ pela cotação configurada,
+        // contra a meta que o próprio Cris digita no campo ao lado.
+        // A meta vive em settings.monthlyGoalBRL — entra no backup.
+        function renderGoal() {
+          var fill = $("goalFill"), text = $("goalText"), nowEl = $("goalNow"), label = $("goalLabel");
+          if (!fill || !text) return;
+          var now = new Date();
+          var mk = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2);
+          var monthRows = DB.sales.filter(function (x) { return (x.date || "").slice(0, 7) === mk; });
+          var rate = parseFloat(DB.settings.rate) || 0;
+          var current = sumNetCents(monthRows) / 100 * rate;
+          var goal = parseFloat(DB.settings.monthlyGoalBRL) || 0;
+          var monthName = now.toLocaleDateString("pt-BR", { month: "long" });
+          if (label) label.textContent = "Meta de " + monthName;
+          if (nowEl) nowEl.textContent = fmtBRL(current) + (goal > 0 ? " de " + fmtBRL(goal) : "");
+          if (goal <= 0) {
+            fill.style.width = "0%";
+            text.innerHTML = "Defina sua meta no campo ao lado pra acompanhar o mês.";
+            return;
+          }
+          var pct = Math.min(100, current / goal * 100);
+          fill.style.width = pct.toFixed(1) + "%";
+          var remaining = goal - current;
+          if (remaining <= 0) {
+            text.innerHTML = "<strong>Meta batida!</strong> " + fmtBRL(current) + " no mês (" + Math.round(current / goal * 100) + "% da meta).";
+            return;
+          }
+          var daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+          var daysLeft = Math.max(1, daysInMonth - now.getDate() + 1);
+          text.innerHTML = "<strong>" + Math.round(pct) + "%</strong> da meta · faltam <strong>" + fmtBRL(remaining) + "</strong> · " +
+            fmtBRL(remaining / daysLeft) + " por dia nos " + daysLeft + (daysLeft === 1 ? " dia restante" : " dias restantes") + ".";
+        }
+
         function updateSalesSummary() {
+          renderGoal();
           var rows = filteredSales();
           var sel = rows.filter(function (s) { return selectedSales[s.id]; });
           var useSel = sel.length > 0;
@@ -4203,6 +4370,11 @@
           DB.settings.rate = parseFloat($("rateInput").value) || 0;
           markDirty();
           renderSales();
+        });
+        $("goalInput").addEventListener("input", function () {
+          DB.settings.monthlyGoalBRL = parseFloat($("goalInput").value) || 0;
+          markDirty();
+          renderGoal();
         });
         ["filterFrom", "filterTo"].forEach(function (id) {
           $(id).addEventListener("change", renderSales);
@@ -4941,12 +5113,36 @@
           void btn.offsetWidth;
           btn.classList.add("rolling");
           var pool = DB.characters.filter(function (c) { return DB.characters.length === 1 || c.id !== DB.lastDiceId; });
-          var total = pool.reduce(function (a, c) { return a + (parseInt(c.weight, 10) || 1); }, 0);
+          // Dado inteligente: peso manual × vendas (log, pra não
+          // monopolizar) × tempo sem vender (até 2× aos 90 dias).
+          // Sem vendas registradas, cai no peso manual puro.
+          var diceStats = {};
+          DB.sales.forEach(function (sale) {
+            saleCharacterIds(sale).forEach(function (id) {
+              var st = diceStats[id] || (diceStats[id] = { count: 0, last: "" });
+              st.count++;
+              if (sale.date > st.last) st.last = sale.date;
+            });
+          });
+          function diceWeight(c) {
+            var w = parseInt(c.weight, 10) || 1;
+            var st = diceStats[c.id];
+            if (!st) return w * 1.5; // nunca vendeu/registrou: chance de estrear
+            var days = 90;
+            if (st.last) {
+              var then = new Date(st.last + "T12:00:00");
+              if (!isNaN(then)) days = Math.max(0, Math.min(90, Math.round((Date.now() - then.getTime()) / 86400000)));
+            }
+            return w * (1 + Math.log(1 + st.count)) * (1 + days / 90);
+          }
+          var weights = pool.map(diceWeight);
+          var total = weights.reduce(function (a, w) { return a + w; }, 0);
           var roll = Math.random() * total, picked = pool[pool.length - 1];
           for (var i = 0; i < pool.length; i++) {
-            roll -= (parseInt(pool[i].weight, 10) || 1);
+            roll -= weights[i];
             if (roll <= 0) { picked = pool[i]; break; }
           }
+          var pickedStats = diceStats[picked.id];
           DB.lastDiceId = picked.id;
           markDirty();
           var box = $("diceResult");
@@ -4958,6 +5154,7 @@
             '<div class="chips">' + picked.tags.map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join("") + '</div>' +
             '<div class="row-actions" style="margin-top:10px"><button class="btn btn-primary btn-small" type="button" id="diceCopyTags">Copiar tags</button>' +
             '<button class="btn btn-small" type="button" id="diceAgain">Sortear de novo</button></div>' +
+            (pickedStats ? '<p class="hint" style="margin-top:10px">' + pickedStats.count + (pickedStats.count === 1 ? " venda registrada" : " vendas registradas") + (pickedStats.last ? " · última em " + fmtDateBR(pickedStats.last) : "") + '</p>' : '<p class="hint" style="margin-top:10px">Sem vendas registradas ainda — chance de estrear.</p>') +
             (picked.obs ? '<p class="obs-text" style="margin-top:10px">' + esc(picked.obs) + '</p>' : '') +
             '</div></details>';
           $("diceCopyTags").addEventListener("click", function () {
