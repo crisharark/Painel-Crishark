@@ -650,20 +650,17 @@
       .sort-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
       .sort-row label { font-weight: 600; font-size: .92rem; }
       .sort-row select { min-height: 40px; }
-      .side-ias { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 6px; }
-      .side-ias-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px 8px; }
-      .side-ias-title { font-family: "IBM Plex Mono", monospace; font-size: .72rem; color: var(--accent2); letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
-      .ia-add-btn { min-height: 28px; height: 28px; width: 28px; padding: 0; border-radius: 8px; font-size: 1.05rem; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
-      .ia-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 6px; padding: 2px 2px 6px; }
+      .ia-page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 18px 0 6px; }
+      .ia-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 20px 10px; padding: 14px 2px 6px; }
       .ia-item { position: relative; display: grid; justify-items: center; text-align: center; min-width: 0; }
       .ia-link { display: grid; justify-items: center; gap: 5px; text-decoration: none; color: var(--ink); width: 100%; min-width: 0; }
       .ia-link:hover .ia-icon, .ia-link:focus-visible .ia-icon { border-color: var(--accent); }
-      .ia-icon { width: 46px; height: 46px; border-radius: 13px; object-fit: cover; border: 1px solid var(--line); background: var(--surface-2); display: block; }
+      .ia-icon { width: 64px; height: 64px; border-radius: 18px; object-fit: cover; border: 1px solid var(--line); background: var(--surface-2); display: block; }
       .ia-icon-initial { display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.15rem; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.55); }
-      .ia-name { font-size: .72rem; font-weight: 600; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .ia-name { font-size: .85rem; font-weight: 600; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .ia-edit-btn { position: absolute; top: -7px; right: -3px; width: 20px; height: 20px; min-height: 20px; padding: 0; border-radius: 99px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-soft); cursor: pointer; font-size: .68rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; z-index: 1; }
       .ia-edit-btn:hover, .ia-edit-btn:focus-visible { color: var(--accent); border-color: var(--accent); }
-      .ia-empty { font-size: .8rem; color: var(--ink-soft); margin: 0 8px 6px; line-height: 1.4; }
+      .ia-empty { font-size: .92rem; color: var(--ink-soft); margin: 14px 2px 6px; line-height: 1.5; }
 
       @media (prefers-reduced-motion: reduce) {
         * { transition: none !important; animation: none !important; }
@@ -771,18 +768,14 @@
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/></svg>
             Dado do roteiro
           </button>
+          <button class="nav-btn" type="button" data-nav="ias">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/></svg>
+            Minhas IAs
+          </button>
           <button class="nav-btn" type="button" data-nav="config">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2" fill="var(--surface)"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.2" fill="var(--surface)"/></svg>
             Configuração
           </button>
-          <div class="side-ias" id="sideIas">
-            <div class="side-ias-head">
-              <span class="side-ias-title">Minhas IAs</span>
-              <button class="btn btn-small ia-add-btn" type="button" id="iaAddBtn" title="Adicionar IA" aria-label="Adicionar IA">+</button>
-            </div>
-            <div class="ia-grid" id="iaGrid"></div>
-            <p class="ia-empty" id="iaEmpty">Nenhuma IA cadastrada ainda. Toque no + pra adicionar as que você usa — o ícone vem do site e clicar abre em nova aba.</p>
-          </div>
           <div class="side-foot">
             <span class="temp-badge" id="tempSessionBadge" hidden>Sessão temporária — nada salvo neste aparelho</span>
             <button class="btn btn-small" type="button" id="exportQuickBtn">Exportar backup</button>
@@ -1392,6 +1385,20 @@
                 <p class="hint" style="margin-top:12px">Toque no dado pra sortear.</p>
                 <div class="dice-result" id="diceResult"></div>
               </div>
+            </div>
+          </section>
+
+          <!-- ================= MINHAS IAS ================= -->
+          <section class="view" id="view-ias" hidden>
+            <div class="wrap">
+              <span class="script">Minhas IAs</span>
+              <h2 class="view-title">Suas ferramentas de IA</h2>
+              <p class="lede">Atalhos pras IAs que você usa: clique no ícone e o site abre em nova aba. O ícone vem automático do site — se quiser, troque por uma imagem sua no lápis de editar.</p>
+              <div class="ia-page-head">
+                <button class="btn btn-primary" type="button" id="iaAddBtn">+ Adicionar IA</button>
+              </div>
+              <div class="ia-grid" id="iaGrid"></div>
+              <p class="ia-empty" id="iaEmpty">Nenhuma IA cadastrada ainda. Toque em “+ Adicionar IA” pra cadastrar as que você usa — nome e site, o ícone vem automático.</p>
             </div>
           </section>
 
@@ -3020,7 +3027,7 @@
           bg: "#170b28", surface: "#241239", accent: "#f7d117",
           accent2: "#22d3ee", ink: "#f2eee3", fontScale: 100, rate: 5, monthlyGoalBRL: 0, monthlyWithdrawLimitBRL: 0, yearlyInvoiceLimitBRL: 0, autoLocal: false, presetSort: "az",
           autoLockMin: 10,
-          menuOrder: ["sign", "rename", "presets", "prompts", "sales", "analytics", "buyers", "subscriptions", "invoices", "dice", "config"]
+          menuOrder: ["sign", "rename", "presets", "prompts", "sales", "analytics", "buyers", "subscriptions", "invoices", "dice", "ias", "config"]
         };
 
         function seedCharacters() {
@@ -3593,7 +3600,7 @@
           var view = name;
           if (name === "sign" || name === "rename") view = "sign";
           if (typeof currentView !== "undefined") currentView = name;
-          ["sign", "presets", "prompts", "sales", "analytics", "buyers", "dice", "subscriptions", "invoices", "config"].forEach(function (v) {
+          ["sign", "presets", "prompts", "sales", "analytics", "buyers", "dice", "subscriptions", "invoices", "ias", "config"].forEach(function (v) {
             $("view-" + v).hidden = v !== view;
           });
           if (name === "sales") renderSales();
@@ -3601,6 +3608,7 @@
           if (name === "buyers" && typeof renderBuyers === "function") renderBuyers();
           if (name === "subscriptions") renderSubscriptions();
           if (name === "invoices") renderInvoices();
+          if (name === "ias" && typeof renderAiLinks === "function") renderAiLinks();
           document.querySelectorAll(".nav-btn").forEach(function (b) {
             b.classList.toggle("active", b.getAttribute("data-nav") === name);
           });
@@ -3614,11 +3622,12 @@
         });
 
         /* ---------------- ordem do menu (arrastar + setinhas) ---------------- */
-        var MENU_LABELS = { sign: "Assinar imagens", rename: "Renomear originais", presets: "Presets", prompts: "Prompts", sales: "Vendas", analytics: "Analytics", buyers: "Compradores", subscriptions: "Subscriptions", invoices: "CNPJs / Notas", dice: "Dado do roteiro", config: "Configuração" };
-        var DEFAULT_MENU_ORDER = ["sign", "rename", "presets", "prompts", "sales", "analytics", "buyers", "subscriptions", "invoices", "dice", "config"];
+        var MENU_LABELS = { sign: "Assinar imagens", rename: "Renomear originais", presets: "Presets", prompts: "Prompts", sales: "Vendas", analytics: "Analytics", buyers: "Compradores", subscriptions: "Subscriptions", invoices: "CNPJs / Notas", dice: "Dado do roteiro", ias: "Minhas IAs", config: "Configuração" };
+        var DEFAULT_MENU_ORDER = ["sign", "rename", "presets", "prompts", "sales", "analytics", "buyers", "subscriptions", "invoices", "dice", "ias", "config"];
         function menuOrder() {
           var o = Array.isArray(DB.settings.menuOrder) ? DB.settings.menuOrder.slice() : [];
           if (o.indexOf("buyers") < 0 && o.indexOf("analytics") >= 0) o.splice(o.indexOf("analytics") + 1, 0, "buyers");
+          if (o.indexOf("ias") < 0 && o.indexOf("config") >= 0) o.splice(o.indexOf("config"), 0, "ias");
           DEFAULT_MENU_ORDER.forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); });
           return o.filter(function (k) { return DEFAULT_MENU_ORDER.indexOf(k) >= 0; });
         }
@@ -3646,7 +3655,7 @@
           var order = menuOrder();
           var btns = {};
           aside.querySelectorAll(".nav-btn").forEach(function (b) { btns[b.getAttribute("data-nav")] = b; });
-          var foot = aside.querySelector("#sideIas") || aside.querySelector(".side-foot");
+          var foot = aside.querySelector(".side-foot");
           order.forEach(function (k) { if (btns[k]) aside.insertBefore(btns[k], foot); });
           renderMenuOrderList();
         }
