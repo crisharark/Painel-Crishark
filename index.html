@@ -564,6 +564,8 @@
       button.sale-char-chip:hover { border-color: var(--accent2); }
       .tags-add-btn { font-size: .95rem; font-weight: 700; line-height: 1; min-height: 26px; height: 26px; width: 26px; padding: 0; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; text-align: center; flex: 0 0 auto; }
       .char-money-btn { font-weight: 700; line-height: 1; min-height: 26px; height: 26px; width: 28px; padding: 0; border-radius: 99px; margin-left: auto; display: inline-flex; align-items: center; justify-content: center; text-align: center; flex: 0 0 auto; }
+      .char-copy-tags-btn { margin-left: auto; flex: 0 0 auto; white-space: nowrap; min-height: 32px; padding: 4px 12px; }
+      details.fold > summary .char-money-btn { margin-left: 0; }
       .ana-char-row.flash { background: var(--surface-2); border-radius: 10px; }
       .tag-check-list { display: grid; gap: 4px; max-height: 46vh; overflow: auto; margin-top: 10px; }
       .tag-check-row { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); cursor: pointer; }
@@ -4000,15 +4002,14 @@
             sum.innerHTML = '<span class="char-head">' + avatarHTML(ch, false) + '<span class="char-name">' + esc(ch.name) + '</span>' + copyIconBtn("copyname", "Copiar nome") +
               (ch.series ? '<span class="char-series">' + esc(ch.series) + '</span>' : '') +
               (isReal ? '<span class="tag-real">pessoa real</span>' : '') +
-              '</span><button type="button" class="btn btn-small char-money-btn" data-act="stats" title="Ver dados de venda de ' + esc(ch.name) + '" aria-label="Ver dados de venda de ' + esc(ch.name) + '">$</button><span class="chev">›</span>';
+              '</span><button type="button" class="btn btn-small btn-primary char-copy-tags-btn" data-act="copytags"' + (tagsForCopy(ch).length ? '' : ' disabled') + '>Copiar tags</button><button type="button" class="btn btn-small char-money-btn" data-act="stats" title="Ver dados de venda de ' + esc(ch.name) + '" aria-label="Ver dados de venda de ' + esc(ch.name) + '">$</button><span class="chev">›</span>';
             det.appendChild(sum);
 
             var body = document.createElement("div");
             body.className = "fold-body";
             var html = "";
             html += '<div class="switch-row"><strong style="font-size:.9rem">Tags</strong>' +
-              '<span class="mono" style="font-size:.76rem; color:var(--ink-soft)">' + tagsForCopy(ch).length + '/30</span>' +
-              '<button class="btn btn-small btn-primary" type="button" data-act="copytags" style="margin-left:auto">Copiar tags</button></div>';
+              '<span class="mono" style="font-size:.76rem; color:var(--ink-soft)">' + tagsForCopy(ch).length + '/30</span></div>';
             html += '<div class="chips">' + tagsForCopy(ch).map(function (t) {
               var isMat = MATURE_TAGS.indexOf(t) >= 0 && ch.tags.indexOf(t) < 0;
               return '<span class="chip' + (isMat ? " mature-chip" : "") + '">' + esc(t) + '</span>';
@@ -4030,7 +4031,8 @@
             body.innerHTML = html;
             det.appendChild(body);
 
-            body.querySelector('[data-act="copytags"]').addEventListener("click", function () {
+            sum.querySelector('[data-act="copytags"]').addEventListener("click", function (e) {
+              e.preventDefault(); e.stopPropagation();
               copyText(tagsForCopy(ch).join(", "), "Tags de " + ch.name + " copiadas (" + tagsForCopy(ch).length + ").");
             });
             var matBtn = body.querySelector('[data-act="mature"]');
