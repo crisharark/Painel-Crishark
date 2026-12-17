@@ -320,8 +320,6 @@
         border-radius: 6px; padding: 4px 9px; color: var(--ink);
       }
       .chip.mature-chip { border-color: var(--accent); color: var(--accent); }
-      .title-list { margin: 6px 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-      .title-list li { display: flex; align-items: center; gap: 8px; justify-content: space-between; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: .92rem; }
       .switch-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
       .toggle {
         appearance: none; cursor: pointer; border: 1px solid var(--line);
@@ -663,6 +661,15 @@
       .ia-edit-btn { position: absolute; top: -7px; right: -3px; width: 20px; height: 20px; min-height: 20px; padding: 0; border-radius: 99px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-soft); cursor: pointer; font-size: .68rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; z-index: 1; }
       .ia-edit-btn:hover, .ia-edit-btn:focus-visible { color: var(--accent); border-color: var(--accent); }
       .ia-empty { font-size: .92rem; color: var(--ink-soft); margin: 14px 2px 6px; line-height: 1.5; }
+      /* v10.11: arrastar ícones das IAs + ordenação */
+      .ia-sort-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .ia-sort-row label { font-weight: 600; font-size: .92rem; }
+      .ia-sort-row select { min-height: 40px; }
+      .ia-item { touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+      .ia-item .ia-link { -webkit-user-drag: none; }
+      .ia-item .ia-icon { -webkit-user-drag: none; pointer-events: none; }
+      .ia-item.dragging { opacity: .45; cursor: grabbing; }
+      .ia-item.dragging .ia-icon { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 
       @media (prefers-reduced-motion: reduce) {
         * { transition: none !important; animation: none !important; }
@@ -902,8 +909,8 @@
           <section class="view" id="view-presets" hidden>
             <div class="wrap">
               <span class="script">Presets</span>
-              <h2 class="view-title">Personagens, tags e títulos</h2>
-              <p class="lede">Busque a personagem, copie as tags e o título com um clique e poste. O seletor <strong>mature</strong> soma as tags sexy, sensual, hot, lingerie e nsfw — e fica bloqueado pra atriz/pessoa real. Tudo aqui é editável: tags, títulos, peso no dado, observação e link da pasta.</p>
+              <h2 class="view-title">Personagens e tags</h2>
+              <p class="lede">Busque a personagem, copie as tags com um clique e poste. O seletor <strong>mature</strong> soma as tags sexy, sensual, hot, lingerie e nsfw — e fica bloqueado pra atriz/pessoa real. Tudo aqui é editável: tags, peso no dado, observação e link da pasta.</p>
               <div class="search-row">
                 <input class="text-input" type="search" id="charSearch" placeholder="Buscar por personagem, série ou comprador…" autocomplete="off" />
                 <button class="btn btn-primary" type="button" id="charAddBtn">+ Nova personagem</button>
@@ -920,7 +927,7 @@
 
               <section class="panel" id="charFormPanel" hidden>
                 <h3 id="charFormTitle">Nova personagem</h3>
-                <p class="hint">Tags separadas por vírgula (máx. 30, como no DA). Títulos: um por linha. O peso aumenta as chances no dado do roteiro.</p>
+                <p class="hint">Tags separadas por vírgula (máx. 30, como no DA). O peso aumenta as chances no dado do roteiro.</p>
                 <form class="form-grid" id="charForm">
                   <div class="two">
                     <div class="field">
@@ -949,10 +956,6 @@
                     <label for="cfTags">Tags <span class="mono" id="cfTagCount" style="color:var(--accent2)"></span></label>
                     <div class="tag-editor" id="cfTagEditor"><span id="cfTagChips" style="display:contents"></span><input class="tag-input" id="cfTags" type="text" placeholder="Digite e aperte Enter, vírgula ou espaço" autocomplete="off" /></div>
                     <span class="sub">Cada tag vira um quadradinho, igual ao DA. Repetida não entra; x remove.</span>
-                  </div>
-                  <div class="field">
-                    <label for="cfTitles">Títulos (um por linha)</label>
-                    <textarea class="text-area" id="cfTitles"></textarea>
                   </div>
                   <div class="field">
                     <label for="cfObs">Observação</label>
@@ -1398,7 +1401,16 @@
               <p class="lede">Atalhos pras IAs que você usa: clique no ícone e o site abre em nova aba. O ícone vem automático do site — se quiser, troque por uma imagem sua no lápis de editar.</p>
               <div class="ia-page-head">
                 <button class="btn btn-primary" type="button" id="iaAddBtn">+ Adicionar IA</button>
+                <div class="ia-sort-row">
+                  <label for="iaSort">Ordenar por</label>
+                  <select class="btn btn-small" id="iaSort">
+                    <option value="custom">Personalizada</option>
+                    <option value="az">Nome (A–Z)</option>
+                    <option value="za">Nome (Z–A)</option>
+                  </select>
+                </div>
               </div>
+              <p class="hint">Arraste os ícones pra organizar do seu jeito — ao arrastar, a ordem vira Personalizada e fica salva.</p>
               <div class="ia-grid" id="iaGrid"></div>
               <p class="ia-empty" id="iaEmpty">Nenhuma IA cadastrada ainda. Toque em “+ Adicionar IA” pra cadastrar as que você usa — nome e site, o ícone vem automático.</p>
             </div>
@@ -1927,6 +1939,10 @@
           sigStamp: 0,         // sobe a cada troca de assinatura — invalida o cache de downloads
           sigColor: "#ffffff", // cor da parte branca da assinatura (branco = original)
           sigCorner: "bottom-right", // canto da assinatura
+          sigCustomData: null, // dataURL do arquivo trocado (null = embutida) — v10.11, persiste no backup
+          sigCustomName: "",
+          sigSuppressNotify: false,
+          sigLoadSeq: 0,
           sigTinted: null,     // { stamp, color, canvas } cache da assinatura recolorida
           items: []            // { id, file, url, img, name, w, h, cache }
         };
@@ -2025,11 +2041,31 @@
           }
         }
 
-        function loadSignature(src, isCustom, label) {
+        function sigSettingsSnapshot() {
+          return {
+            sigOpacity: parseInt(els.opacity.value, 10) || 85,
+            sigScale: parseInt(els.scale.value, 10) || 100,
+            sigColor: state.sigColor,
+            sigCorner: state.sigCorner,
+            sigCustomData: state.sigCustomData || null,
+            sigCustomName: state.sigCustomName || ""
+          };
+        }
+        function notifySigSettings() {
+          if (state.sigSuppressNotify) return;
+          if (typeof window.__crisharkSigChanged === "function") {
+            try { window.__crisharkSigChanged(sigSettingsSnapshot()); } catch (e) {}
+          }
+        }
+        function loadSignature(src, isCustom, label, customData, customName, notify) {
+          var seq = ++state.sigLoadSeq;
           return new Promise(function (resolve, reject) {
             var img = new Image();
             img.onload = function () {
+              if (seq !== state.sigLoadSeq) { resolve(img); return; }
               state.sigImg = img;
+              state.sigCustomData = isCustom ? (customData || src) : null;
+              state.sigCustomName = isCustom ? (customName || "") : "";
               state.sigRegion = analyzeSignature(img);
               state.sigIsCustom = !!isCustom;
               state.sigStamp++;
@@ -2045,6 +2081,10 @@
               els.sigMeta.textContent = label + " · " + img.naturalWidth + " × " + img.naturalHeight;
               els.resetSigBtn.hidden = !isCustom;
               refreshSigPreview();
+              // Só troca/restauração feita pelo usuário avisa pra salvar;
+              // o carregamento inicial da embutida NÃO pode sobrescrever
+              // a customização que veio do backup.
+              if (notify) notifySigSettings();
               resolve(img);
             };
             img.onerror = reject;
@@ -2062,18 +2102,24 @@
         els.swapSigBtn.addEventListener("click", function () { els.sigFile.click(); });
         els.sigFile.addEventListener("change", function () {
           var f = els.sigFile.files && els.sigFile.files[0];
-          if (!f) return;
-          var url = URL.createObjectURL(f);
-          loadSignature(url, true, "arquivo enviado: " + f.name).then(function () {
-            toast("Assinatura trocada. As prévias foram atualizadas.");
-            renderAllPreviews();
-          }).catch(function () {
-            toast("Não consegui ler esse arquivo de assinatura.");
-          });
           els.sigFile.value = "";
+          if (!f) return;
+          // v10.11: lê como dataURL pra assinatura trocada persistir
+          // no backup/autobackup e voltar ao reabrir o app.
+          var reader = new FileReader();
+          reader.onload = function () {
+            loadSignature(reader.result, true, "arquivo enviado: " + f.name, reader.result, f.name, true).then(function () {
+              toast("Assinatura trocada e salva. As prévias foram atualizadas.");
+              renderAllPreviews();
+            }).catch(function () {
+              toast("Não consegui ler esse arquivo de assinatura.");
+            });
+          };
+          reader.onerror = function () { toast("Não consegui ler esse arquivo de assinatura."); };
+          reader.readAsDataURL(f);
         });
         els.resetSigBtn.addEventListener("click", function () {
-          loadSignature(SIG_URL, false, "assinatura embutida").then(function () {
+          loadSignature(SIG_URL, false, "assinatura embutida", null, "", true).then(function () {
             toast("Assinatura embutida restaurada.");
             renderAllPreviews();
           });
@@ -2086,6 +2132,7 @@
 
         els.opacity.addEventListener("input", function () {
           els.opacityOut.textContent = els.opacity.value + "%";
+          notifySigSettings();
           refreshSigPreview();
           renderAllPreviews();
           invalidateAllCaches();
@@ -2093,6 +2140,7 @@
         });
         els.scale.addEventListener("input", function () {
           els.scaleOut.textContent = els.scale.value + "%";
+          notifySigSettings();
           refreshSigPreview();
           renderAllPreviews();
           invalidateAllCaches();
@@ -2189,6 +2237,7 @@
           } catch (e) { /* mantém a prévia atual */ }
         }
         function sigSettingsChanged() {
+          notifySigSettings();
           refreshSigPreview();
           renderAllPreviews();
           invalidateAllCaches();
@@ -2209,6 +2258,52 @@
           state.sigCorner = els.sigCorner.value;
           sigSettingsChanged();
         });
+
+        /* v10.11: ponte com o banco de dados (segundo script).
+           O app chama applySettings com o que veio do backup/
+           autobackup; mudanças feitas aqui voltam por
+           window.__crisharkSigChanged pra serem salvas. */
+        window.__crisharkSig = {
+          getSettings: sigSettingsSnapshot,
+          applySettings: function (s) {
+            s = s || {};
+            var opacity = Math.min(100, Math.max(10, parseInt(s.sigOpacity, 10) || 85));
+            var scale = Math.min(150, Math.max(40, parseInt(s.sigScale, 10) || 100));
+            var color = /^#[0-9a-f]{6}$/i.test(String(s.sigColor || "")) ? String(s.sigColor).toLowerCase() : "#ffffff";
+            var corner = ["bottom-right", "bottom-left", "top-right", "top-left"].indexOf(s.sigCorner) >= 0 ? s.sigCorner : "bottom-right";
+            var customData = (typeof s.sigCustomData === "string" && /^data:image\//.test(s.sigCustomData)) ? s.sigCustomData : null;
+            var customName = customData ? String(s.sigCustomName || "") : "";
+            var cur = sigSettingsSnapshot();
+            if (cur.sigOpacity === opacity && cur.sigScale === scale && cur.sigColor === color &&
+                cur.sigCorner === corner && cur.sigCustomData === customData && state.sigImg) {
+              return Promise.resolve();
+            }
+            state.sigSuppressNotify = true;
+            els.opacity.value = opacity;
+            els.opacityOut.textContent = opacity + "%";
+            els.scale.value = scale;
+            els.scaleOut.textContent = scale + "%";
+            state.sigColor = color;
+            if (els.sigColor) els.sigColor.value = color;
+            state.sigCorner = corner;
+            if (els.sigCorner) els.sigCorner.value = corner;
+            var done = function () {
+              state.sigSuppressNotify = false;
+              refreshSigPreview();
+              renderAllPreviews();
+              invalidateAllCaches();
+              schedulePreRender();
+            };
+            if (customData !== state.sigCustomData || !state.sigImg) {
+              var p = customData
+                ? loadSignature(customData, true, customName ? "arquivo enviado: " + customName : "assinatura personalizada", customData, customName)
+                : loadSignature(SIG_URL, false, "assinatura embutida");
+              return p.then(done, done);
+            }
+            done();
+            return Promise.resolve();
+          }
+        };
 
         /* ---------------- formato ---------------- */
 
@@ -3027,7 +3122,7 @@
 
         var DEFAULT_SETTINGS = {
           bg: "#170b28", surface: "#241239", accent: "#f7d117",
-          accent2: "#22d3ee", ink: "#f2eee3", fontScale: 100, rate: 5, monthlyGoalBRL: 0, monthlyWithdrawLimitBRL: 0, yearlyInvoiceLimitBRL: 0, autoLocal: false, presetSort: "az",
+          accent2: "#22d3ee", ink: "#f2eee3", fontScale: 100, rate: 5, monthlyGoalBRL: 0, monthlyWithdrawLimitBRL: 0, yearlyInvoiceLimitBRL: 0, autoLocal: false, presetSort: "az", iaSort: "custom", sigOpacity: 85, sigScale: 100, sigColor: "#ffffff", sigCorner: "bottom-right", sigCustomData: null, sigCustomName: "",
           autoLockMin: 10,
           menuOrder: ["sign", "rename", "presets", "prompts", "sales", "analytics", "buyers", "subscriptions", "invoices", "dice", "ias", "config"]
         };
@@ -3035,65 +3130,45 @@
         function seedCharacters() {
           return [
             { id: "c-ace", name: "Ace of Clubs", series: "DC / Liga da Justiça Sem Limites", type: "char", weight: 10,
-              tags: ["aceofclubs","royalflushgang","dccomics","dcanimateduniverse","justiceleagueunlimited","gothamcity","playingcards","cardtrick","dcuniverse","villainess","nightcity","darkatmosphere"],
-              titles: ["Queen of the Night Deck","Cards Over Gotham","The House Always Wins"], obs: "" },
+              tags: ["aceofclubs","royalflushgang","dccomics","dcanimateduniverse","justiceleagueunlimited","gothamcity","playingcards","cardtrick","dcuniverse","villainess","nightcity","darkatmosphere"], obs: "" },
             { id: "c-terra", name: "Terra", series: "DC / Jovens Titãs", type: "char", weight: 8,
-              tags: ["terra","taramarkov","teentitans","dccomics","earthpowers","geokinesis","titanstower","rockandearth","dcuniverse","earthbending"],
-              titles: ["Groundbreaker","Where the Earth Answers","Stone and Dust"], obs: "" },
+              tags: ["terra","taramarkov","teentitans","dccomics","earthpowers","geokinesis","titanstower","rockandearth","dcuniverse","earthbending"], obs: "" },
             { id: "c-ana", name: "Ana de Armas", series: "Atriz — fan casting", type: "real", weight: 6,
-              tags: ["anadearmas","actress","fancasting","hollywood","portrait","celebrityportrait","elegant","redcarpet"],
-              titles: ["Silver Screen Muse","A Star in a New Role"], obs: "" },
+              tags: ["anadearmas","actress","fancasting","hollywood","portrait","celebrityportrait","elegant","redcarpet"], obs: "" },
             { id: "c-thorn", name: "Thorn — Hex Girls", series: "Scooby-Doo / Hex Girls", type: "char", weight: 4,
-              tags: ["hexgirls","thornhexgirls","scoobydoo","gothicrock","rockband","stageperformance","witchyvibes","purplehaze"],
-              titles: ["Earth, Wind, Fire and Air","Hex on Stage"], obs: "" },
+              tags: ["hexgirls","thornhexgirls","scoobydoo","gothicrock","rockband","stageperformance","witchyvibes","purplehaze"], obs: "" },
             { id: "c-kitten", name: "Kitten", series: "DC / Jovens Titãs", type: "char", weight: 3,
-              tags: ["kitten","teentitans","dccomics","promnight","villainess","dcuniverse"],
-              titles: ["Prom Night Chaos","Daddy's Little Villain"], obs: "" },
+              tags: ["kitten","teentitans","dccomics","promnight","villainess","dcuniverse"], obs: "" },
             { id: "c-maria", name: "Maria Robotnik", series: "Sonic the Hedgehog", type: "char", weight: 5,
-              tags: ["mariarobotnik","sonicthehedgehog","sega","sonicuniverse","gentlesoul","stargazing"],
-              titles: ["Under Earth Skies","A Promise Among Stars"], obs: "" },
+              tags: ["mariarobotnik","sonicthehedgehog","sega","sonicuniverse","gentlesoul","stargazing"], obs: "" },
             { id: "c-batman", name: "Batman", series: "DC Comics", type: "char", weight: 5,
-              tags: ["batman","brucewayne","dccomics","gothamcity","darkknight","batsignal","rooftop","nightpatrol","dcuniverse"],
-              titles: ["The Night Watch","Gargoyles and Rain"], obs: "" },
+              tags: ["batman","brucewayne","dccomics","gothamcity","darkknight","batsignal","rooftop","nightpatrol","dcuniverse"], obs: "" },
             { id: "c-supergirl", name: "Supergirl", series: "DC Comics", type: "char", weight: 5,
-              tags: ["supergirl","karazorel","dccomics","kryptonian","dcuniverse","capeinthesky","heroine"],
-              titles: ["Girl of Steel Over Metropolis","Hope Flies Higher"], obs: "" },
+              tags: ["supergirl","karazorel","dccomics","kryptonian","dcuniverse","capeinthesky","heroine"], obs: "" },
             { id: "c-sydney", name: "Sydney Sweeney", series: "Atriz — fan casting", type: "real", weight: 5,
-              tags: ["sydneysweeney","actress","fancasting","hollywood","portrait","celebrityportrait"],
-              titles: ["Hollywood's Next Heroine","Cast in a New Light"], obs: "" },
+              tags: ["sydneysweeney","actress","fancasting","hollywood","portrait","celebrityportrait"], obs: "" },
             { id: "c-spies", name: "Totally Spies", series: "Três Espiãs Demais", type: "char", weight: 3,
-              tags: ["totallyspies","spygirls","whoop","cartoonclassic","undercovermission","gadgetgirls"],
-              titles: ["Mission: Beverly Hills","Spies on Duty"], obs: "" },
+              tags: ["totallyspies","spygirls","whoop","cartoonclassic","undercovermission","gadgetgirls"], obs: "" },
             { id: "c-yennefer", name: "Yennefer", series: "The Witcher", type: "char", weight: 4,
-              tags: ["yennefer","yenneferofvengerberg","thewitcher","sorceress","lilacandgooseberries","magic","chaosmagic"],
-              titles: ["Lilac and Gooseberries","The Sorceress of Vengerberg"], obs: "" },
+              tags: ["yennefer","yenneferofvengerberg","thewitcher","sorceress","lilacandgooseberries","magic","chaosmagic"], obs: "" },
             { id: "c-jessica", name: "Jessica Cruz", series: "DC / Lanterna Verde", type: "char", weight: 4,
-              tags: ["jessicacruz","greenlantern","dccomics","willpower","lanterncorps","dcuniverse","greenlanterncorps"],
-              titles: ["Will Over Fear","Emerald Will"], obs: "" },
+              tags: ["jessicacruz","greenlantern","dccomics","willpower","lanterncorps","dcuniverse","greenlanterncorps"], obs: "" },
             { id: "c-melanie", name: "Melanie Walker (Ten)", series: "DC / Batman do Futuro", type: "char", weight: 3,
-              tags: ["melaniewalker","ten","batmanbeyond","royalflushgang","neogotham","dccomics"],
-              titles: ["Ten of the Flush","Neo-Gotham Nights"], obs: "" },
+              tags: ["melaniewalker","ten","batmanbeyond","royalflushgang","neogotham","dccomics"], obs: "" },
             { id: "c-raven", name: "Raven (Ravena)", series: "DC / Jovens Titãs", type: "char", weight: 5,
-              tags: ["raven","rachelroth","teentitans","dccomics","azarath","darkmagic","empath","dcuniverse"],
-              titles: ["Azarath Metrion Zinthos","Shadows She Commands"], obs: "" },
+              tags: ["raven","rachelroth","teentitans","dccomics","azarath","darkmagic","empath","dcuniverse"], obs: "" },
             { id: "c-wednesday", name: "Wednesday Addams", series: "Família Addams / Wandinha", type: "char", weight: 5,
-              tags: ["wednesdayaddams","addamsfamily","nevermoreacademy","gothic","cello","darkbraids"],
-              titles: ["Woe and Cellos","Nevermore After Dark"], obs: "" },
+              tags: ["wednesdayaddams","addamsfamily","nevermoreacademy","gothic","cello","darkbraids"], obs: "" },
             { id: "c-vanessa", name: "Vanessa Kirby", series: "Atriz — fan casting", type: "real", weight: 4,
-              tags: ["vanessakirby","actress","fancasting","hollywood","portrait","celebrityportrait"],
-              titles: ["Cast for Greatness","A New Face for a Legend"], obs: "" },
+              tags: ["vanessakirby","actress","fancasting","hollywood","portrait","celebrityportrait"], obs: "" },
             { id: "c-anya", name: "Anya Taylor-Joy", series: "Atriz — fan casting", type: "real", weight: 4,
-              tags: ["anyataylorjoy","actress","fancasting","hollywood","portrait","celebrityportrait"],
-              titles: ["The Queen's New Role","Cast in Starlight"], obs: "" },
+              tags: ["anyataylorjoy","actress","fancasting","hollywood","portrait","celebrityportrait"], obs: "" },
             { id: "c-amber", name: "Amber Heard", series: "Atriz — fan casting", type: "real", weight: 3,
-              tags: ["amberheard","actress","fancasting","hollywood","portrait","celebrityportrait"],
-              titles: ["Golden Hour Casting","A Heroine Reimagined"], obs: "" },
+              tags: ["amberheard","actress","fancasting","hollywood","portrait","celebrityportrait"], obs: "" },
             { id: "c-starfire", name: "Starfire (Estelar)", series: "DC / Jovens Titãs", type: "char", weight: 5,
-              tags: ["starfire","koriandr","teentitans","dccomics","tamaran","dcuniverse","alienprincess"],
-              titles: ["Princess of Tamaran","Starbolts at Dusk"], obs: "" },
+              tags: ["starfire","koriandr","teentitans","dccomics","tamaran","dcuniverse","alienprincess"], obs: "" },
             { id: "c-ww", name: "Wonder Woman", series: "DC Comics", type: "char", weight: 5,
-              tags: ["wonderwoman","dianaprince","dccomics","amazonwarrior","themyscira","lassooftruth","dcuniverse"],
-              titles: ["Daughter of Themyscira","Truth in Gold"], obs: "" }
+              tags: ["wonderwoman","dianaprince","dccomics","amazonwarrior","themyscira","lassooftruth","dcuniverse"], obs: "" }
           ];
         }
 
@@ -3228,6 +3303,17 @@
           return { id: x.id || uid("ia"), name: name, url: url,
             icon: (x.icon && /^data:image\//.test(x.icon)) ? x.icon : null };
         }
+        function normalizeSigSettings(settings) {
+          var s = settings || {};
+          s.sigOpacity = Math.min(100, Math.max(10, parseInt(s.sigOpacity, 10) || 85));
+          s.sigScale = Math.min(150, Math.max(40, parseInt(s.sigScale, 10) || 100));
+          s.sigColor = /^#[0-9a-f]{6}$/i.test(String(s.sigColor || "")) ? String(s.sigColor).toLowerCase() : "#ffffff";
+          s.sigCorner = ["bottom-right", "bottom-left", "top-right", "top-left"].indexOf(s.sigCorner) >= 0 ? s.sigCorner : "bottom-right";
+          s.sigCustomData = (typeof s.sigCustomData === "string" && /^data:image\//.test(s.sigCustomData)) ? s.sigCustomData : null;
+          s.sigCustomName = s.sigCustomData ? String(s.sigCustomName || "") : "";
+          s.iaSort = (s.iaSort === "az" || s.iaSort === "za") ? s.iaSort : "custom";
+          return s;
+        }
         function buildDB(data) {
           var fresh = seedDB();
           var db = {
@@ -3247,6 +3333,7 @@
             lastDiceId: data.lastDiceId || null
           };
           db.invoices = (Array.isArray(data.invoices) ? data.invoices : []).map(function (x) { return normalizeInvoice(x, db.meis); }).filter(function (x) { return !!x; });
+          normalizeSigSettings(db.settings);
           db.settings.autoLocal = isAutoLocalEnabled();
           return db;
         }
@@ -3297,6 +3384,24 @@
           } catch (e) { return false; }
         }
         function markDirty() { if (!dirty) bannerDismissed = false; dirty = true; saveAutoLocal(); updateDirtyUI(); }
+        // v10.11: customização da assinatura persiste — o script da
+        // assinatura avisa cada mudança e ela entra em DB.settings
+        // (autobackup + backup .json).
+        window.__crisharkSigChanged = function (sig) {
+          if (!DB.settings) DB.settings = {};
+          DB.settings.sigOpacity = sig.sigOpacity;
+          DB.settings.sigScale = sig.sigScale;
+          DB.settings.sigColor = sig.sigColor;
+          DB.settings.sigCorner = sig.sigCorner;
+          DB.settings.sigCustomData = sig.sigCustomData || null;
+          DB.settings.sigCustomName = sig.sigCustomName || "";
+          markDirty();
+        };
+        function syncSignatureFromSettings() {
+          if (window.__crisharkSig && typeof window.__crisharkSig.applySettings === "function") {
+            window.__crisharkSig.applySettings(DB.settings || {});
+          }
+        }
         function clearDirty() { dirty = false; bannerDismissed = false; updateDirtyUI(); }
 
         /* ---------------- confirmação de exclusão ---------------- */
@@ -3749,6 +3854,7 @@
           if ($("wdYearLimitInput") && document.activeElement !== $("wdYearLimitInput")) $("wdYearLimitInput").value = s.yearlyInvoiceLimitBRL > 0 ? s.yearlyInvoiceLimitBRL : "";
           if ($("cfgAutoLock")) $("cfgAutoLock").value = String(s.autoLockMin == null ? 10 : s.autoLockMin);
           applyIcon();
+          syncSignatureFromSettings();
         }
 
         document.querySelectorAll("input[type='color'][data-color]").forEach(function (inp) {
@@ -3765,7 +3871,7 @@
         });
         $("themeResetBtn").addEventListener("click", function () {
           var rate = DB.settings.rate;
-          DB.settings = Object.assign({}, DEFAULT_SETTINGS, { rate: rate, monthlyGoalBRL: DB.settings.monthlyGoalBRL, monthlyWithdrawLimitBRL: DB.settings.monthlyWithdrawLimitBRL, yearlyInvoiceLimitBRL: DB.settings.yearlyInvoiceLimitBRL, autoLockMin: DB.settings.autoLockMin, menuOrder: DB.settings.menuOrder, presetSort: DB.settings.presetSort });
+          DB.settings = Object.assign({}, DEFAULT_SETTINGS, { rate: rate, monthlyGoalBRL: DB.settings.monthlyGoalBRL, monthlyWithdrawLimitBRL: DB.settings.monthlyWithdrawLimitBRL, yearlyInvoiceLimitBRL: DB.settings.yearlyInvoiceLimitBRL, autoLockMin: DB.settings.autoLockMin, menuOrder: DB.settings.menuOrder, presetSort: DB.settings.presetSort, iaSort: DB.settings.iaSort, sigOpacity: DB.settings.sigOpacity, sigScale: DB.settings.sigScale, sigColor: DB.settings.sigColor, sigCorner: DB.settings.sigCorner, sigCustomData: DB.settings.sigCustomData, sigCustomName: DB.settings.sigCustomName });
           markDirty();
           applySettings();
           appToast("Visual padrão restaurado.");
@@ -4018,12 +4124,6 @@
             html += '<div class="switch-row"><button class="toggle" type="button" data-act="mature" aria-pressed="' + (mature ? "true" : "false") + '"' + (isReal ? " disabled" : "") + '><span class="dot"></span>Mature</button>' +
               '<span style="font-size:.82rem; color:var(--ink-soft)">' + (isReal ? "Bloqueado: pessoa real não recebe tags sensuais." : "Ligado: soma sexy, sensual, hot, lingerie, nsfw ao copiar.") + '</span></div>';
 
-            if (ch.titles && ch.titles.length) {
-              html += '<strong style="font-size:.9rem">Títulos</strong><ul class="title-list">' +
-                ch.titles.map(function (t, i) {
-                  return '<li><span>' + esc(t) + '</span><button class="btn btn-small" type="button" data-act="copytitle" data-idx="' + i + '">Copiar</button></li>';
-                }).join("") + '</ul>';
-            }
             if (ch.obs) html += '<div class="copy-head"><strong style="font-size:.9rem">Observação</strong>' + copyIconBtn("copyobs", "Copiar observação") + '</div><p class="obs-text">' + esc(ch.obs) + '</p>';
             if (ch.folderLink) html += '<div class="copy-head"><strong style="font-size:.9rem">Link da pasta</strong>' + copyIconBtn("copyfolder", "Copiar link da pasta") + '</div><p class="obs-text">' + esc(ch.folderLink) + '</p>' +
               '<div class="row-actions"><button class="btn btn-small btn-primary" type="button" data-act="copycomment">Copiar comentário</button></div>';
@@ -4045,11 +4145,6 @@
                 var nm = folds[i].querySelector(".char-name");
                 if (nm && nm.textContent === ch.name) { folds[i].open = true; break; }
               }
-            });
-            body.querySelectorAll('[data-act="copytitle"]').forEach(function (btn) {
-              btn.addEventListener("click", function () {
-                copyText(ch.titles[parseInt(btn.getAttribute("data-idx"), 10)], "Título copiado.");
-              });
             });
             body.querySelector('[data-act="edit"]').addEventListener("click", function () { openCharForm(ch.id); });
             var copyNameBtn = sum.querySelector('[data-act="copyname"]');
@@ -4092,7 +4187,6 @@
           $("cfType").value = ch ? ch.type : "char";
           $("cfWeight").value = ch ? ch.weight : 3;
           setCfTags(ch ? ch.tags : []);
-          $("cfTitles").value = ch ? ch.titles.join("\n") : "";
           $("cfObs").value = ch ? ch.obs : "";
           $("cfFolderLink").value = ch ? (ch.folderLink || "") : "";
           $("cfKeywords").value = ch ? (Array.isArray(ch.keywords) ? ch.keywords.join(", ") : (ch.keywords || "")) : "";
@@ -4191,7 +4285,6 @@
             type: $("cfType").value,
             weight: Math.min(10, Math.max(1, parseInt($("cfWeight").value, 10) || 3)),
             tags: cfTagsState.slice(0, 30),
-            titles: $("cfTitles").value.split("\n").map(function (t) { return t.trim(); }).filter(Boolean),
             obs: $("cfObs").value.trim(),
             folderLink: $("cfFolderLink").value.trim(),
             keywords: $("cfKeywords").value.trim(),
@@ -5415,11 +5508,9 @@
           DB.lastDiceId = picked.id;
           markDirty();
           var box = $("diceResult");
-          var title = picked.titles && picked.titles.length ? picked.titles[Math.floor(Math.random() * picked.titles.length)] : "";
           box.innerHTML = '<details class="fold" open><summary><span class="char-head"><span class="char-name" style="font-size:1.15rem">' + esc(picked.name) + '</span>' +
             (picked.series ? '<span class="char-series">' + esc(picked.series) + '</span>' : '') +
             '</span><span class="chev">›</span></summary><div class="fold-body">' +
-            (title ? '<p style="margin:4px 0 8px"><strong>Título sugerido:</strong> ' + esc(title) + ' <button class="btn btn-small" type="button" id="diceCopyTitle">Copiar</button></p>' : '') +
             '<div class="chips">' + picked.tags.map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join("") + '</div>' +
             '<div class="row-actions" style="margin-top:10px"><button class="btn btn-primary btn-small" type="button" id="diceCopyTags">Copiar tags</button>' +
             '<button class="btn btn-small" type="button" id="diceAgain">Sortear de novo</button></div>' +
@@ -5433,8 +5524,6 @@
             }
             copyText(tags.slice(0, 30).join(", "), "Tags de " + picked.name + " copiadas.");
           });
-          var ct = $("diceCopyTitle");
-          if (ct) ct.addEventListener("click", function () { copyText(title, "Título copiado."); });
           $("diceAgain").addEventListener("click", function () { $("diceBtn").click(); });
           box.scrollIntoView({ behavior: "smooth", block: "nearest" });
         });
@@ -6574,41 +6663,149 @@
             return "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(host) + "&sz=128";
           } catch (e) { return ""; }
         }
-        function iaIconHTML(ia) {
+        function iaInitialNode(ia) {
+          var span = document.createElement("span");
+          span.className = "ia-icon ia-icon-initial";
+          span.style.background = avatarColor(ia && ia.name);
+          span.textContent = String((ia && ia.name) || "?").trim().charAt(0).toUpperCase() || "?";
+          return span;
+        }
+        // v10.11: ícone montado via DOM — o fallback antigo embutia
+        // HTML dentro de onerror="..." e o atributo style="..."
+        // quebrava a aspa, vazando texto (D'"/>) ao lado do ícone.
+        function iaIconNode(ia) {
           if (ia && ia.icon && /^data:image\//.test(ia.icon)) {
-            return '<img class="ia-icon" src="' + ia.icon + '" alt="" />';
+            var custom = document.createElement("img");
+            custom.className = "ia-icon";
+            custom.alt = "";
+            custom.src = ia.icon;
+            return custom;
           }
           var fav = iaFaviconUrl(ia && ia.url);
-          var initial = esc(String((ia && ia.name) || "?").trim().charAt(0).toUpperCase() || "?");
-          var fallback = '<span class="ia-icon ia-icon-initial" style="background:' + avatarColor(ia && ia.name) + '">' + initial + '</span>';
-          if (!fav) return fallback;
-          return '<img class="ia-icon" src="' + esc(fav) + '" alt="" onerror="this.outerHTML=\'' +
-            fallback.replace(/'/g, "\\'") + '\'" />';
+          if (!fav) return iaInitialNode(ia);
+          var img = document.createElement("img");
+          img.className = "ia-icon";
+          img.alt = "";
+          img.addEventListener("error", function () {
+            if (img.parentNode) img.parentNode.replaceChild(iaInitialNode(ia), img);
+          });
+          img.src = fav;
+          return img;
+        }
+        function iaSortMode() {
+          var m = DB.settings && DB.settings.iaSort;
+          return (m === "az" || m === "za") ? m : "custom";
+        }
+        function sortedAiLinks() {
+          var list = (Array.isArray(DB.aiLinks) ? DB.aiLinks : []).slice();
+          var mode = iaSortMode();
+          if (mode === "custom") return list;
+          list.sort(function (a, b) {
+            var na = String(a.name || "").toLowerCase(), nb = String(b.name || "").toLowerCase();
+            var d = na < nb ? -1 : (na > nb ? 1 : 0);
+            return mode === "za" ? -d : d;
+          });
+          return list;
+        }
+        var iaDragSuppressClickUntil = 0;
+        function attachIaDrag(item, ia) {
+          var startX = 0, startY = 0, dragging = false, pointerId = null;
+          item.addEventListener("pointerdown", function (e) {
+            if (e.target && e.target.closest && e.target.closest(".ia-edit-btn")) return;
+            if (e.button != null && e.button !== 0) return;
+            startX = e.clientX || 0; startY = e.clientY || 0;
+            dragging = false; pointerId = e.pointerId;
+            try { item.setPointerCapture(e.pointerId); } catch (err) {}
+          });
+          item.addEventListener("pointermove", function (e) {
+            if (pointerId == null || (e.pointerId != null && e.pointerId !== pointerId)) return;
+            var dx = (e.clientX || 0) - startX, dy = (e.clientY || 0) - startY;
+            if (!dragging && Math.sqrt(dx * dx + dy * dy) < 8) return;
+            if (!dragging) { dragging = true; item.classList.add("dragging"); }
+            if (e.preventDefault) e.preventDefault();
+            var grid = $("iaGrid");
+            if (!grid) return;
+            var items = Array.prototype.slice.call(grid.querySelectorAll(".ia-item"));
+            var target = null;
+            for (var i = 0; i < items.length; i++) {
+              if (items[i] === item) continue;
+              var r = items[i].getBoundingClientRect();
+              if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { target = items[i]; break; }
+            }
+            if (!target) return;
+            var dragIdx = items.indexOf(item), targetIdx = items.indexOf(target);
+            if (dragIdx < targetIdx) grid.insertBefore(item, target.nextSibling);
+            else grid.insertBefore(item, target);
+          });
+          function endDrag(commit) {
+            if (pointerId == null) return;
+            pointerId = null;
+            if (!dragging) return;
+            dragging = false;
+            item.classList.remove("dragging");
+            iaDragSuppressClickUntil = Date.now() + 400;
+            if (!commit) { renderAiLinks(); return; }
+            var grid = $("iaGrid");
+            var ids = grid ? Array.prototype.slice.call(grid.querySelectorAll(".ia-item")).map(function (el) { return el.getAttribute("data-ia-id"); }) : [];
+            var byId = {};
+            (DB.aiLinks || []).forEach(function (x) { byId[x.id] = x; });
+            var reordered = ids.map(function (id) { return byId[id]; }).filter(function (x) { return !!x; });
+            (DB.aiLinks || []).forEach(function (x) { if (reordered.indexOf(x) < 0) reordered.push(x); });
+            DB.aiLinks = reordered;
+            if (!DB.settings) DB.settings = {};
+            DB.settings.iaSort = "custom";
+            markDirty();
+            renderAiLinks();
+          }
+          item.addEventListener("pointerup", function () { endDrag(true); });
+          item.addEventListener("pointercancel", function () { endDrag(false); });
         }
         function renderAiLinks() {
           var grid = $("iaGrid");
           if (!grid) return;
-          var list = Array.isArray(DB.aiLinks) ? DB.aiLinks : [];
+          var sortSel = $("iaSort");
+          if (sortSel && sortSel.value !== iaSortMode()) sortSel.value = iaSortMode();
+          var list = sortedAiLinks();
           grid.innerHTML = "";
           list.forEach(function (ia) {
             var item = document.createElement("div");
             item.className = "ia-item";
-            item.innerHTML =
-              '<a class="ia-link" href="' + esc(iaUrlNorm(ia.url)) + '" target="_blank" rel="noopener noreferrer" title="Abrir ' + esc(ia.name) + '">' +
-                iaIconHTML(ia) +
-                '<span class="ia-name">' + esc(ia.name) + '</span>' +
-              '</a>' +
-              '<button class="ia-edit-btn" type="button" data-ia-edit="' + esc(ia.id) + '" title="Editar ' + esc(ia.name) + '" aria-label="Editar ' + esc(ia.name) + '">✎</button>';
-            item.querySelector("[data-ia-edit]").addEventListener("click", function () { openIaForm(ia.id); });
+            item.setAttribute("data-ia-id", ia.id);
+            var link = document.createElement("a");
+            link.className = "ia-link";
+            link.href = iaUrlNorm(ia.url);
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.title = "Abrir " + ia.name;
+            link.draggable = false;
+            link.appendChild(iaIconNode(ia));
+            var nameSpan = document.createElement("span");
+            nameSpan.className = "ia-name";
+            nameSpan.textContent = ia.name;
+            link.appendChild(nameSpan);
+            link.addEventListener("click", function (e) {
+              if (Date.now() < iaDragSuppressClickUntil) { e.preventDefault(); e.stopPropagation(); }
+            });
+            item.appendChild(link);
+            var editBtn = document.createElement("button");
+            editBtn.className = "ia-edit-btn";
+            editBtn.type = "button";
+            editBtn.title = "Editar " + ia.name;
+            editBtn.setAttribute("aria-label", "Editar " + ia.name);
+            editBtn.textContent = "✎";
+            editBtn.addEventListener("click", function () { openIaForm(ia.id); });
+            item.appendChild(editBtn);
+            attachIaDrag(item, ia);
             grid.appendChild(item);
           });
           var empty = $("iaEmpty");
-          if (empty) empty.hidden = list.length > 0;
+          if (empty) empty.hidden = (Array.isArray(DB.aiLinks) ? DB.aiLinks.length : 0) > 0;
         }
         function refreshIaIconPreview() {
           var name = $("iaName").value.trim() || "?";
           var url = $("iaUrl").value.trim();
-          $("iaIconPreview").innerHTML = iaIconHTML({ name: name, url: url, icon: iaIconData });
+          $("iaIconPreview").innerHTML = "";
+          $("iaIconPreview").appendChild(iaIconNode({ name: name, url: url, icon: iaIconData }));
           var prev = $("iaIconPreview").querySelector(".ia-icon");
           if (prev) { prev.style.width = "64px"; prev.style.height = "64px"; prev.style.borderRadius = "18px"; }
           $("iaIconRemoveBtn").hidden = !iaIconData;
@@ -6627,6 +6824,12 @@
         }
         function closeIaForm() { editingIaId = null; $("iaModal").hidden = true; }
         $("iaAddBtn").addEventListener("click", function () { openIaForm(null); });
+        if ($("iaSort")) $("iaSort").addEventListener("change", function () {
+          if (!DB.settings) DB.settings = {};
+          DB.settings.iaSort = this.value;
+          markDirty();
+          renderAiLinks();
+        });
         $("iaCancelBtn").addEventListener("click", closeIaForm);
         $("iaModal").addEventListener("click", function (e) { if (e.target === this) closeIaForm(); });
         $("iaName").addEventListener("input", refreshIaIconPreview);
