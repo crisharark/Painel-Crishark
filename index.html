@@ -706,6 +706,73 @@
         #sidebar.collapsed .side-foot { display: none; }
       }
 
+
+      /* v10.14: ajuda minimizável, dashboard, grades de ícones */
+      .help-wrap { position: relative; }
+      .help-toggle { appearance:none; border:1px solid var(--line); background:var(--surface-2); color:var(--ink-soft); border-radius:99px; padding:3px 10px; font:inherit; font-size:.76rem; cursor:pointer; margin-top:8px; }
+      .help-toggle:hover { color:var(--accent); border-color:var(--accent); }
+      .help-wrap.collapsed .lede { display:none; }
+      .icon-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:20px 10px; padding:16px 2px 6px; }
+      .icon-tile { position:relative; display:grid; justify-items:center; text-align:center; min-width:0; }
+      .icon-tile-main { display:grid; justify-items:center; gap:6px; background:none; border:0; color:var(--ink); font:inherit; cursor:pointer; width:100%; min-width:0; padding:4px 2px; border-radius:16px; }
+      .icon-tile-main:hover .tile-icon, .icon-tile-main:focus-visible .tile-icon { border-color:var(--accent); }
+      .tile-icon { width:68px; height:68px; border-radius:19px; object-fit:cover; border:1px solid var(--line); background:var(--surface-2); display:block; pointer-events:none; }
+      .tile-icon-initial { display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:1.35rem; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.55); }
+      .tile-name { font-size:.86rem; font-weight:700; line-height:1.15; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .tile-sub { font-size:.72rem; color:var(--ink-soft); line-height:1.1; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .preset-detail, .prompt-detail { margin-top:14px; }
+      .hover-card { position:absolute; left:50%; top:calc(100% + 6px); transform:translate(-50%,-4px); width:248px; max-width:78vw; z-index:40; background:var(--surface); border:1px solid var(--accent); border-radius:14px; box-shadow:var(--shadow); padding:12px; text-align:left; opacity:0; visibility:hidden; pointer-events:none; transition:opacity .14s ease, transform .14s ease, visibility .14s; }
+      .hover-card .hc-name { font-weight:800; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+      .hover-card .hc-series { color:var(--ink-soft); font-size:.8rem; margin-top:2px; }
+      .hover-card .hc-obs { color:var(--ink-soft); font-size:.82rem; line-height:1.4; margin:8px 0 0; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+      .hover-card .row-actions { margin-top:10px; }
+      @media (hover:hover) and (pointer:fine) {
+        .icon-tile.hovering .hover-card, .icon-tile:focus-within .hover-card { opacity:1; visibility:visible; pointer-events:auto; transform:translate(-50%,0); }
+      }
+      .prompt-tile { touch-action:none; cursor:grab; -webkit-user-select:none; user-select:none; }
+      .prompt-tile.dragging { opacity:.45; cursor:grabbing; }
+      .prompt-tile.dragging .tile-icon { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
+      .dash { display:grid; grid-template-columns:repeat(12,1fr); gap:14px; margin:16px 0 4px; }
+      .dash-card { grid-column:span 12; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px; min-width:0; }
+      .dash-card h3 { margin:0 0 4px; font-size:.98rem; }
+      .dash-card .hint { margin-bottom:10px; }
+      .dash-kpis { grid-column:span 12; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+      .kpi-card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:13px 15px; min-width:0; text-align:left; color:var(--ink); font:inherit; }
+      button.kpi-card { cursor:pointer; } button.kpi-card:hover { border-color:var(--accent); }
+      .kpi-lbl { display:block; font-size:.74rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); font-weight:700; }
+      .kpi-val { display:block; font-size:1.45rem; font-weight:800; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .kpi-sub { display:block; font-size:.8rem; color:var(--ink-soft); margin-top:2px; }
+      .var-up { color:var(--ok); font-weight:800; } .var-down { color:var(--danger); font-weight:800; } .var-flat { color:var(--ink-soft); font-weight:700; }
+      @media (min-width:900px) {
+        .dash-span8 { grid-column:span 8; } .dash-span7 { grid-column:span 7; }
+        .dash-span6 { grid-column:span 6; } .dash-span5 { grid-column:span 5; } .dash-span4 { grid-column:span 4; }
+      }
+      .dash-months { display:flex; align-items:flex-end; gap:6px; height:168px; padding-top:18px; }
+      .dash-month { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:5px; height:100%; background:none; border:0; color:var(--ink-soft); font:inherit; cursor:pointer; padding:0; border-radius:8px; }
+      .dash-month:hover .dash-month-bar { background:var(--accent-strong); }
+      .dash-month-bar { width:min(38px,80%); min-height:3px; border-radius:5px 5px 0 0; background:var(--accent); }
+      .dash-month.peak .dash-month-bar { background:var(--accent2); }
+      .dash-month-val { font-family:"IBM Plex Mono",monospace; font-size:.66rem; white-space:nowrap; }
+      .dash-month-lbl { font-family:"IBM Plex Mono",monospace; font-size:.68rem; border-top:1px solid var(--line); width:100%; text-align:center; padding-top:4px; }
+      .dash-hbar { display:grid; grid-template-columns:minmax(96px,170px) 1fr auto; gap:6px 12px; align-items:center; width:100%; background:none; border:0; border-bottom:1px solid var(--line); color:var(--ink); font:inherit; text-align:left; padding:7px 2px; cursor:pointer; }
+      .dash-hbar:last-child { border-bottom:none; } .dash-hbar:hover .bar-fill { background:var(--accent-strong); }
+      .dash-hbar .bar-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .dash-hbar .bar-val { font-family:"IBM Plex Mono",monospace; font-size:.8rem; white-space:nowrap; }
+      .dash-donut-wrap { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+      .dash-legend { display:grid; gap:6px; font-size:.86rem; min-width:150px; flex:1; }
+      .dash-legend .lg { display:flex; align-items:center; gap:8px; }
+      .dash-legend .sw { width:12px; height:12px; border-radius:3px; flex:0 0 auto; }
+      .dash-legend .lg-val { margin-left:auto; font-family:"IBM Plex Mono",monospace; font-size:.8rem; color:var(--ink-soft); }
+      .dash-table { width:100%; border-collapse:collapse; font-size:.88rem; }
+      .dash-table th, .dash-table td { padding:7px 6px; border-bottom:1px solid var(--line); text-align:right; font-family:"IBM Plex Mono",monospace; }
+      .dash-table th:first-child, .dash-table td:first-child { text-align:left; font-family:inherit; font-weight:700; }
+      .dash-table tr:last-child td { border-bottom:none; }
+      .dash-stack { display:flex; align-items:flex-end; gap:14px; height:150px; padding-top:16px; }
+      .dash-quarter { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:5px; height:100%; min-width:0; }
+      .dash-stack-bar { width:min(52px,82%); display:flex; flex-direction:column-reverse; border-radius:5px 5px 0 0; overflow:hidden; min-height:3px; }
+      .dash-stack-seg { width:100%; }
+      .dash-highlights { grid-column:span 12; display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+
       @media (prefers-reduced-motion: reduce) {
         * { transition: none !important; animation: none !important; }
       }
@@ -1038,7 +1105,18 @@
             <div class="wrap">
               <span class="script">Prompts</span>
               <h2 class="view-title">Prompts salvos</h2>
-              <p class="lede">Prompts independentes de personagem — um pra 2D, um pra realista, um pra 3D, e os específicos que funcionarem. Cadastre, edite e copie com um clique.</p>
+              <p class="lede">Prompts independentes de personagem — um pra 2D, um pra realista, um pra 3D, e os específicos que funcionarem. Cadastre, edite e copie com um clique. Arraste os ícones pra reorganizar.</p>
+              <div class="search-row">
+                <input class="text-input" type="search" id="promptSearch" placeholder="Buscar prompt por nome ou texto…" autocomplete="off" />
+              </div>
+              <div class="sort-row">
+                <label for="promptSort">Ordenar por</label>
+                <select class="btn btn-small" id="promptSort">
+                  <option value="custom">Personalizada (arrastar)</option>
+                  <option value="az">Nome (A–Z)</option>
+                  <option value="za">Nome (Z–A)</option>
+                </select>
+              </div>
 
               <details class="fold" id="promptFormFold">
                 <summary><span id="promptFormTitle">+ Novo prompt</span><span class="chev">›</span></summary>
@@ -1047,6 +1125,18 @@
                     <div class="field">
                       <label for="pfName">Nome do prompt</label>
                       <input class="text-input" id="pfName" type="text" required autocomplete="off" placeholder="Ex.: 2D — estilo animação clássica" />
+                    </div>
+                    <div class="field">
+                      <label>Ícone do prompt</label>
+                      <div class="icon-field-row">
+                        <span id="pfIconPreview"></span>
+                        <div class="row-actions">
+                          <button class="btn btn-small" type="button" id="pfIconPickBtn">Enviar imagem…</button>
+                          <input type="file" id="pfIconFile" accept="image/*" hidden />
+                          <button class="btn btn-small btn-danger" type="button" id="pfIconRemoveBtn" hidden>Remover ícone</button>
+                        </div>
+                      </div>
+                      <span class="sub">Enviar ou colar (Ctrl+V) uma imagem abre o cortador. Sem ícone, aparece a inicial do nome.</span>
                     </div>
                     <div class="field">
                       <label for="pfText">Texto do prompt</label>
@@ -1508,6 +1598,8 @@
                 <div><span class="lbl">Ticket médio (líquido)</span><span class="val" id="anaTicket">US$ 0,00</span></div>
                 <div><span class="lbl">Bruto US$</span><span class="val" id="anaGross">US$ 0,00</span></div>
               </div>
+
+              <div class="dash" id="anaDashboard"></div>
 
               <section class="panel">
                 <h3>Personagens — quem vende</h3>
@@ -3394,6 +3486,35 @@
             sort: (x.sort === "az" || x.sort === "za") ? x.sort : "custom",
             links: (Array.isArray(x.links) ? x.links : []).map(normalizeAiLink).filter(function (l) { return !!l; }) };
         }
+        // v10.14: estado de minimizados (ajuda/dias/meses) + ordenação
+        // dos prompts. Vive em settings.ui/settings.promptSort — viaja
+        // no autobackup e no backup .json; backup antigo importa sem erro.
+        function normalizeUiSettings(settings) {
+          var s = settings || {};
+          var ui = (s.ui && typeof s.ui === "object" && !Array.isArray(s.ui)) ? s.ui : {};
+          function boolMap(x) {
+            var out = {};
+            if (x && typeof x === "object" && !Array.isArray(x)) {
+              Object.keys(x).forEach(function (k) { if (typeof x[k] === "boolean") out[k] = x[k]; });
+            }
+            return out;
+          }
+          s.ui = { helpCollapsed: boolMap(ui.helpCollapsed), salesDays: boolMap(ui.salesDays), invMonths: boolMap(ui.invMonths) };
+          s.promptSort = (s.promptSort === "az" || s.promptSort === "za") ? s.promptSort : "custom";
+          return s;
+        }
+        function uiState() {
+          if (!DB.settings) DB.settings = {};
+          normalizeUiSettings(DB.settings);
+          return DB.settings.ui;
+        }
+        function normalizePrompt(x) {
+          if (!x || typeof x !== "object") return null;
+          var name = String(x.name || "").trim();
+          if (!name) return null;
+          return { id: x.id || uid("p"), name: name, text: String(x.text || ""),
+            icon: (x.icon && /^data:image\//.test(x.icon)) ? x.icon : null };
+        }
         function normalizeSigSettings(settings) {
           var s = settings || {};
           s.sigOpacity = Math.min(100, Math.max(10, parseInt(s.sigOpacity, 10) || 85));
@@ -3424,7 +3545,7 @@
             passHash: data.passHash || null,
             settings: Object.assign({}, DEFAULT_SETTINGS, data.settings || {}),
             characters: data.characters,
-            prompts: Array.isArray(data.prompts) ? data.prompts : fresh.prompts,
+            prompts: Array.isArray(data.prompts) ? data.prompts.map(normalizePrompt).filter(function (x) { return !!x; }) : fresh.prompts,
             sales: ensureKnownSubSale((Array.isArray(data.sales) ? data.sales : []).map(normalizeSale)),
             manualSubs: (Array.isArray(data.manualSubs) ? data.manualSubs : []).map(normalizeManualSub),
             buyerNotes: (data.buyerNotes && typeof data.buyerNotes === "object" && !Array.isArray(data.buyerNotes)) ? data.buyerNotes : {},
@@ -3438,6 +3559,7 @@
           };
           db.invoices = (Array.isArray(data.invoices) ? data.invoices : []).map(function (x) { return normalizeInvoice(x, db.meis); }).filter(function (x) { return !!x; });
           normalizeSigSettings(db.settings);
+          normalizeUiSettings(db.settings);
           db.settings.autoLocal = isAutoLocalEnabled();
           return db;
         }
@@ -4041,7 +4163,7 @@
         });
         $("themeResetBtn").addEventListener("click", function () {
           var rate = DB.settings.rate;
-          DB.settings = Object.assign({}, DEFAULT_SETTINGS, { rate: rate, monthlyGoalBRL: DB.settings.monthlyGoalBRL, monthlyWithdrawLimitBRL: DB.settings.monthlyWithdrawLimitBRL, yearlyInvoiceLimitBRL: DB.settings.yearlyInvoiceLimitBRL, autoLockMin: DB.settings.autoLockMin, menuOrder: DB.settings.menuOrder, menuLocked: DB.settings.menuLocked, presetSort: DB.settings.presetSort, iaSort: DB.settings.iaSort, sigOpacity: DB.settings.sigOpacity, sigScale: DB.settings.sigScale, sigColor: DB.settings.sigColor, sigCorner: DB.settings.sigCorner, sigCustomData: DB.settings.sigCustomData, sigCustomName: DB.settings.sigCustomName });
+          DB.settings = Object.assign({}, DEFAULT_SETTINGS, { rate: rate, monthlyGoalBRL: DB.settings.monthlyGoalBRL, monthlyWithdrawLimitBRL: DB.settings.monthlyWithdrawLimitBRL, yearlyInvoiceLimitBRL: DB.settings.yearlyInvoiceLimitBRL, autoLockMin: DB.settings.autoLockMin, menuOrder: DB.settings.menuOrder, menuLocked: DB.settings.menuLocked, presetSort: DB.settings.presetSort, iaSort: DB.settings.iaSort, sigOpacity: DB.settings.sigOpacity, sigScale: DB.settings.sigScale, sigColor: DB.settings.sigColor, sigCorner: DB.settings.sigCorner, sigCustomData: DB.settings.sigCustomData, sigCustomName: DB.settings.sigCustomName, ui: DB.settings.ui, promptSort: DB.settings.promptSort });
           markDirty();
           applySettings();
           appToast("Visual padrão restaurado.");
@@ -4258,87 +4380,125 @@
           }
           return arr;
         }
+        // v10.14: presets em grade de ícones (como tela de celular).
+        // No PC, passar o mouse abre cartãozinho estilo Steam (nome,
+        // copiar nome/tags, $, observação); clicar abre o preset
+        // completo embaixo da grade, com tudo que já existia (tags,
+        // mature, observação, pasta, comentário, editar). No celular,
+        // toque abre direto esse mesmo preset completo.
+        var expandedPresetId = null;
+        function tileIconHTML(item) {
+          if (item && item.icon && /^data:image\//.test(item.icon)) {
+            return '<img class="tile-icon" src="' + item.icon + '" alt="" draggable="false" />';
+          }
+          var initial = esc(String((item && item.name) || "?").trim().charAt(0).toUpperCase() || "?");
+          return '<span class="tile-icon tile-icon-initial" style="background:' + avatarColor(item && item.name) + '">' + initial + '</span>';
+        }
+        function presetDetailHTML(ch) {
+          var isReal = ch.type === "real";
+          var mature = !!matureOn[ch.id];
+          var html = '<div class="switch-row"><strong style="font-size:.95rem">' + esc(ch.name) + '</strong>' +
+            (ch.series ? '<span class="char-series">' + esc(ch.series) + '</span>' : '') +
+            (isReal ? '<span class="tag-real">pessoa real</span>' : '') +
+            '<span class="mono" style="font-size:.76rem; color:var(--ink-soft)">' + tagsForCopy(ch).length + '/30 tags</span></div>';
+          html += '<div class="chips">' + tagsForCopy(ch).map(function (t) {
+            var isMat = MATURE_TAGS.indexOf(t) >= 0 && ch.tags.indexOf(t) < 0;
+            return '<span class="chip' + (isMat ? " mature-chip" : "") + '">' + esc(t) + '</span>';
+          }).join("") + '</div>';
+          html += '<div class="switch-row"><button class="toggle" type="button" data-act="mature" aria-pressed="' + (mature ? "true" : "false") + '"' + (isReal ? " disabled" : "") + '><span class="dot"></span>Mature</button>' +
+            '<span style="font-size:.82rem; color:var(--ink-soft)">' + (isReal ? "Bloqueado: pessoa real não recebe tags sensuais." : "Ligado: soma sexy, sensual, hot, lingerie, nsfw ao copiar.") + '</span></div>';
+          if (ch.obs) html += '<div class="copy-head"><strong style="font-size:.9rem">Observação</strong>' + copyIconBtn("copyobs", "Copiar observação") + '</div><p class="obs-text">' + esc(ch.obs) + '</p>';
+          if (ch.folderLink) html += '<div class="copy-head"><strong style="font-size:.9rem">Link da pasta</strong>' + copyIconBtn("copyfolder", "Copiar link da pasta") + '</div><p class="obs-text">' + esc(ch.folderLink) + '</p>' +
+            '<div class="row-actions"><button class="btn btn-small btn-primary" type="button" data-act="copycomment">Copiar comentário</button></div>';
+          html += '<div class="row-actions" style="margin-top:10px">' +
+            '<button class="btn btn-small btn-primary" type="button" data-act="copytags"' + (tagsForCopy(ch).length ? '' : ' disabled') + '>Copiar tags</button>' +
+            '<button class="btn btn-small" type="button" data-act="copyname">Copiar nome</button>' +
+            '<button class="btn btn-small" type="button" data-act="stats" title="Ver vendas no Analytics">$ Vendas</button>' +
+            '<button class="btn btn-small" type="button" data-act="edit">Editar cadastro</button></div>';
+          return html;
+        }
+        function wirePresetDetail(root, ch) {
+          function on(act, fn) { var b = root.querySelector('[data-act="' + act + '"]'); if (b) b.addEventListener("click", fn); }
+          on("copytags", function () { copyText(tagsForCopy(ch).join(", "), "Tags de " + ch.name + " copiadas (" + tagsForCopy(ch).length + ")."); });
+          on("copyname", function () { copyText(ch.name, "Nome copiado: " + ch.name); });
+          on("stats", function () { openCharStats(ch.id); });
+          on("edit", function () { openCharForm(ch.id); });
+          on("copyobs", function () { copyText(ch.obs, "Observação copiada."); });
+          on("copyfolder", function () { copyText(ch.folderLink, "Link da pasta copiado."); });
+          on("copycomment", function () { copyText("More from " + ch.name + ".\n" + ch.folderLink, "Comentário copiado — cola no DA que o link vira clicável."); });
+          on("mature", function () { matureOn[ch.id] = !matureOn[ch.id]; renderCharacters(); });
+        }
         function renderCharacters() {
           var q = ($("charSearch").value || "").toLowerCase().trim();
           var sortSel = $("charSort");
           if (sortSel && sortSel.value !== presetSortMode()) sortSel.value = presetSortMode();
           var list = $("charList");
           list.innerHTML = "";
+          var grid = document.createElement("div");
+          grid.className = "icon-grid";
+          grid.id = "charGrid";
           var shown = 0;
+          var expanded = null;
           sortedCharacters().forEach(function (ch) {
             var hay = (ch.name + " " + ch.series + " " + ch.tags.join(" ")).toLowerCase();
             if (q && hay.indexOf(q) < 0) return;
             shown++;
-            var det = document.createElement("details");
-            det.className = "fold";
+            if (expandedPresetId === ch.id) expanded = ch;
+            var tile = document.createElement("div");
+            tile.className = "icon-tile preset-tile";
+            tile.setAttribute("data-char-id", ch.id);
             var isReal = ch.type === "real";
-            var mature = !!matureOn[ch.id];
-
-            var sum = document.createElement("summary");
-            sum.innerHTML = '<span class="char-head">' + avatarHTML(ch, false) + '<span class="char-name">' + esc(ch.name) + '</span>' + copyIconBtn("copyname", "Copiar nome") +
-              (ch.series ? '<span class="char-series">' + esc(ch.series) + '</span>' : '') +
-              (isReal ? '<span class="tag-real">pessoa real</span>' : '') +
-              '</span><button type="button" class="btn btn-small btn-primary char-copy-tags-btn" data-act="copytags"' + (tagsForCopy(ch).length ? '' : ' disabled') + '>Copiar tags</button><button type="button" class="btn btn-small char-money-btn" data-act="stats" title="Ver dados de venda de ' + esc(ch.name) + '" aria-label="Ver dados de venda de ' + esc(ch.name) + '">$</button><span class="chev">›</span>';
-            det.appendChild(sum);
-
-            var body = document.createElement("div");
-            body.className = "fold-body";
-            var html = "";
-            html += '<div class="switch-row"><strong style="font-size:.9rem">Tags</strong>' +
-              '<span class="mono" style="font-size:.76rem; color:var(--ink-soft)">' + tagsForCopy(ch).length + '/30</span></div>';
-            html += '<div class="chips">' + tagsForCopy(ch).map(function (t) {
-              var isMat = MATURE_TAGS.indexOf(t) >= 0 && ch.tags.indexOf(t) < 0;
-              return '<span class="chip' + (isMat ? " mature-chip" : "") + '">' + esc(t) + '</span>';
-            }).join("") + '</div>';
-
-            html += '<div class="switch-row"><button class="toggle" type="button" data-act="mature" aria-pressed="' + (mature ? "true" : "false") + '"' + (isReal ? " disabled" : "") + '><span class="dot"></span>Mature</button>' +
-              '<span style="font-size:.82rem; color:var(--ink-soft)">' + (isReal ? "Bloqueado: pessoa real não recebe tags sensuais." : "Ligado: soma sexy, sensual, hot, lingerie, nsfw ao copiar.") + '</span></div>';
-
-            if (ch.obs) html += '<div class="copy-head"><strong style="font-size:.9rem">Observação</strong>' + copyIconBtn("copyobs", "Copiar observação") + '</div><p class="obs-text">' + esc(ch.obs) + '</p>';
-            if (ch.folderLink) html += '<div class="copy-head"><strong style="font-size:.9rem">Link da pasta</strong>' + copyIconBtn("copyfolder", "Copiar link da pasta") + '</div><p class="obs-text">' + esc(ch.folderLink) + '</p>' +
-              '<div class="row-actions"><button class="btn btn-small btn-primary" type="button" data-act="copycomment">Copiar comentário</button></div>';
-            html += '<div class="row-actions" style="margin-top:10px"><button class="btn btn-small" type="button" data-act="edit">Editar cadastro</button></div>';
-            body.innerHTML = html;
-            det.appendChild(body);
-
-            sum.querySelector('[data-act="copytags"]').addEventListener("click", function (e) {
+            tile.innerHTML =
+              '<button type="button" class="icon-tile-main" data-act="open" aria-label="Abrir preset de ' + esc(ch.name) + '">' +
+              tileIconHTML(ch) +
+              '<span class="tile-name">' + esc(ch.name) + '</span>' +
+              (ch.series ? '<span class="tile-sub">' + esc(ch.series) + '</span>' : '') +
+              '</button>' +
+              '<div class="hover-card" role="tooltip">' +
+              '<div class="hc-name">' + esc(ch.name) + copyIconBtn("copyname", "Copiar nome") +
+              (isReal ? '<span class="tag-real">pessoa real</span>' : '') + '</div>' +
+              (ch.series ? '<div class="hc-series">' + esc(ch.series) + '</div>' : '') +
+              (ch.obs ? '<p class="hc-obs">' + esc(ch.obs) + '</p>' : '') +
+              '<div class="row-actions">' +
+              '<button type="button" class="btn btn-small btn-primary" data-act="copytags"' + (tagsForCopy(ch).length ? '' : ' disabled') + '>Copiar tags</button>' +
+              '<button type="button" class="btn btn-small" data-act="stats" title="Ver vendas no Analytics">$</button>' +
+              '</div></div>';
+            tile.querySelector('[data-act="open"]').addEventListener("click", function () {
+              expandedPresetId = expandedPresetId === ch.id ? null : ch.id;
+              renderCharacters();
+              if (expandedPresetId) {
+                var det = $("charDetail");
+                if (det && det.scrollIntoView) { try { det.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {} }
+              }
+            });
+            tile.addEventListener("mouseenter", function () { tile.classList.add("hovering"); });
+            tile.addEventListener("mouseleave", function () { tile.classList.remove("hovering"); });
+            var hc = tile.querySelector(".hover-card");
+            hc.querySelector('[data-act="copytags"]').addEventListener("click", function (e) {
               e.preventDefault(); e.stopPropagation();
               copyText(tagsForCopy(ch).join(", "), "Tags de " + ch.name + " copiadas (" + tagsForCopy(ch).length + ").");
             });
-            var matBtn = body.querySelector('[data-act="mature"]');
-            if (matBtn) matBtn.addEventListener("click", function () {
-              matureOn[ch.id] = !matureOn[ch.id];
-              renderCharacters();
-              // reabre o cartão que estava aberto
-              var folds = $("charList").children;
-              for (var i = 0; i < folds.length; i++) {
-                var nm = folds[i].querySelector(".char-name");
-                if (nm && nm.textContent === ch.name) { folds[i].open = true; break; }
-              }
-            });
-            body.querySelector('[data-act="edit"]').addEventListener("click", function () { openCharForm(ch.id); });
-            var copyNameBtn = sum.querySelector('[data-act="copyname"]');
-            if (copyNameBtn) copyNameBtn.addEventListener("click", function (e) {
-              e.preventDefault(); e.stopPropagation();
-              copyText(ch.name, "Nome copiado: " + ch.name);
-            });
-            var copyObsBtn = body.querySelector('[data-act="copyobs"]');
-            if (copyObsBtn) copyObsBtn.addEventListener("click", function () { copyText(ch.obs, "Observação copiada."); });
-            var copyFolderBtn = body.querySelector('[data-act="copyfolder"]');
-            if (copyFolderBtn) copyFolderBtn.addEventListener("click", function () { copyText(ch.folderLink, "Link da pasta copiado."); });
-            var statsBtn = sum.querySelector('[data-act="stats"]');
-            if (statsBtn) statsBtn.addEventListener("click", function (e) {
+            hc.querySelector('[data-act="stats"]').addEventListener("click", function (e) {
               e.preventDefault(); e.stopPropagation();
               openCharStats(ch.id);
             });
-            var ccBtn = body.querySelector('[data-act="copycomment"]');
-            if (ccBtn) ccBtn.addEventListener("click", function () {
-              copyText("More from " + ch.name + ".\n" + ch.folderLink, "Comentário copiado — cola no DA que o link vira clicável.");
+            var cn = hc.querySelector('[data-act="copyname"]');
+            if (cn) cn.addEventListener("click", function (e) {
+              e.preventDefault(); e.stopPropagation();
+              copyText(ch.name, "Nome copiado: " + ch.name);
             });
-            list.appendChild(det);
+            grid.appendChild(tile);
           });
+          list.appendChild(grid);
+          if (expanded) {
+            var det = document.createElement("section");
+            det.className = "panel preset-detail";
+            det.id = "charDetail";
+            det.innerHTML = presetDetailHTML(expanded);
+            wirePresetDetail(det, expanded);
+            list.appendChild(det);
+          }
           $("charEmpty").classList.toggle("visible", shown === 0);
-          // datalist de vendas
           var cnEl = $("charNames"); if (cnEl) cnEl.innerHTML = DB.characters.map(function (c) { return '<option value="' + esc(c.name) + '"></option>'; }).join("");
         }
         $("charSearch").addEventListener("input", renderCharacters);
@@ -4480,60 +4640,187 @@
 
         /* ---------------- prompts ---------------- */
 
+        // v10.14: prompts em grade de ícones, com busca, ordenação
+        // (Personalizada/A-Z/Z-A) e arrastar pra reorganizar — mesmo
+        // gesto dos Favoritos. Ícone próprio pelo cortador; clicar
+        // abre o prompt completo embaixo da grade.
+        var expandedPromptId = null;
+        var promptDragSuppressClickUntil = 0;
+        var pfIconData = null;
+        function promptSortMode() {
+          var m = DB.settings && DB.settings.promptSort;
+          return (m === "az" || m === "za") ? m : "custom";
+        }
+        function sortedPrompts() {
+          var arr = (DB.prompts || []).slice();
+          var mode = promptSortMode();
+          if (mode === "custom") return arr;
+          arr.sort(function (a, b) {
+            var na = String(a.name || "").toLowerCase(), nb = String(b.name || "").toLowerCase();
+            var d = na < nb ? -1 : (na > nb ? 1 : 0);
+            return mode === "za" ? -d : d;
+          });
+          return arr;
+        }
+        function refreshPfIconPreview() {
+          var name = ($("pfName") && $("pfName").value.trim()) || "Prompt";
+          $("pfIconPreview").innerHTML = avatarHTML({ name: name, icon: pfIconData }, false);
+          $("pfIconRemoveBtn").hidden = !pfIconData;
+        }
+        function openPromptForm(p) {
+          editingPromptId = p ? p.id : null;
+          $("promptFormTitle").textContent = p ? "Editar: " + p.name : "+ Novo prompt";
+          $("pfName").value = p ? p.name : "";
+          $("pfText").value = p ? p.text : "";
+          pfIconData = p && p.icon ? p.icon : null;
+          refreshPfIconPreview();
+          $("promptFormFold").open = true;
+          $("promptFormFold").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        function attachPromptDrag(item) {
+          var startX = 0, startY = 0, dragging = false, pointerId = null;
+          item.addEventListener("pointerdown", function (e) {
+            if (e.button != null && e.button !== 0) return;
+            startX = e.clientX || 0; startY = e.clientY || 0;
+            dragging = false; pointerId = e.pointerId;
+            try { item.setPointerCapture(e.pointerId); } catch (err) {}
+          });
+          item.addEventListener("pointermove", function (e) {
+            if (pointerId == null || (e.pointerId != null && e.pointerId !== pointerId)) return;
+            var dx = (e.clientX || 0) - startX, dy = (e.clientY || 0) - startY;
+            if (!dragging && Math.sqrt(dx * dx + dy * dy) < 8) return;
+            if (!dragging) { dragging = true; item.classList.add("dragging"); }
+            if (e.preventDefault) e.preventDefault();
+            var grid = $("promptGrid");
+            if (!grid) return;
+            var items = Array.prototype.slice.call(grid.querySelectorAll(".prompt-tile"));
+            var target = null;
+            for (var i = 0; i < items.length; i++) {
+              if (items[i] === item) continue;
+              var r = items[i].getBoundingClientRect();
+              if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { target = items[i]; break; }
+            }
+            if (!target) return;
+            var dragIdx = items.indexOf(item), targetIdx = items.indexOf(target);
+            if (dragIdx < targetIdx) grid.insertBefore(item, target.nextSibling);
+            else grid.insertBefore(item, target);
+          });
+          function endDrag(commit) {
+            if (pointerId == null) return;
+            pointerId = null;
+            if (!dragging) return;
+            dragging = false;
+            item.classList.remove("dragging");
+            promptDragSuppressClickUntil = Date.now() + 400;
+            if (!commit) { renderPrompts(); return; }
+            var grid = $("promptGrid");
+            var ids = grid ? Array.prototype.slice.call(grid.querySelectorAll(".prompt-tile")).map(function (el) { return el.getAttribute("data-prompt-id"); }) : [];
+            var byId = {};
+            (DB.prompts || []).forEach(function (x) { byId[x.id] = x; });
+            // Reordena só os visíveis, mantendo os filtrados no lugar.
+            var visible = {};
+            ids.forEach(function (id) { visible[id] = true; });
+            var queue = ids.map(function (id) { return byId[id]; }).filter(function (x) { return !!x; });
+            DB.prompts = (DB.prompts || []).map(function (x) {
+              return visible[x.id] ? queue.shift() : x;
+            }).filter(function (x) { return !!x; });
+            DB.settings.promptSort = "custom";
+            markDirty();
+            renderPrompts();
+          }
+          item.addEventListener("pointerup", function () { endDrag(true); });
+          item.addEventListener("pointercancel", function () { endDrag(false); });
+        }
         function renderPrompts() {
           var list = $("promptList");
+          if (!list) return;
+          var q = normText(($("promptSearch") && $("promptSearch").value) || "");
+          var sortSel = $("promptSort");
+          if (sortSel && sortSel.value !== promptSortMode()) sortSel.value = promptSortMode();
           list.innerHTML = "";
-          DB.prompts.forEach(function (p) {
-            var det = document.createElement("details");
-            det.className = "fold";
-            det.innerHTML = '<summary><span class="char-head"><span class="char-name">' + esc(p.name) + '</span>' + copyIconBtn("copyprompt", "Copiar prompt") + '</span><span class="chev">›</span></summary>';
-            var body = document.createElement("div");
-            body.className = "fold-body";
-            body.innerHTML = '<div class="prompt-text">' + esc(p.text) + '</div>' +
+          var grid = document.createElement("div");
+          grid.className = "icon-grid";
+          grid.id = "promptGrid";
+          var shown = 0, expanded = null;
+          sortedPrompts().forEach(function (p) {
+            if (q && normText(p.name + " " + p.text).indexOf(q) < 0) return;
+            shown++;
+            if (expandedPromptId === p.id) expanded = p;
+            var tile = document.createElement("div");
+            tile.className = "icon-tile prompt-tile";
+            tile.setAttribute("data-prompt-id", p.id);
+            tile.innerHTML =
+              '<button type="button" class="icon-tile-main" data-act="open" aria-label="Abrir prompt ' + esc(p.name) + '">' +
+              tileIconHTML(p) +
+              '<span class="tile-name">' + esc(p.name) + '</span>' +
+              '</button>';
+            tile.querySelector('[data-act="open"]').addEventListener("click", function () {
+              if (Date.now() < promptDragSuppressClickUntil) return;
+              expandedPromptId = expandedPromptId === p.id ? null : p.id;
+              renderPrompts();
+            });
+            attachPromptDrag(tile);
+            grid.appendChild(tile);
+          });
+          list.appendChild(grid);
+          if (expanded) {
+            var p = expanded;
+            var det = document.createElement("section");
+            det.className = "panel prompt-detail";
+            det.id = "promptDetail";
+            det.innerHTML = '<div class="switch-row"><strong style="font-size:.95rem">' + esc(p.name) + '</strong>' + copyIconBtn("copyprompt", "Copiar prompt") + '</div>' +
+              '<div class="prompt-text">' + esc(p.text) + '</div>' +
               '<div class="row-actions"><button class="btn btn-small btn-primary" type="button" data-act="copy">Copiar prompt</button>' +
               '<button class="btn btn-small" type="button" data-act="edit">Editar</button>' +
               '<button class="btn btn-small btn-danger" type="button" data-act="del">Excluir</button></div>';
-            det.appendChild(body);
-            body.querySelector('[data-act="copy"]').addEventListener("click", function () { copyText(p.text, "Prompt copiado."); });
-            var copyPromptBtn = det.querySelector('[data-act="copyprompt"]');
-            if (copyPromptBtn) copyPromptBtn.addEventListener("click", function (e) {
-              e.preventDefault(); e.stopPropagation();
-              copyText(p.text, "Prompt copiado.");
-            });
-            body.querySelector('[data-act="edit"]').addEventListener("click", function () {
-              editingPromptId = p.id;
-              $("promptFormTitle").textContent = "Editar: " + p.name;
-              $("pfName").value = p.name;
-              $("pfText").value = p.text;
-              $("promptFormFold").open = true;
-              $("promptFormFold").scrollIntoView({ behavior: "smooth", block: "start" });
-            });
-            body.querySelector('[data-act="del"]').addEventListener("click", function () {
+            det.querySelector('[data-act="copy"]').addEventListener("click", function () { copyText(p.text, "Prompt copiado."); });
+            var cp = det.querySelector('[data-act="copyprompt"]');
+            if (cp) cp.addEventListener("click", function () { copyText(p.text, "Prompt copiado."); });
+            det.querySelector('[data-act="edit"]').addEventListener("click", function () { openPromptForm(p); });
+            det.querySelector('[data-act="del"]').addEventListener("click", function () {
               askConfirm("Excluir prompt?", "Excluir o prompt \"" + p.name + "\"? Essa ação não pode ser desfeita sem importar um backup.", "Excluir prompt", function () {
                 DB.prompts = DB.prompts.filter(function (x) { return x.id !== p.id; });
+                if (expandedPromptId === p.id) expandedPromptId = null;
                 markDirty();
                 renderPrompts();
                 appToast("Prompt excluído.");
               });
             });
             list.appendChild(det);
-          });
-          $("promptEmpty").classList.toggle("visible", DB.prompts.length === 0);
+          }
+          $("promptEmpty").classList.toggle("visible", shown === 0);
+          $("promptEmpty").textContent = (DB.prompts || []).length
+            ? "Nenhum prompt encontrado pra essa busca."
+            : "Nenhum prompt cadastrado ainda.";
         }
+        if ($("promptSearch")) $("promptSearch").addEventListener("input", renderPrompts);
+        if ($("promptSort")) $("promptSort").addEventListener("change", function () {
+          DB.settings.promptSort = this.value;
+          markDirty();
+          renderPrompts();
+        });
+        if ($("pfIconPickBtn")) $("pfIconPickBtn").addEventListener("click", function () { $("pfIconFile").click(); });
+        if ($("pfIconRemoveBtn")) $("pfIconRemoveBtn").addEventListener("click", function () { pfIconData = null; refreshPfIconPreview(); });
+        if ($("pfIconFile")) $("pfIconFile").addEventListener("change", function () {
+          var f = $("pfIconFile").files && $("pfIconFile").files[0];
+          $("pfIconFile").value = "";
+          if (f) openIconCrop(f, "prompt");
+        });
+        if ($("pfName")) $("pfName").addEventListener("input", function () { if (!pfIconData) refreshPfIconPreview(); });
         $("promptForm").addEventListener("submit", function (e) {
           e.preventDefault();
           var name = $("pfName").value.trim(), text = $("pfText").value.trim();
           if (!name || !text) return;
           if (editingPromptId) {
-            DB.prompts.forEach(function (p) { if (p.id === editingPromptId) { p.name = name; p.text = text; } });
+            DB.prompts.forEach(function (p) { if (p.id === editingPromptId) { p.name = name; p.text = text; p.icon = pfIconData || null; } });
             appToast("Prompt atualizado.");
           } else {
-            DB.prompts.push({ id: uid("p"), name: name, text: text });
+            DB.prompts.push({ id: uid("p"), name: name, text: text, icon: pfIconData || null });
             appToast("Prompt salvo.");
           }
           editingPromptId = null;
           $("promptFormTitle").textContent = "+ Novo prompt";
-          $("pfName").value = ""; $("pfText").value = "";
+          $("pfName").value = ""; $("pfText").value = ""; pfIconData = null; refreshPfIconPreview();
           $("promptFormFold").open = false;
           markDirty();
           renderPrompts();
@@ -4541,7 +4828,7 @@
         $("promptFormCancel").addEventListener("click", function () {
           editingPromptId = null;
           $("promptFormTitle").textContent = "+ Novo prompt";
-          $("pfName").value = ""; $("pfText").value = "";
+          $("pfName").value = ""; $("pfText").value = ""; pfIconData = null; refreshPfIconPreview();
           $("promptFormFold").open = false;
         });
 
@@ -4750,7 +5037,12 @@
             var dayTotal = sumNetCents(dayRows) / 100;
             var det = document.createElement("details");
             det.className = "fold";
-            det.open = true;
+            det.setAttribute("data-sale-day", day);
+            // v10.14: dia passado carrega minimizado (só o cabeçalho,
+            // sem desenhar as linhas — PC fraco da firma agradece);
+            // hoje abre expandido. O que ele abrir/fechar fica lembrado.
+            var savedDay = uiState().salesDays[day];
+            det.open = typeof savedDay === "boolean" ? savedDay : (day === todayISO());
             det.innerHTML = '<summary><input type="checkbox" class="sale-check day-check" aria-label="Marcar ou desmarcar todas as vendas de ' + fmtDateBR(day) + '" title="Marcar todas as vendas deste dia" /><span class="day-head"><span>' + fmtDateBR(day) + '</span>' +
               '<span class="day-total">' + dayRows.length + (dayRows.length === 1 ? " venda" : " vendas") + " · " + fmtUSD(dayTotal) + " · " + fmtBRL(dayTotal * (parseFloat(DB.settings.rate) || 0)) + '</span></span><span class="chev">›</span></summary>';
             // Caixinha do cabeçalho do dia: marca/desmarca todas as
@@ -4778,6 +5070,10 @@
               updateSalesSummary();
             });
             det._syncDayCheck = syncDayCheck;
+            var dayBuilt = false;
+            function buildDayBody() {
+            if (dayBuilt) return;
+            dayBuilt = true;
             var body = document.createElement("div");
             body.className = "fold-body";
             var wrap = document.createElement("div");
@@ -4818,6 +5114,13 @@
             wrap.appendChild(table);
             body.appendChild(wrap);
             det.appendChild(body);
+            }
+            if (det.open) buildDayBody();
+            det.addEventListener("toggle", function () {
+              if (det.open) buildDayBody();
+              var ui = uiState();
+              if (ui.salesDays[day] !== det.open) { ui.salesDays[day] = det.open; markDirty(); }
+            });
             list.appendChild(det);
             syncDayCheck();
           });
@@ -5547,6 +5850,238 @@
           return out + '</svg>';
         }
 
+        /* ---------------- dashboard do Analytics (v10.14) ----------------
+           Composição inspirada nos exemplos do Cris: KPIs com variação
+           vs mês anterior, barras clicáveis, rosca com % central, linha
+           com pico destacado, comparativo com variação colorida e
+           destaques — tudo no padrão roxo/amarelo/ciano/bege e só com
+           métricas que os dados dele suportam. Gráficos locais (SVG/CSS),
+           sem biblioteca externa: o offline funciona sem internet. */
+        function dashVarHTML(cur, prev) {
+          if (!prev) return '<span class="var-flat">— sem base anterior</span>';
+          var pct = (cur - prev) / Math.abs(prev) * 100;
+          var cls = pct > 0.05 ? "var-up" : (pct < -0.05 ? "var-down" : "var-flat");
+          var arrow = pct > 0.05 ? "▲ " : (pct < -0.05 ? "▼ " : "■ ");
+          return '<span class="' + cls + '">' + arrow + Math.abs(pct).toFixed(1).replace(".", ",") + '%</span> vs mês anterior';
+        }
+        function dashMonthKey(offset) {
+          var d = new Date();
+          d.setDate(1);
+          d.setMonth(d.getMonth() + offset);
+          return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2);
+        }
+        function dashMonthBounds(mk) {
+          var p = mk.split("-");
+          var last = new Date(parseInt(p[0], 10), parseInt(p[1], 10), 0).getDate();
+          return { from: mk + "-01", to: mk + "-" + ("0" + last).slice(-2) };
+        }
+        function renderDashboard(rows, rate) {
+          var box = $("anaDashboard");
+          if (!box) return;
+          if (!rows.length) { box.innerHTML = ""; return; }
+          var PALETTE = ["var(--accent)", "var(--accent2)", "#b388ff", "#ff9e64", "#7ee2a8", "#ff7ab6", "#9db2ff", "#ffd166"];
+          function centsOf(list) { return sumNetCents(list); }
+          var curMk = dashMonthKey(0), prevMk = dashMonthKey(-1);
+          var curRows = DB.sales.filter(function (s) { return (s.date || "").slice(0, 7) === curMk; });
+          var prevRows = DB.sales.filter(function (s) { return (s.date || "").slice(0, 7) === prevMk; });
+          var curCents = centsOf(curRows), prevCents = centsOf(prevRows);
+          var curTicket = curRows.length ? curCents / curRows.length : 0;
+          var prevTicket = prevRows.length ? prevCents / prevRows.length : 0;
+          var goal = parseFloat(DB.settings.monthlyGoalBRL) || 0;
+          var curBRL = curCents / 100 * rate;
+          var byBuyer = {}, byType = {}, byMonth = {}, byChar = {};
+          rows.forEach(function (s) {
+            var cents = Math.round(saleNet(s) * 100);
+            var b = (s.customer || "").trim() || "(sem comprador)";
+            if (!byBuyer[b]) byBuyer[b] = { name: b, cents: 0, count: 0 };
+            byBuyer[b].cents += cents; byBuyer[b].count++;
+            var t = normalizeSaleType(s.product) || "(sem tipo)";
+            if (!byType[t]) byType[t] = { name: t, cents: 0, count: 0 };
+            byType[t].cents += cents; byType[t].count++;
+            var mk = (s.date || "").slice(0, 7);
+            if (mk) {
+              if (!byMonth[mk]) byMonth[mk] = { key: mk, cents: 0, count: 0 };
+              byMonth[mk].cents += cents; byMonth[mk].count++;
+            }
+            saleCharacterIds(s).forEach(function (id) {
+              if (!byChar[id]) byChar[id] = { id: id, cents: 0, count: 0 };
+              byChar[id].cents += cents; byChar[id].count++;
+            });
+          });
+          var totalCents = centsOf(rows);
+          var buyers = Object.keys(byBuyer).map(function (k) { return byBuyer[k]; }).sort(function (a, b) { return b.cents - a.cents; });
+          var types = Object.keys(byType).map(function (k) { return byType[k]; }).sort(function (a, b) { return b.cents - a.cents; });
+          var chars = Object.keys(byChar).map(function (k) { return byChar[k]; })
+            .filter(function (c) { return !!charById(c.id); })
+            .sort(function (a, b) { return b.cents - a.cents; });
+          var months = Object.keys(byMonth).sort().map(function (k) { return byMonth[k]; }).slice(-12);
+          var peakMonth = months.slice().sort(function (a, b) { return b.cents - a.cents; })[0];
+          var bestBuyer = buyers[0];
+          var topChar = chars[0] ? charById(chars[0].id) : null;
+          var html = "";
+          html += '<div class="dash-kpis">' +
+            '<div class="kpi-card"><span class="kpi-lbl">Líquido do mês</span><span class="kpi-val">' + fmtBRL(curBRL) + '</span><span class="kpi-sub">' + dashVarHTML(curCents, prevCents) + '</span></div>' +
+            '<div class="kpi-card"><span class="kpi-lbl">Vendas no mês</span><span class="kpi-val">' + curRows.length + '</span><span class="kpi-sub">' + dashVarHTML(curRows.length, prevRows.length) + '</span></div>' +
+            '<div class="kpi-card"><span class="kpi-lbl">Ticket médio do mês</span><span class="kpi-val">' + fmtUSD(curTicket / 100) + '</span><span class="kpi-sub">' + dashVarHTML(curTicket, prevTicket) + '</span></div>' +
+            (goal > 0
+              ? '<div class="kpi-card"><span class="kpi-lbl">Meta do mês</span><span class="kpi-val">' + Math.round(curBRL / goal * 100) + '%</span><span class="kpi-sub">' + fmtBRL(curBRL) + ' de ' + fmtBRL(goal) + '</span></div>'
+              : '<div class="kpi-card"><span class="kpi-lbl">Líquido no recorte</span><span class="kpi-val">' + fmtUSD(totalCents / 100) + '</span><span class="kpi-sub">' + rows.length + ' vendas · ' + fmtBRL(totalCents / 100 * rate) + '</span></div>') +
+            (bestBuyer ? '<button type="button" class="kpi-card" data-dash-buyer="' + esc(bestBuyer.name) + '" title="Filtrar por este comprador"><span class="kpi-lbl">Melhor comprador</span><span class="kpi-val">' + esc(bestBuyer.name) + '</span><span class="kpi-sub">' + fmtUSD(bestBuyer.cents / 100) + ' · ' + bestBuyer.count + ' vendas no recorte</span></button>' : '') +
+            '</div>';
+          var maxMonth = 0;
+          months.forEach(function (m) { if (m.cents > maxMonth) maxMonth = m.cents; });
+          if (maxMonth <= 0) maxMonth = 1;
+          html += '<section class="dash-card dash-span8"><h3>Faturamento por mês</h3><p class="hint">Líquido de cada mês no recorte. Clique numa barra pra filtrar o período nela. Ciano = mês de pico.</p><div class="dash-months">' +
+            months.map(function (m) {
+              var h = Math.max(2, Math.round(m.cents / maxMonth * 118));
+              return '<button type="button" class="dash-month' + (peakMonth && m.key === peakMonth.key ? " peak" : "") + '" data-dash-month="' + esc(m.key) + '" title="' + esc(monthLabelBR(m.key)) + ': ' + esc(fmtUSD(m.cents / 100)) + ' · ' + m.count + ' vendas — clique pra filtrar">' +
+                '<span class="dash-month-val">' + esc(shortUSD(m.cents / 100)) + '</span>' +
+                '<span class="dash-month-bar" style="height:' + h + 'px"></span>' +
+                '<span class="dash-month-lbl">' + esc(monthLabelBR(m.key)) + '</span></button>';
+            }).join("") + '</div></section>';
+          var donut = "";
+          if (totalCents > 0 && types.length) {
+            var R = 62, C = 2 * Math.PI * R, acc = 0;
+            var segs = types.slice(0, 8).map(function (t, i) {
+              var frac = t.cents / totalCents;
+              var seg = '<circle cx="80" cy="80" r="' + R + '" fill="none" stroke="' + PALETTE[i % PALETTE.length] + '" stroke-width="24" stroke-dasharray="' + (frac * C).toFixed(1) + ' ' + C.toFixed(1) + '" stroke-dashoffset="' + (-acc * C).toFixed(1) + '" transform="rotate(-90 80 80)"><title>' + esc(t.name) + ': ' + esc(fmtUSD(t.cents / 100)) + '</title></circle>';
+              acc += frac;
+              return seg;
+            }).join("");
+            var topPct = Math.round(types[0].cents / totalCents * 100);
+            donut = '<div class="dash-donut-wrap"><svg viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Tipos de venda">' + segs +
+              '<text x="80" y="76" text-anchor="middle" font-size="24" font-weight="800" fill="var(--ink)">' + topPct + '%</text>' +
+              '<text x="80" y="96" text-anchor="middle" font-size="10" fill="var(--ink-soft)">' + esc(types[0].name) + '</text></svg>' +
+              '<div class="dash-legend">' + types.slice(0, 8).map(function (t, i) {
+                var pct = totalCents > 0 ? (t.cents / totalCents * 100) : 0;
+                return '<span class="lg"><span class="sw" style="background:' + PALETTE[i % PALETTE.length] + '"></span>' + esc(t.name) +
+                  '<span class="lg-val">' + fmtUSD(t.cents / 100) + ' · ' + pct.toFixed(1).replace(".", ",") + '%</span></span>';
+              }).join("") + '</div></div>';
+          } else donut = '<p class="hint" style="margin:0">Sem vendas no recorte.</p>';
+          html += '<section class="dash-card dash-span4"><h3>Tipos de venda</h3><p class="hint">Participação de cada tipo no líquido do recorte.</p>' + donut + '</section>';
+          var maxChar = chars.length ? chars[0].cents : 1;
+          if (maxChar <= 0) maxChar = 1;
+          html += '<section class="dash-card dash-span7"><h3>Vendas por personagem</h3><p class="hint">Top personagens no recorte — clique pra abrir o detalhe mês a mês.</p>' +
+            (chars.length ? chars.slice(0, 8).map(function (c) {
+              var ch = charById(c.id);
+              var pct = totalCents > 0 ? (c.cents / totalCents * 100) : 0;
+              return '<button type="button" class="dash-hbar" data-dash-char="' + esc(c.id) + '" title="Ver ' + esc(ch.name) + ' no detalhe">' +
+                '<span class="bar-name">' + esc(ch.name) + '<span class="bar-sub">' + c.count + (c.count === 1 ? " venda" : " vendas") + '</span></span>' +
+                '<span class="bar-track"><span class="bar-fill" style="display:block; width:' + Math.max(1.5, c.cents / maxChar * 100).toFixed(1) + '%"></span></span>' +
+                '<span class="bar-val">' + fmtUSD(c.cents / 100) + ' · ' + pct.toFixed(1).replace(".", ",") + '%</span></button>';
+            }).join("") : '<p class="hint" style="margin:0">Nenhuma venda identificada por personagem no recorte.</p>') +
+            '</section>';
+          var line = "";
+          if (months.length >= 2) {
+            var W = 640, H = 190, base = 158, top = 26, pad = 14;
+            var maxCount = 0, peakIdx = 0;
+            months.forEach(function (m, i) { if (m.count > maxCount) { maxCount = m.count; peakIdx = i; } });
+            if (maxCount <= 0) maxCount = 1;
+            var pts = months.map(function (m, i) {
+              return [pad + (W - 2 * pad) * (i / (months.length - 1)), base - (m.count / maxCount) * (base - top)];
+            });
+            var linePts = pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
+            line = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%; height:auto; display:block" role="img" aria-label="Quantidade de vendas por mês">' +
+              '<polygon points="' + linePts + ' ' + pts[pts.length - 1][0].toFixed(1) + ',' + base + ' ' + pts[0][0].toFixed(1) + ',' + base + '" fill="var(--accent2)" opacity="0.14"/>' +
+              '<polyline points="' + linePts + '" fill="none" stroke="var(--accent2)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+              pts.map(function (p, i) {
+                var peak = i === peakIdx;
+                return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (peak ? 6 : 3.5) + '" fill="' + (peak ? "var(--accent)" : "var(--accent2)") + '"' + (peak ? ' stroke="var(--ink)" stroke-width="1.5"' : "") + '><title>' + esc(monthLabelBR(months[i].key)) + ': ' + months[i].count + ' vendas</title></circle>' +
+                  (peak ? '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] - 12).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="bold" fill="var(--accent)" font-family="IBM Plex Mono, monospace">pico: ' + months[i].count + '</text>' : '');
+              }).join("") +
+              '<text x="' + pts[0][0].toFixed(1) + '" y="' + (base + 18) + '" font-size="10" fill="var(--ink-soft)" font-family="IBM Plex Mono, monospace">' + esc(monthLabelBR(months[0].key)) + '</text>' +
+              '<text x="' + pts[pts.length - 1][0].toFixed(1) + '" y="' + (base + 18) + '" text-anchor="end" font-size="10" fill="var(--ink-soft)" font-family="IBM Plex Mono, monospace">' + esc(monthLabelBR(months[months.length - 1].key)) + '</text>' +
+              '<line x1="0" y1="' + base + '" x2="' + W + '" y2="' + base + '" stroke="var(--line)"/></svg>';
+          } else line = '<p class="hint" style="margin:0">Precisa de vendas em pelo menos 2 meses no recorte.</p>';
+          html += '<section class="dash-card dash-span5"><h3>Quantidade de vendas por mês</h3><p class="hint">Trajetória do volume — ponto amarelo é o pico.</p>' + line + '</section>';
+          var byQuarter = {};
+          rows.forEach(function (s) {
+            var mk = (s.date || "").slice(0, 7);
+            if (!/^\d{4}-\d{2}$/.test(mk)) return;
+            var q = mk.slice(0, 4) + "-T" + (Math.floor((parseInt(mk.slice(5, 7), 10) - 1) / 3) + 1);
+            if (!byQuarter[q]) byQuarter[q] = { key: q, cents: 0, byType: {} };
+            var cents = Math.round(saleNet(s) * 100);
+            var t = normalizeSaleType(s.product) || "(sem tipo)";
+            byQuarter[q].cents += cents;
+            byQuarter[q].byType[t] = (byQuarter[q].byType[t] || 0) + cents;
+          });
+          var quarters = Object.keys(byQuarter).sort().slice(-4).map(function (k) { return byQuarter[k]; });
+          var maxQ = 0;
+          quarters.forEach(function (q) { if (q.cents > maxQ) maxQ = q.cents; });
+          if (maxQ <= 0) maxQ = 1;
+          var typeColor = {};
+          types.forEach(function (t, i) { typeColor[t.name] = PALETTE[i % PALETTE.length]; });
+          html += '<section class="dash-card dash-span6"><h3>Por trimestre</h3><p class="hint">Líquido empilhado por tipo de venda, últimos trimestres do recorte.</p><div class="dash-stack">' +
+            quarters.map(function (q) {
+              var totalH = Math.max(3, Math.round(q.cents / maxQ * 104));
+              var segs = Object.keys(q.byType).sort(function (a, b) { return q.byType[b] - q.byType[a]; }).map(function (t) {
+                var h = q.cents > 0 ? Math.max(1, Math.round(q.byType[t] / q.cents * totalH)) : 1;
+                return '<span class="dash-stack-seg" style="height:' + h + 'px; background:' + (typeColor[t] || "var(--ink-soft)") + '" title="' + esc(t) + ': ' + esc(fmtUSD(q.byType[t] / 100)) + '"></span>';
+              }).join("");
+              return '<div class="dash-quarter"><span class="dash-month-val">' + esc(shortUSD(q.cents / 100)) + '</span>' +
+                '<span class="dash-stack-bar" style="height:' + totalH + 'px">' + segs + '</span>' +
+                '<span class="dash-month-lbl">' + esc(q.key.replace("-", " ")) + '</span></div>';
+            }).join("") + '</div></section>';
+          function cmpRow(label, cur, prev, fmt) {
+            var varCell;
+            if (!prev) varCell = '<span class="var-flat">—</span>';
+            else {
+              var pct = (cur - prev) / Math.abs(prev) * 100;
+              var cls = pct > 0.05 ? "var-up" : (pct < -0.05 ? "var-down" : "var-flat");
+              varCell = '<span class="' + cls + '">' + (pct > 0 ? "+" : "") + pct.toFixed(1).replace(".", ",") + '%</span>';
+            }
+            return '<tr><td>' + label + '</td><td>' + fmt(prev) + '</td><td>' + fmt(cur) + '</td><td>' + varCell + '</td></tr>';
+          }
+          html += '<section class="dash-card dash-span6"><h3>Mês atual vs anterior</h3><p class="hint">' + esc(monthLabelBR(curMk)) + ' contra ' + esc(monthLabelBR(prevMk)) + ', todas as vendas.</p>' +
+            '<table class="dash-table"><thead><tr><th></th><th>' + esc(monthLabelBR(prevMk)) + '</th><th>' + esc(monthLabelBR(curMk)) + '</th><th>Variação</th></tr></thead><tbody>' +
+            cmpRow("Líquido", curCents, prevCents, function (v) { return fmtUSD(v / 100); }) +
+            cmpRow("Vendas", curRows.length, prevRows.length, function (v) { return String(v); }) +
+            cmpRow("Ticket médio", curTicket, prevTicket, function (v) { return fmtUSD(v / 100); }) +
+            '</tbody></table></section>';
+          var now = Date.now();
+          var growth = null;
+          (DB.characters || []).forEach(function (ch) {
+            var recent = 0, before = 0;
+            DB.sales.forEach(function (s) {
+              if (saleCharacterIds(s).indexOf(ch.id) < 0) return;
+              var t = new Date((s.date || "") + "T12:00:00").getTime();
+              if (isNaN(t)) return;
+              var days = (now - t) / 86400000;
+              if (days >= 0 && days < 30) recent++;
+              else if (days >= 30 && days < 60) before++;
+            });
+            if (recent > 0 && (!growth || (recent - before) > (growth.recent - growth.before))) {
+              growth = { ch: ch, recent: recent, before: before };
+            }
+          });
+          html += '<div class="dash-highlights">' +
+            (topChar ? '<button type="button" class="kpi-card" data-dash-char="' + esc(topChar.id) + '"><span class="kpi-lbl">Top personagem</span><span class="kpi-val">' + esc(topChar.name) + '</span><span class="kpi-sub">' + fmtUSD(chars[0].cents / 100) + ' · ' + chars[0].count + ' vendas no recorte</span></button>' : '') +
+            (growth ? '<button type="button" class="kpi-card" data-dash-char="' + esc(growth.ch.id) + '"><span class="kpi-lbl">Crescimento mais rápido</span><span class="kpi-val">' + esc(growth.ch.name) + '</span><span class="kpi-sub">' + growth.recent + ' vendas nos últimos 30 dias (antes: ' + growth.before + ')</span></button>' : '') +
+            (peakMonth ? '<button type="button" class="kpi-card" data-dash-month="' + esc(peakMonth.key) + '"><span class="kpi-lbl">Melhor mês do recorte</span><span class="kpi-val">' + esc(monthLabelBR(peakMonth.key)) + '</span><span class="kpi-sub">' + fmtUSD(peakMonth.cents / 100) + ' · ' + peakMonth.count + ' vendas</span></button>' : '') +
+            (bestBuyer ? '<button type="button" class="kpi-card" data-dash-buyer="' + esc(bestBuyer.name) + '"><span class="kpi-lbl">Top comprador</span><span class="kpi-val">' + esc(bestBuyer.name) + '</span><span class="kpi-sub">' + fmtUSD(bestBuyer.cents / 100) + ' no recorte</span></button>' : '') +
+            '</div>';
+          box.innerHTML = html;
+          box.querySelectorAll("[data-dash-month]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var b = dashMonthBounds(btn.getAttribute("data-dash-month"));
+              $("anaFrom").value = b.from;
+              $("anaTo").value = b.to;
+              renderAnalytics();
+              appToast("Recorte filtrado pra " + monthLabelBR(btn.getAttribute("data-dash-month")) + ".");
+            });
+          });
+          box.querySelectorAll("[data-dash-char]").forEach(function (btn) {
+            btn.addEventListener("click", function () { openCharStats(btn.getAttribute("data-dash-char")); });
+          });
+          box.querySelectorAll("[data-dash-buyer]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              $("anaBuyer").value = btn.getAttribute("data-dash-buyer");
+              syncBuyerClear("anaBuyer", "anaBuyerClear");
+              renderAnalytics();
+            });
+          });
+        }
+
         function renderAnalytics() {
           fillAnalyticsFilterOptions();
           syncBuyerClear("anaBuyer", "anaBuyerClear");
@@ -5561,6 +6096,7 @@
           $("anaTicket").textContent = rows.length ? fmtUSD(netCents / rows.length / 100) : fmtUSD(0);
           $("anaGross").textContent = fmtUSD(grossCents / 100);
           $("anaEmpty").classList.toggle("visible", rows.length === 0);
+          renderDashboard(rows, rate);
 
           // --- compradores: fortes um a um, fracos em "Outros" ---
           var byBuyer = {};
@@ -5937,9 +6473,18 @@
             var mTotal = mRows.reduce(function (acc, inv) { return acc + (parseFloat(inv.amount) || 0); }, 0);
             var det = document.createElement("details");
             det.className = "fold";
-            det.open = true;
+            det.setAttribute("data-inv-month", month);
+            // v10.14: mês passado minimizado por padrão; mês atual
+            // expandido. Abrir/fechar fica lembrado (settings.ui).
+            var nowMk = todayISO().slice(0, 7);
+            var savedMonth = uiState().invMonths[month];
+            det.open = typeof savedMonth === "boolean" ? savedMonth : (month === nowMk);
             det.innerHTML = '<summary><span class="day-head"><span>' + esc(invoiceMonthLabel(month)) + '</span>' +
               '<span class="day-total">' + mRows.length + (mRows.length === 1 ? " nota" : " notas") + " · " + fmtBRL(mTotal) + '</span></span><span class="chev">›</span></summary>';
+            var monthBuilt = false;
+            function buildMonthBody() {
+            if (monthBuilt) return;
+            monthBuilt = true;
             var body = document.createElement("div");
             body.className = "fold-body";
             var wrap = document.createElement("div");
@@ -5973,6 +6518,13 @@
             wrap.appendChild(table);
             body.appendChild(wrap);
             det.appendChild(body);
+            }
+            if (det.open) buildMonthBody();
+            det.addEventListener("toggle", function () {
+              if (det.open) buildMonthBody();
+              var ui = uiState();
+              if (ui.invMonths[month] !== det.open) { ui.invMonths[month] = det.open; markDirty(); }
+            });
             list.appendChild(det);
           });
           $("invoicesEmpty").classList.toggle("visible", rows.length === 0);
@@ -6673,7 +7225,7 @@
         }
         function openIconCrop(file, target) {
           if (!file) return;
-          iconCropTarget = (target === "ia" || target === "group") ? target : "char";
+          iconCropTarget = (target === "ia" || target === "group" || target === "prompt") ? target : "char";
           var url = URL.createObjectURL(file);
           var img = new Image();
           img.onload = function () {
@@ -6706,12 +7258,13 @@
         document.addEventListener("paste", function (e) {
           var iaOpen = !$("iaModal").hidden;
           var groupOpen = !$("favGroupModal").hidden;
-          if (($("charFormPanel").hidden && !iaOpen && !groupOpen) || !$("iconCropModal").hidden) return;
+          var promptOpen = $("promptFormFold") && $("promptFormFold").open;
+          if (($("charFormPanel").hidden && !iaOpen && !groupOpen && !promptOpen) || !$("iconCropModal").hidden) return;
           var items = (e.clipboardData && e.clipboardData.items) || [];
           for (var i = 0; i < items.length; i++) {
             if (items[i].type && items[i].type.indexOf("image/") === 0) {
               var f = items[i].getAsFile && items[i].getAsFile();
-              if (f) { e.preventDefault(); openIconCrop(f, groupOpen ? "group" : (iaOpen ? "ia" : "char")); }
+              if (f) { e.preventDefault(); openIconCrop(f, groupOpen ? "group" : (iaOpen ? "ia" : (promptOpen ? "prompt" : "char"))); }
               return;
             }
           }
@@ -6744,6 +7297,9 @@
             if (iconCropTarget === "ia") {
               iaIconData = data;
               refreshIaIconPreview();
+            } else if (iconCropTarget === "prompt") {
+              pfIconData = data;
+              refreshPfIconPreview();
             } else if (iconCropTarget === "group") {
               favGroupIconData = data;
               refreshFavGroupIconPreview();
@@ -7657,7 +8213,47 @@
             });
         });
 
+
+        /* ---------------- ajuda minimizável (v10.14) ----------------
+           Texto de ajuda (.lede) no topo de cada aba ganha botão pra
+           minimizar/mostrar. O estado fica em settings.ui.helpCollapsed
+           (autobackup + backup .json) e volta ao reabrir. */
+        function applyHelpToggles() {
+          document.querySelectorAll(".view").forEach(function (view) {
+            var lede = view.querySelector(".lede");
+            if (!lede) return;
+            var key = view.id || "view";
+            var wrap = lede.parentNode;
+            if (!wrap.classList || !wrap.classList.contains("help-wrap")) {
+              wrap = document.createElement("div");
+              wrap.className = "help-wrap";
+              wrap.setAttribute("data-help-for", key);
+              lede.parentNode.insertBefore(wrap, lede);
+              wrap.appendChild(lede);
+              var btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "help-toggle";
+              btn.setAttribute("data-help-toggle", key);
+              wrap.appendChild(btn);
+              btn.addEventListener("click", function () {
+                var ui = uiState();
+                ui.helpCollapsed[key] = !ui.helpCollapsed[key];
+                markDirty();
+                applyHelpToggles();
+              });
+            }
+            var collapsed = !!uiState().helpCollapsed[key];
+            wrap.classList.toggle("collapsed", collapsed);
+            var b = wrap.querySelector(".help-toggle");
+            if (b) {
+              b.textContent = collapsed ? "Mostrar ajuda" : "Minimizar ajuda";
+              b.setAttribute("aria-expanded", collapsed ? "false" : "true");
+            }
+          });
+        }
+
         function renderAll() {
+          applyHelpToggles();
           renderAiLinks();
           renderCharacters();
           renderPrompts();
