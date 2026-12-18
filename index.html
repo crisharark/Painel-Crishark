@@ -682,6 +682,30 @@
       .fav-back-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 18px 0 2px; }
       .fav-group-title { font-size: 1.25rem; font-weight: 800; margin: 0; }
 
+      /* v10.13: menu lateral que recolhe sozinho ao tirar o mouse
+         (só onde há mouse de verdade; no toque nada muda), com
+         cadeadinho pra travar ele fixo. Recolhido vira faixa de
+         ícones de 64px — passar o mouse nela reabre o menu. */
+      .side-brand { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+      .side-brand-text { min-width: 0; }
+      #menuLockBtn {
+        appearance: none; flex: 0 0 auto; width: 30px; height: 30px; min-height: 30px;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: transparent; border: 1px solid transparent; border-radius: 8px;
+        color: var(--ink-soft); cursor: pointer; padding: 0;
+      }
+      #menuLockBtn:hover { background: var(--surface-2); color: var(--ink); }
+      #menuLockBtn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--surface-2); }
+      @media (min-width: 861px) and (hover: hover) and (pointer: fine) {
+        #sidebar { transition: width .22s ease, flex-basis .22s ease, padding .22s ease; overflow-x: hidden; }
+        #sidebar .nav-btn { white-space: nowrap; }
+        #sidebar.collapsed { width: 64px; flex-basis: 64px; padding-left: 8px; padding-right: 8px; }
+        #sidebar.collapsed .side-brand { justify-content: center; padding-left: 0; padding-right: 0; }
+        #sidebar.collapsed .side-brand-text { display: none; }
+        #sidebar.collapsed .nav-btn { justify-content: center; padding-left: 0; padding-right: 0; font-size: 0; gap: 0; }
+        #sidebar.collapsed .side-foot { display: none; }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         * { transition: none !important; animation: none !important; }
       }
@@ -745,8 +769,11 @@
       <div class="app-layout">
         <aside id="sidebar" aria-label="Menu principal">
           <div class="side-brand">
-            <span class="script">Crishark</span>
-            <span class="side-sub">Painel do DeviantArt</span>
+            <span class="side-brand-text">
+              <span class="script">Crishark</span>
+              <span class="side-sub">Painel do DeviantArt</span>
+            </span>
+            <button id="menuLockBtn" type="button" aria-pressed="false" aria-label="Travar menu aberto" title="Travar menu aberto"></button>
           </div>
           <button class="nav-btn" type="button" data-nav="sign">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -3177,7 +3204,7 @@
         var DEFAULT_SETTINGS = {
           bg: "#170b28", surface: "#241239", accent: "#f7d117",
           accent2: "#22d3ee", ink: "#f2eee3", fontScale: 100, rate: 5, monthlyGoalBRL: 0, monthlyWithdrawLimitBRL: 0, yearlyInvoiceLimitBRL: 0, autoLocal: false, presetSort: "az", iaSort: "custom", sigOpacity: 85, sigScale: 100, sigColor: "#ffffff", sigCorner: "bottom-right", sigCustomData: null, sigCustomName: "",
-          autoLockMin: 10,
+          autoLockMin: 10, menuLocked: false,
           menuOrder: ["sign", "rename", "presets", "prompts", "sales", "analytics", "buyers", "subscriptions", "invoices", "dice", "ias", "config"]
         };
 
@@ -3877,6 +3904,71 @@
         });
         applyMenuOrder();
 
+        /* ---------------- menu que recolhe + cadeado (v10.13) ----------------
+           No PC (mouse de verdade), o menu lateral recolhe pra uma
+           faixa de ícones quando o mouse sai de cima dele e reabre
+           ao passar o mouse na faixa — libera tela pro futuro
+           dashboard. O cadeadinho trava o menu aberto. No celular/
+           toque nada muda: continua o drawer que abre/fecha no toque.
+           O estado do cadeado mora em DB.settings.menuLocked
+           (autobackup + backup .json). */
+        var MENU_LOCK_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+        var MENU_UNLOCK_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.8-1.3"/></svg>';
+        var menuHoverMQ = window.matchMedia("(min-width: 861px) and (hover: hover) and (pointer: fine)");
+        function menuIsLocked() { return !!(DB.settings && DB.settings.menuLocked); }
+        function applyMenuLock() {
+          var aside = $("sidebar"), btn = $("menuLockBtn");
+          if (!aside || !btn) return;
+          var locked = menuIsLocked();
+          btn.innerHTML = locked ? MENU_LOCK_SVG : MENU_UNLOCK_SVG;
+          btn.setAttribute("aria-pressed", locked ? "true" : "false");
+          btn.setAttribute("aria-label", locked ? "Destravar menu (recolher ao tirar o mouse)" : "Travar menu aberto");
+          btn.title = locked ? "Menu travado aberto — clique pra destravar" : "Travar menu aberto";
+          aside.classList.toggle("menu-locked", locked);
+          if (locked || !menuHoverMQ.matches) {
+            aside.classList.remove("collapsed");
+          } else if (!aside.matches(":hover") && !aside.contains(document.activeElement)) {
+            aside.classList.add("collapsed");
+          }
+        }
+        (function initMenuCollapse() {
+          var aside = $("sidebar"), btn = $("menuLockBtn");
+          if (!aside || !btn) return;
+          document.querySelectorAll(".nav-btn").forEach(function (b) {
+            var label = MENU_LABELS[b.getAttribute("data-nav")];
+            if (label && !b.title) b.title = label;
+          });
+          aside.addEventListener("mouseenter", function () {
+            if (menuHoverMQ.matches) aside.classList.remove("collapsed");
+          });
+          aside.addEventListener("mouseleave", function () {
+            if (menuHoverMQ.matches && !menuIsLocked() && !aside.contains(document.activeElement)) {
+              aside.classList.add("collapsed");
+            }
+          });
+          aside.addEventListener("focusin", function () {
+            if (menuHoverMQ.matches) aside.classList.remove("collapsed");
+          });
+          aside.addEventListener("focusout", function (e) {
+            if (menuHoverMQ.matches && !menuIsLocked() && !aside.contains(e.relatedTarget) && !aside.matches(":hover")) {
+              aside.classList.add("collapsed");
+            }
+          });
+          btn.addEventListener("click", function () {
+            if (!DB.settings) DB.settings = {};
+            DB.settings.menuLocked = !menuIsLocked();
+            markDirty();
+            applyMenuLock();
+            appToast(DB.settings.menuLocked ? "Menu travado aberto." : "Menu destravado — recolhe ao tirar o mouse.");
+          });
+          if (typeof menuHoverMQ.addEventListener === "function") {
+            menuHoverMQ.addEventListener("change", applyMenuLock);
+          } else if (typeof menuHoverMQ.addListener === "function") {
+            menuHoverMQ.addListener(applyMenuLock);
+          }
+          applyMenuLock();
+        })();
+
         /* ---------------- configurações / tema ---------------- */
 
         function deriveSurface2(hex) {
@@ -3907,6 +3999,7 @@
 
         function applySettings() {
           var s = DB.settings, r = document.documentElement.style;
+          if (typeof applyMenuLock === "function") applyMenuLock();
           r.setProperty("--bg", s.bg);
           r.setProperty("--surface", s.surface);
           r.setProperty("--surface-2", deriveSurface2(s.surface));
@@ -3948,7 +4041,7 @@
         });
         $("themeResetBtn").addEventListener("click", function () {
           var rate = DB.settings.rate;
-          DB.settings = Object.assign({}, DEFAULT_SETTINGS, { rate: rate, monthlyGoalBRL: DB.settings.monthlyGoalBRL, monthlyWithdrawLimitBRL: DB.settings.monthlyWithdrawLimitBRL, yearlyInvoiceLimitBRL: DB.settings.yearlyInvoiceLimitBRL, autoLockMin: DB.settings.autoLockMin, menuOrder: DB.settings.menuOrder, presetSort: DB.settings.presetSort, iaSort: DB.settings.iaSort, sigOpacity: DB.settings.sigOpacity, sigScale: DB.settings.sigScale, sigColor: DB.settings.sigColor, sigCorner: DB.settings.sigCorner, sigCustomData: DB.settings.sigCustomData, sigCustomName: DB.settings.sigCustomName });
+          DB.settings = Object.assign({}, DEFAULT_SETTINGS, { rate: rate, monthlyGoalBRL: DB.settings.monthlyGoalBRL, monthlyWithdrawLimitBRL: DB.settings.monthlyWithdrawLimitBRL, yearlyInvoiceLimitBRL: DB.settings.yearlyInvoiceLimitBRL, autoLockMin: DB.settings.autoLockMin, menuOrder: DB.settings.menuOrder, menuLocked: DB.settings.menuLocked, presetSort: DB.settings.presetSort, iaSort: DB.settings.iaSort, sigOpacity: DB.settings.sigOpacity, sigScale: DB.settings.sigScale, sigColor: DB.settings.sigColor, sigCorner: DB.settings.sigCorner, sigCustomData: DB.settings.sigCustomData, sigCustomName: DB.settings.sigCustomName });
           markDirty();
           applySettings();
           appToast("Visual padrão restaurado.");
