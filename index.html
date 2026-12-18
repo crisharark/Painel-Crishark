@@ -670,6 +670,17 @@
       .ia-item .ia-icon { -webkit-user-drag: none; pointer-events: none; }
       .ia-item.dragging { opacity: .45; cursor: grabbing; }
       .ia-item.dragging .ia-icon { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+      /* v10.12: Favoritos com grupos; cortador e confirmação na frente
+         dos modais de edição (antes todos tinham z-index 300 e quem
+         vinha depois no HTML ficava por cima — o cortador abria atrás
+         da edição do atalho e a confirmação de exclusão também). */
+      #iconCropModal { z-index: 400; }
+      #confirmModal { z-index: 390; }
+      .fav-group-item { touch-action: auto; cursor: pointer; }
+      .fav-group-item .ia-link { background: none; border: 0; font: inherit; padding: 0; cursor: pointer; }
+      .fav-group-count { font-size: .76rem; color: var(--ink-soft); line-height: 1.1; }
+      .fav-back-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 18px 0 2px; }
+      .fav-group-title { font-size: 1.25rem; font-weight: 800; margin: 0; }
 
       @media (prefers-reduced-motion: reduce) {
         * { transition: none !important; animation: none !important; }
@@ -779,7 +790,7 @@
           </button>
           <button class="nav-btn" type="button" data-nav="ias">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/></svg>
-            Minhas IAs
+            Favoritos
           </button>
           <button class="nav-btn" type="button" data-nav="config">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2" fill="var(--surface)"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.2" fill="var(--surface)"/></svg>
@@ -1393,26 +1404,40 @@
             </div>
           </section>
 
-          <!-- ================= MINHAS IAS ================= -->
+          <!-- ================= FAVORITOS (v10.12, antes Minhas IAs) ================= -->
           <section class="view" id="view-ias" hidden>
             <div class="wrap">
-              <span class="script">Minhas IAs</span>
-              <h2 class="view-title">Suas ferramentas de IA</h2>
-              <p class="lede">Atalhos pras IAs que você usa: clique no ícone e o site abre em nova aba. O ícone vem automático do site — se quiser, troque por uma imagem sua no lápis de editar.</p>
-              <div class="ia-page-head">
-                <button class="btn btn-primary" type="button" id="iaAddBtn">+ Adicionar IA</button>
-                <div class="ia-sort-row">
-                  <label for="iaSort">Ordenar por</label>
-                  <select class="btn btn-small" id="iaSort">
-                    <option value="custom">Personalizada</option>
-                    <option value="az">Nome (A–Z)</option>
-                    <option value="za">Nome (Z–A)</option>
-                  </select>
+              <span class="script">Favoritos</span>
+              <h2 class="view-title">Seus grupos de atalhos</h2>
+              <p class="lede">Grupos de sites que você usa — IAs, sites úteis, o que quiser. Clique num grupo pra abrir a página dele; dentro, clique no ícone e o site abre em nova aba. O ícone do site vem automático — se quiser, troque por uma imagem sua no lápis de editar.</p>
+              <div id="favGroupsPane">
+                <div class="ia-page-head">
+                  <button class="btn btn-primary" type="button" id="favAddGroupBtn">+ Novo grupo</button>
                 </div>
+                <p class="hint">Cada grupo tem ícone próprio e sua página de sites. No lápis você edita nome e ícone do grupo.</p>
+                <div class="ia-grid" id="favGroupGrid"></div>
+                <p class="ia-empty" id="favGroupsEmpty">Nenhum grupo ainda. Toque em “+ Novo grupo” pra criar o primeiro — por exemplo IAs ou Sites úteis.</p>
               </div>
-              <p class="hint">Arraste os ícones pra organizar do seu jeito — ao arrastar, a ordem vira Personalizada e fica salva.</p>
-              <div class="ia-grid" id="iaGrid"></div>
-              <p class="ia-empty" id="iaEmpty">Nenhuma IA cadastrada ainda. Toque em “+ Adicionar IA” pra cadastrar as que você usa — nome e site, o ícone vem automático.</p>
+              <div id="favGroupPane" hidden>
+                <div class="fav-back-row">
+                  <button class="btn btn-small" type="button" id="favBackBtn">← Grupos</button>
+                  <h3 class="fav-group-title" id="favGroupTitle"></h3>
+                </div>
+                <div class="ia-page-head">
+                  <button class="btn btn-primary" type="button" id="iaAddBtn">+ Adicionar site</button>
+                  <div class="ia-sort-row">
+                    <label for="iaSort">Ordenar por</label>
+                    <select class="btn btn-small" id="iaSort">
+                      <option value="custom">Personalizada</option>
+                      <option value="az">Nome (A–Z)</option>
+                      <option value="za">Nome (Z–A)</option>
+                    </select>
+                  </div>
+                </div>
+                <p class="hint">Arraste os ícones pra organizar do seu jeito — ao arrastar, a ordem vira Personalizada e fica salva.</p>
+                <div class="ia-grid" id="iaGrid"></div>
+                <p class="ia-empty" id="iaEmpty">Nenhum site neste grupo ainda. Toque em “+ Adicionar site” pra cadastrar — nome e site, o ícone vem automático.</p>
+              </div>
             </div>
           </section>
 
@@ -1890,7 +1915,7 @@
 
     <div class="modal-backdrop" id="iaModal" hidden>
       <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="iaModalTitle" style="max-width:520px">
-        <h3 id="iaModalTitle">Adicionar IA</h3>
+        <h3 id="iaModalTitle">Adicionar site</h3>
         <form class="form-grid" id="iaForm">
           <div class="field">
             <label for="iaName">Nome</label>
@@ -1914,13 +1939,42 @@
             <span class="sub">Enviar ou colar (Ctrl+V) uma imagem abre o cortador pra escolher o enquadramento. Sem imagem própria, vale o ícone do site.</span>
           </div>
           <div class="row-actions">
-            <button class="btn btn-danger" type="button" id="iaDeleteBtn" hidden style="margin-right:auto">Excluir IA</button>
+            <button class="btn btn-danger" type="button" id="iaDeleteBtn" hidden style="margin-right:auto">Excluir site</button>
             <button class="btn" type="button" id="iaCancelBtn">Cancelar</button>
             <button class="btn btn-primary" type="submit">Salvar</button>
           </div>
         </form>
       </div>
     </div>
+
+    <div class="modal-backdrop" id="favGroupModal" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="favGroupModalTitle" style="max-width:520px">
+          <h3 id="favGroupModalTitle">Novo grupo</h3>
+          <form class="form-grid" id="favGroupForm">
+            <div class="field">
+              <label for="favGroupName">Nome do grupo</label>
+              <input class="text-input" id="favGroupName" type="text" required autocomplete="off" placeholder="Ex.: IAs, Sites úteis" />
+            </div>
+            <div class="field">
+              <label>Ícone</label>
+              <div class="icon-field-row">
+                <span id="favGroupIconPreview"></span>
+                <div class="row-actions">
+                  <button class="btn btn-small" type="button" id="favGroupIconPickBtn">Enviar imagem…</button>
+                  <input type="file" id="favGroupIconFile" accept="image/*" hidden />
+                  <button class="btn btn-small btn-danger" type="button" id="favGroupIconRemoveBtn" hidden>Usar a inicial</button>
+                </div>
+              </div>
+              <span class="sub">Enviar ou colar (Ctrl+V) uma imagem abre o cortador pra escolher o enquadramento. Sem imagem própria, o grupo usa a inicial do nome.</span>
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-danger" type="button" id="favGroupDeleteBtn" hidden style="margin-right:auto">Excluir grupo</button>
+              <button class="btn" type="button" id="favGroupCancelBtn">Cancelar</button>
+              <button class="btn btn-primary" type="submit">Salvar</button>
+            </div>
+          </form>
+        </div>
+      </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3206,6 +3260,7 @@
             invoices: [],
             withdrawals: [],
             aiLinks: [],
+            favGroups: [],
             meis: [],
             manualSubs: [],
             buyerNotes: {},
@@ -3303,6 +3358,15 @@
           return { id: x.id || uid("ia"), name: name, url: url,
             icon: (x.icon && /^data:image\//.test(x.icon)) ? x.icon : null };
         }
+        function normalizeFavGroup(x) {
+          if (!x || typeof x !== "object") return null;
+          var name = String(x.name || "").trim();
+          if (!name) return null;
+          return { id: x.id || uid("fav"), name: name,
+            icon: (x.icon && /^data:image\//.test(x.icon)) ? x.icon : null,
+            sort: (x.sort === "az" || x.sort === "za") ? x.sort : "custom",
+            links: (Array.isArray(x.links) ? x.links : []).map(normalizeAiLink).filter(function (l) { return !!l; }) };
+        }
         function normalizeSigSettings(settings) {
           var s = settings || {};
           s.sigOpacity = Math.min(100, Math.max(10, parseInt(s.sigOpacity, 10) || 85));
@@ -3316,6 +3380,18 @@
         }
         function buildDB(data) {
           var fresh = seedDB();
+          // v10.12: Favoritos com grupos. Backup antigo (só aiLinks,
+          // das Minhas IAs) migra os atalhos pra um grupo "IAs",
+          // preservando ordem manual e ordenação escolhida.
+          var legacyAiLinks = (Array.isArray(data.aiLinks) ? data.aiLinks : []).map(normalizeAiLink).filter(function (x) { return !!x; });
+          var favGroupsIn = Array.isArray(data.favGroups) ? data.favGroups.map(normalizeFavGroup).filter(function (x) { return !!x; }) : null;
+          var favGroups = favGroupsIn || (legacyAiLinks.length ? [{
+            id: uid("fav"), name: "IAs", icon: null,
+            sort: (data.settings && (data.settings.iaSort === "az" || data.settings.iaSort === "za")) ? data.settings.iaSort : "custom",
+            links: legacyAiLinks
+          }] : []);
+          var flatAiLinks = [];
+          favGroups.forEach(function (g) { (g.links || []).forEach(function (l) { flatAiLinks.push(l); }); });
           var db = {
             version: 1,
             passHash: data.passHash || null,
@@ -3327,7 +3403,8 @@
             buyerNotes: (data.buyerNotes && typeof data.buyerNotes === "object" && !Array.isArray(data.buyerNotes)) ? data.buyerNotes : {},
             meis: (Array.isArray(data.meis) ? data.meis : []).map(normalizeMei).filter(function (x) { return !!x; }),
             withdrawals: (Array.isArray(data.withdrawals) ? data.withdrawals : []).map(normalizeWithdrawal).filter(function (x) { return !!x; }),
-            aiLinks: (Array.isArray(data.aiLinks) ? data.aiLinks : []).map(normalizeAiLink).filter(function (x) { return !!x; }),
+            aiLinks: flatAiLinks,
+            favGroups: favGroups,
             invoices: [],
             customIcon: data.customIcon || null,
             lastDiceId: data.lastDiceId || null
@@ -3729,7 +3806,7 @@
         });
 
         /* ---------------- ordem do menu (arrastar + setinhas) ---------------- */
-        var MENU_LABELS = { sign: "Assinar imagens", rename: "Renomear originais", presets: "Presets", prompts: "Prompts", sales: "Vendas", analytics: "Analytics", buyers: "Compradores", subscriptions: "Subscriptions", invoices: "CNPJs / Notas", dice: "Dado do roteiro", ias: "Minhas IAs", config: "Configuração" };
+        var MENU_LABELS = { sign: "Assinar imagens", rename: "Renomear originais", presets: "Presets", prompts: "Prompts", sales: "Vendas", analytics: "Analytics", buyers: "Compradores", subscriptions: "Subscriptions", invoices: "CNPJs / Notas", dice: "Dado do roteiro", ias: "Favoritos", config: "Configuração" };
         var DEFAULT_MENU_ORDER = ["sign", "rename", "presets", "prompts", "sales", "analytics", "buyers", "subscriptions", "invoices", "dice", "ias", "config"];
         function menuOrder() {
           var o = Array.isArray(DB.settings.menuOrder) ? DB.settings.menuOrder.slice() : [];
@@ -6460,7 +6537,7 @@
            formato de sempre (quadrado até 128px, webp/jpeg, no backup) e
            cancelar mantém o ícone anterior. */
         var iconCrop = null;
-        var iconCropTarget = "char"; // "char" = preset | "ia" = Minhas IAs (v10.8)
+        var iconCropTarget = "char"; // "char" = preset | "ia" = site dos Favoritos | "group" = grupo dos Favoritos (v10.12)
         function iconCropStageSize() {
           var st = $("iconCropStage");
           var w = st ? (st.clientWidth || 0) : 0;
@@ -6503,7 +6580,7 @@
         }
         function openIconCrop(file, target) {
           if (!file) return;
-          iconCropTarget = target === "ia" ? "ia" : "char";
+          iconCropTarget = (target === "ia" || target === "group") ? target : "char";
           var url = URL.createObjectURL(file);
           var img = new Image();
           img.onload = function () {
@@ -6535,12 +6612,13 @@
         });
         document.addEventListener("paste", function (e) {
           var iaOpen = !$("iaModal").hidden;
-          if (($("charFormPanel").hidden && !iaOpen) || !$("iconCropModal").hidden) return;
+          var groupOpen = !$("favGroupModal").hidden;
+          if (($("charFormPanel").hidden && !iaOpen && !groupOpen) || !$("iconCropModal").hidden) return;
           var items = (e.clipboardData && e.clipboardData.items) || [];
           for (var i = 0; i < items.length; i++) {
             if (items[i].type && items[i].type.indexOf("image/") === 0) {
               var f = items[i].getAsFile && items[i].getAsFile();
-              if (f) { e.preventDefault(); openIconCrop(f, iaOpen ? "ia" : "char"); }
+              if (f) { e.preventDefault(); openIconCrop(f, groupOpen ? "group" : (iaOpen ? "ia" : "char")); }
               return;
             }
           }
@@ -6573,6 +6651,9 @@
             if (iconCropTarget === "ia") {
               iaIconData = data;
               refreshIaIconPreview();
+            } else if (iconCropTarget === "group") {
+              favGroupIconData = data;
+              refreshFavGroupIconPreview();
             } else {
               cfIconData = data;
               refreshCfIconPreview();
@@ -6642,14 +6723,34 @@
         })();
 
 
-        /* ---------------- Minhas IAs (v10.8) ----------------
-           Atalhos pras IAs que o Cris usa, no menu lateral: ícone
-           quadrado com bordas arredondadas + nome, clique abre o site
-           em nova aba. Ícone automático = favicon do domínio; imagem
-           própria (cortador da v10.6) tem prioridade. Começa vazio,
-           viaja no backup em DB.aiLinks. */
+        /* ---------------- Favoritos (v10.12, antes Minhas IAs) ----------------
+           Grupos de atalhos (IAs, sites úteis...): cada grupo tem ícone
+           próprio (imagem do cortador ou inicial do nome) e sua página
+           de sites, com ícone automático do site (favicon) ou imagem
+           própria, arrastar pra organizar e ordenação por grupo
+           (Personalizada/A–Z/Z–A). Atalhos antigos das Minhas IAs
+           migram pro grupo "IAs" no buildDB, sem perder ordem nem
+           ordenação. DB.aiLinks continua como espelho achatado de
+           todos os sites, pra uma versão antiga (rollback) ainda
+           enxergar os atalhos. */
         var editingIaId = null;
         var iaIconData = null;
+        var editingFavGroupId = null;
+        var favGroupIconData = null;
+        var currentFavGroupId = null; // null = lista de grupos
+        function favGroups() {
+          if (!Array.isArray(DB.favGroups)) DB.favGroups = [];
+          return DB.favGroups;
+        }
+        function currentFavGroup() {
+          if (!currentFavGroupId) return null;
+          return favGroups().filter(function (g) { return g.id === currentFavGroupId; })[0] || null;
+        }
+        function syncFavLegacy() {
+          var all = [];
+          favGroups().forEach(function (g) { (g.links || []).forEach(function (l) { all.push(l); }); });
+          DB.aiLinks = all;
+        }
         function iaUrlNorm(raw) {
           var u = String(raw || "").trim();
           if (!u) return "";
@@ -6692,13 +6793,17 @@
           img.src = fav;
           return img;
         }
-        function iaSortMode() {
-          var m = DB.settings && DB.settings.iaSort;
+        function favGroupIconNode(group) {
+          // Grupo não tem site: ícone próprio ou inicial do nome.
+          return iaIconNode({ name: group && group.name, icon: group && group.icon, url: "" });
+        }
+        function groupSortMode(group) {
+          var m = group && group.sort;
           return (m === "az" || m === "za") ? m : "custom";
         }
-        function sortedAiLinks() {
-          var list = (Array.isArray(DB.aiLinks) ? DB.aiLinks : []).slice();
-          var mode = iaSortMode();
+        function sortedGroupLinks(group) {
+          var list = (group && Array.isArray(group.links) ? group.links : []).slice();
+          var mode = groupSortMode(group);
           if (mode === "custom") return list;
           list.sort(function (a, b) {
             var na = String(a.name || "").toLowerCase(), nb = String(b.name || "").toLowerCase();
@@ -6708,7 +6813,7 @@
           return list;
         }
         var iaDragSuppressClickUntil = 0;
-        function attachIaDrag(item, ia) {
+        function attachIaDrag(item, group) {
           var startX = 0, startY = 0, dragging = false, pointerId = null;
           item.addEventListener("pointerdown", function (e) {
             if (e.target && e.target.closest && e.target.closest(".ia-edit-btn")) return;
@@ -6744,30 +6849,71 @@
             dragging = false;
             item.classList.remove("dragging");
             iaDragSuppressClickUntil = Date.now() + 400;
-            if (!commit) { renderAiLinks(); return; }
+            if (!commit) { renderFavorites(); return; }
             var grid = $("iaGrid");
             var ids = grid ? Array.prototype.slice.call(grid.querySelectorAll(".ia-item")).map(function (el) { return el.getAttribute("data-ia-id"); }) : [];
             var byId = {};
-            (DB.aiLinks || []).forEach(function (x) { byId[x.id] = x; });
+            (group.links || []).forEach(function (x) { byId[x.id] = x; });
             var reordered = ids.map(function (id) { return byId[id]; }).filter(function (x) { return !!x; });
-            (DB.aiLinks || []).forEach(function (x) { if (reordered.indexOf(x) < 0) reordered.push(x); });
-            DB.aiLinks = reordered;
-            if (!DB.settings) DB.settings = {};
-            DB.settings.iaSort = "custom";
+            (group.links || []).forEach(function (x) { if (reordered.indexOf(x) < 0) reordered.push(x); });
+            group.links = reordered;
+            group.sort = "custom";
+            syncFavLegacy();
             markDirty();
-            renderAiLinks();
+            renderFavorites();
           }
           item.addEventListener("pointerup", function () { endDrag(true); });
           item.addEventListener("pointercancel", function () { endDrag(false); });
         }
-        function renderAiLinks() {
+        function renderFavGroups() {
+          var grid = $("favGroupGrid");
+          if (!grid) return;
+          grid.innerHTML = "";
+          favGroups().forEach(function (group) {
+            var item = document.createElement("div");
+            item.className = "ia-item fav-group-item";
+            item.setAttribute("data-fav-group-id", group.id);
+            var btn = document.createElement("button");
+            btn.className = "ia-link";
+            btn.type = "button";
+            btn.title = "Abrir grupo " + group.name;
+            btn.appendChild(favGroupIconNode(group));
+            var nameSpan = document.createElement("span");
+            nameSpan.className = "ia-name";
+            nameSpan.textContent = group.name;
+            btn.appendChild(nameSpan);
+            var count = (group.links || []).length;
+            var countSpan = document.createElement("span");
+            countSpan.className = "fav-group-count";
+            countSpan.textContent = count === 0 ? "vazio" : (count === 1 ? "1 site" : count + " sites");
+            btn.appendChild(countSpan);
+            btn.addEventListener("click", function () {
+              currentFavGroupId = group.id;
+              renderFavorites();
+            });
+            item.appendChild(btn);
+            var editBtn = document.createElement("button");
+            editBtn.className = "ia-edit-btn";
+            editBtn.type = "button";
+            editBtn.title = "Editar grupo " + group.name;
+            editBtn.setAttribute("aria-label", "Editar grupo " + group.name);
+            editBtn.textContent = "✎";
+            editBtn.addEventListener("click", function () { openFavGroupForm(group.id); });
+            item.appendChild(editBtn);
+            grid.appendChild(item);
+          });
+          var empty = $("favGroupsEmpty");
+          if (empty) empty.hidden = favGroups().length > 0;
+        }
+        function renderFavGroupPage(group) {
+          var title = $("favGroupTitle");
+          if (title) title.textContent = group.name;
           var grid = $("iaGrid");
           if (!grid) return;
           var sortSel = $("iaSort");
-          if (sortSel && sortSel.value !== iaSortMode()) sortSel.value = iaSortMode();
-          var list = sortedAiLinks();
+          if (sortSel && sortSel.value !== groupSortMode(group)) sortSel.value = groupSortMode(group);
           grid.innerHTML = "";
-          list.forEach(function (ia) {
+          sortedGroupLinks(group).forEach(function (ia) {
             var item = document.createElement("div");
             item.className = "ia-item";
             item.setAttribute("data-ia-id", ia.id);
@@ -6795,12 +6941,23 @@
             editBtn.textContent = "✎";
             editBtn.addEventListener("click", function () { openIaForm(ia.id); });
             item.appendChild(editBtn);
-            attachIaDrag(item, ia);
+            attachIaDrag(item, group);
             grid.appendChild(item);
           });
           var empty = $("iaEmpty");
-          if (empty) empty.hidden = (Array.isArray(DB.aiLinks) ? DB.aiLinks.length : 0) > 0;
+          if (empty) empty.hidden = (group.links || []).length > 0;
         }
+        function renderFavorites() {
+          var group = currentFavGroup();
+          if (!group) currentFavGroupId = null;
+          var groupsPane = $("favGroupsPane"), groupPane = $("favGroupPane");
+          if (groupsPane) groupsPane.hidden = !!group;
+          if (groupPane) groupPane.hidden = !group;
+          if (group) renderFavGroupPage(group);
+          else renderFavGroups();
+        }
+        // nome antigo mantido: showView/renderAll chamam renderAiLinks
+        function renderAiLinks() { renderFavorites(); }
         function refreshIaIconPreview() {
           var name = $("iaName").value.trim() || "?";
           var url = $("iaUrl").value.trim();
@@ -6811,9 +6968,11 @@
           $("iaIconRemoveBtn").hidden = !iaIconData;
         }
         function openIaForm(id) {
+          var group = currentFavGroup();
+          if (!group) return;
           editingIaId = id || null;
-          var ia = id ? (DB.aiLinks || []).filter(function (x) { return x.id === id; })[0] : null;
-          $("iaModalTitle").textContent = ia ? "Editar IA" : "Adicionar IA";
+          var ia = id ? (group.links || []).filter(function (x) { return x.id === id; })[0] : null;
+          $("iaModalTitle").textContent = ia ? "Editar site" : "Adicionar site";
           $("iaName").value = ia ? ia.name : "";
           $("iaUrl").value = ia ? ia.url : "";
           iaIconData = ia && ia.icon ? ia.icon : null;
@@ -6825,10 +6984,11 @@
         function closeIaForm() { editingIaId = null; $("iaModal").hidden = true; }
         $("iaAddBtn").addEventListener("click", function () { openIaForm(null); });
         if ($("iaSort")) $("iaSort").addEventListener("change", function () {
-          if (!DB.settings) DB.settings = {};
-          DB.settings.iaSort = this.value;
+          var group = currentFavGroup();
+          if (!group) return;
+          group.sort = this.value;
           markDirty();
-          renderAiLinks();
+          renderFavorites();
         });
         $("iaCancelBtn").addEventListener("click", closeIaForm);
         $("iaModal").addEventListener("click", function (e) { if (e.target === this) closeIaForm(); });
@@ -6842,35 +7002,115 @@
         });
         $("iaIconRemoveBtn").addEventListener("click", function () { iaIconData = null; refreshIaIconPreview(); });
         $("iaDeleteBtn").addEventListener("click", function () {
-          if (!editingIaId) return;
-          var iaDel = (DB.aiLinks || []).filter(function (x) { return x.id === editingIaId; })[0];
+          var group = currentFavGroup();
+          if (!group || !editingIaId) return;
+          var iaDel = (group.links || []).filter(function (x) { return x.id === editingIaId; })[0];
           var idDel = editingIaId;
-          askConfirm("Excluir IA?", "Excluir \"" + (iaDel ? iaDel.name : "esta IA") + "\" das Minhas IAs? Essa ação não pode ser desfeita sem importar um backup.", "Excluir IA", function () {
-            DB.aiLinks = (DB.aiLinks || []).filter(function (x) { return x.id !== idDel; });
+          askConfirm("Excluir site?", "Excluir \"" + (iaDel ? iaDel.name : "este site") + "\" do grupo \"" + group.name + "\"? Essa ação não pode ser desfeita sem importar um backup.", "Excluir site", function () {
+            group.links = (group.links || []).filter(function (x) { return x.id !== idDel; });
             closeIaForm();
+            syncFavLegacy();
             markDirty();
-            renderAiLinks();
-            appToast("IA excluída.");
+            renderFavorites();
+            appToast("Site excluído.");
           });
         });
         $("iaForm").addEventListener("submit", function (e) {
           e.preventDefault();
+          var group = currentFavGroup();
+          if (!group) return;
           var name = $("iaName").value.trim();
           var url = iaUrlNorm($("iaUrl").value);
           if (!name || !url) return;
-          DB.aiLinks = Array.isArray(DB.aiLinks) ? DB.aiLinks : [];
+          if (!Array.isArray(group.links)) group.links = [];
           if (editingIaId) {
-            DB.aiLinks.forEach(function (x) {
+            group.links.forEach(function (x) {
               if (x.id === editingIaId) { x.name = name; x.url = url; x.icon = iaIconData || null; }
             });
-            appToast(name + " atualizada.");
+            appToast(name + " atualizado.");
           } else {
-            DB.aiLinks.push({ id: uid("ia"), name: name, url: url, icon: iaIconData || null });
-            appToast(name + " adicionada às Minhas IAs.");
+            group.links.push({ id: uid("ia"), name: name, url: url, icon: iaIconData || null });
+            appToast(name + " adicionado ao grupo " + group.name + ".");
           }
           closeIaForm();
+          syncFavLegacy();
           markDirty();
-          renderAiLinks();
+          renderFavorites();
+        });
+        /* ---- grupos dos Favoritos ---- */
+        function refreshFavGroupIconPreview() {
+          var name = $("favGroupName").value.trim() || "?";
+          $("favGroupIconPreview").innerHTML = "";
+          $("favGroupIconPreview").appendChild(favGroupIconNode({ name: name, icon: favGroupIconData }));
+          var prev = $("favGroupIconPreview").querySelector(".ia-icon");
+          if (prev) { prev.style.width = "64px"; prev.style.height = "64px"; prev.style.borderRadius = "18px"; }
+          $("favGroupIconRemoveBtn").hidden = !favGroupIconData;
+        }
+        function openFavGroupForm(id) {
+          editingFavGroupId = id || null;
+          var group = id ? favGroups().filter(function (g) { return g.id === id; })[0] : null;
+          $("favGroupModalTitle").textContent = group ? "Editar grupo" : "Novo grupo";
+          $("favGroupName").value = group ? group.name : "";
+          favGroupIconData = group && group.icon ? group.icon : null;
+          $("favGroupDeleteBtn").hidden = !group;
+          refreshFavGroupIconPreview();
+          $("favGroupModal").hidden = false;
+          $("favGroupName").focus();
+        }
+        function closeFavGroupForm() { editingFavGroupId = null; $("favGroupModal").hidden = true; }
+        $("favAddGroupBtn").addEventListener("click", function () { openFavGroupForm(null); });
+        $("favBackBtn").addEventListener("click", function () {
+          currentFavGroupId = null;
+          renderFavorites();
+        });
+        $("favGroupCancelBtn").addEventListener("click", closeFavGroupForm);
+        $("favGroupModal").addEventListener("click", function (e) { if (e.target === this) closeFavGroupForm(); });
+        $("favGroupName").addEventListener("input", refreshFavGroupIconPreview);
+        $("favGroupIconPickBtn").addEventListener("click", function () { $("favGroupIconFile").click(); });
+        $("favGroupIconFile").addEventListener("change", function () {
+          var f = $("favGroupIconFile").files && $("favGroupIconFile").files[0];
+          $("favGroupIconFile").value = "";
+          if (f) openIconCrop(f, "group");
+        });
+        $("favGroupIconRemoveBtn").addEventListener("click", function () { favGroupIconData = null; refreshFavGroupIconPreview(); });
+        $("favGroupDeleteBtn").addEventListener("click", function () {
+          if (!editingFavGroupId) return;
+          var group = favGroups().filter(function (g) { return g.id === editingFavGroupId; })[0];
+          if (!group) return;
+          var idDel = editingFavGroupId;
+          var count = (group.links || []).length;
+          var warn = count === 0
+            ? "Excluir o grupo \"" + group.name + "\"? Ele está vazio. Essa ação não pode ser desfeita sem importar um backup."
+            : "Excluir o grupo \"" + group.name + "\" apaga também " + (count === 1 ? "o site que está dentro dele" : "os " + count + " sites que estão dentro dele") + ". Essa ação não pode ser desfeita sem importar um backup.";
+          askConfirm("Excluir grupo?", warn, "Excluir grupo", function () {
+            DB.favGroups = favGroups().filter(function (g) { return g.id !== idDel; });
+            if (currentFavGroupId === idDel) currentFavGroupId = null;
+            closeFavGroupForm();
+            syncFavLegacy();
+            markDirty();
+            renderFavorites();
+            appToast("Grupo excluído.");
+          });
+        });
+        $("favGroupForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var name = $("favGroupName").value.trim();
+          if (!name) return;
+          if (editingFavGroupId) {
+            favGroups().forEach(function (g) {
+              if (g.id === editingFavGroupId) { g.name = name; g.icon = favGroupIconData || null; }
+            });
+            appToast("Grupo " + name + " atualizado.");
+          } else {
+            var group = { id: uid("fav"), name: name, icon: favGroupIconData || null, sort: "custom", links: [] };
+            favGroups().push(group);
+            currentFavGroupId = group.id;
+            appToast("Grupo " + name + " criado — agora adiciona os sites dele.");
+          }
+          closeFavGroupForm();
+          syncFavLegacy();
+          markDirty();
+          renderFavorites();
         });
 
         /* ---------------- Analytics: personagens ---------------- */
