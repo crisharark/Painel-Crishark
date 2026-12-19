@@ -290,6 +290,10 @@
       .card .thumb { position: relative; background: #000; max-height: 430px; cursor: grab; touch-action: none; }
       /* v10.15: arrastar cartões pra reorganizar (mouse e dedo) */
       .card.dragging { opacity: .45; outline: 2px solid var(--accent); outline-offset: -2px; cursor: grabbing; }
+      /* v10.16: arrastar livre — fantasma flutuando atrás do
+         ponteiro, espaço reservado tracejado abrindo caminho */
+      .drag-ghost { position: fixed !important; z-index: 9999; pointer-events: none; margin: 0 !important; opacity: .92; cursor: grabbing; transform: rotate(1.5deg) scale(1.02); box-shadow: 0 18px 44px rgba(0,0,0,.55); }
+      .drag-placeholder { opacity: .25 !important; outline: 2px dashed var(--accent); outline-offset: -2px; }
       .card .thumb .seq-badge {
         position: absolute; top: 8px; right: 8px;
         background: var(--accent); color: var(--accent-ink);
@@ -924,7 +928,7 @@
       <header>
         <span class="script">Crishark</span>
         <h1 id="signViewTitle">Assinar imagens em lote</h1>
-        <p class="lede" id="signViewLede">Assine as artes com sua assinatura no canto inferior direito, a 85%, em qualquer formato. Os arquivos baixam com o <strong>nome original + “Assinado”</strong> no fim (ex.: “arte Assinado.png”) — pra renomear originais, use a ferramenta <strong>Renomear originais</strong> no menu lateral. Dá pra <strong>arrastar os cartões</strong> pra reorganizar a ordem das imagens.</p>
+        <p class="lede" id="signViewLede">Assine as artes com sua assinatura no canto inferior direito, a 85%, em qualquer formato. Os arquivos baixam com o <strong>nome original + “(ASSINADO)”</strong> no fim (ex.: “arte (ASSINADO).png”) — pra renomear originais, use a ferramenta <strong>Renomear originais</strong> no menu lateral. Dá pra <strong>arrastar os cartões</strong> pra reorganizar a ordem das imagens.</p>
         <ol class="steps" id="signSteps">
           <li><b>1</b>Arraste as imagens</li>
           <li><b>2</b>Confira a assinatura</li>
@@ -2750,52 +2754,122 @@
           state.items.forEach(function (i) { if (ordered.indexOf(i) < 0) ordered.push(i); });
           state.items = ordered;
         }
-        function attachCardDrag(card, item) {
+        /* -------- v10.16: arrastar livre, encaixe só ao soltar --------
+           Antes o item era reinserido na grade a cada movimento e
+           "grudava" casa a casa: mover uma posição, travar, soltar
+           e pegar de novo (diagonal nem ia). Agora um fantasma
+           (clone) segue o ponteiro livremente, inclusive diagonal;
+           o item original vira o espaço reservado tracejado que
+           abre caminho entre os outros, e só fixa na grade quando
+           solta. As casas são medidas uma vez, no começo do
+           arrastar, então atravessar várias posições num gesto só
+           não oscila. cfg: { grid(), items(grid), ignore, onEnd(commit) } */
+        function attachFreeDrag(item, cfg) {
           var startX = 0, startY = 0, dragging = false, pointerId = null;
-          card.addEventListener("pointerdown", function (e) {
+          var ghost = null, offX = 0, offY = 0, slots = [], origIndex = -1;
+          function begin(e) {
+            var grid = cfg.grid();
+            if (!grid) return false;
+            var items = cfg.items(grid);
+            origIndex = items.indexOf(item);
+            slots = items.filter(function (el) { return el !== item; }).map(function (el) {
+              var r = el.getBoundingClientRect();
+              return { el: el, cx: r.left + r.width / 2, cy: r.top + r.height / 2, h: r.height || 1 };
+            });
+            var rect = item.getBoundingClientRect();
+            offX = startX - rect.left; offY = startY - rect.top;
+            ghost = item.cloneNode(true);
+            ghost.classList.remove("dragging");
+            ghost.classList.add("drag-ghost");
+            ghost.removeAttribute("id");
+            Array.prototype.forEach.call(ghost.querySelectorAll("[id]"), function (n) { n.removeAttribute("id"); });
+            // cloneNode não copia o desenho do canvas — copia na mão
+            var srcCanvas = item.querySelectorAll("canvas");
+            var dstCanvas = ghost.querySelectorAll("canvas");
+            for (var i = 0; i < srcCanvas.length && i < dstCanvas.length; i++) {
+              try {
+                dstCanvas[i].width = srcCanvas[i].width;
+                dstCanvas[i].height = srcCanvas[i].height;
+                dstCanvas[i].getContext("2d").drawImage(srcCanvas[i], 0, 0);
+              } catch (err) {}
+            }
+            ghost.style.width = rect.width + "px";
+            ghost.style.height = rect.height + "px";
+            ghost.style.left = (e.clientX - offX) + "px";
+            ghost.style.top = (e.clientY - offY) + "px";
+            document.body.appendChild(ghost);
+            item.classList.add("dragging", "drag-placeholder");
+            return true;
+          }
+          function movePlaceholder(e) {
+            var grid = cfg.grid();
+            if (!grid) return;
+            var idx = 0;
+            slots.forEach(function (s) {
+              if (e.clientY > s.cy + s.h / 2) idx++;
+              else if (Math.abs(e.clientY - s.cy) <= s.h / 2 && e.clientX > s.cx) idx++;
+            });
+            var ref = idx < slots.length ? slots[idx].el : null;
+            if (item.nextSibling !== ref) grid.insertBefore(item, ref);
+          }
+          item.addEventListener("pointerdown", function (e) {
             if (e.button != null && e.button !== 0) return;
-            // botões e campos continuam clicáveis — arrastar é pelo cartão
-            if (e.target && e.target.closest && e.target.closest("button, input, select, a, textarea")) return;
+            if (cfg.ignore && e.target && e.target.closest && e.target.closest(cfg.ignore)) return;
             startX = e.clientX || 0; startY = e.clientY || 0;
             dragging = false; pointerId = e.pointerId;
-            try { card.setPointerCapture(e.pointerId); } catch (err) {}
+            try { item.setPointerCapture(e.pointerId); } catch (err) {}
           });
-          card.addEventListener("pointermove", function (e) {
+          item.addEventListener("pointermove", function (e) {
             if (pointerId == null || (e.pointerId != null && e.pointerId !== pointerId)) return;
             var dx = (e.clientX || 0) - startX, dy = (e.clientY || 0) - startY;
             if (!dragging && Math.sqrt(dx * dx + dy * dy) < 8) return;
-            if (!dragging) { dragging = true; card.classList.add("dragging"); }
+            if (!dragging) { if (!begin(e)) return; dragging = true; }
             if (e.preventDefault) e.preventDefault();
-            var cards = Array.prototype.slice.call(els.grid.querySelectorAll(".card"));
-            var target = null;
-            for (var i = 0; i < cards.length; i++) {
-              if (cards[i] === card) continue;
-              var r = cards[i].getBoundingClientRect();
-              if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { target = cards[i]; break; }
+            if (ghost) {
+              ghost.style.left = (e.clientX - offX) + "px";
+              ghost.style.top = (e.clientY - offY) + "px";
             }
-            if (!target) return;
-            var dragIdx = cards.indexOf(card), targetIdx = cards.indexOf(target);
-            if (dragIdx < targetIdx) els.grid.insertBefore(card, target.nextSibling);
-            else els.grid.insertBefore(card, target);
+            movePlaceholder(e);
           });
           function endDrag(commit) {
             if (pointerId == null) return;
             pointerId = null;
             if (!dragging) return;
             dragging = false;
-            card.classList.remove("dragging");
-            cardDragSuppressClickUntil = Date.now() + 400;
-            if (commit) {
-              syncItemsFromGrid();
-              state.manualOrder = true;
-              toast("Ordem reorganizada — a numeração segue essa sequência.");
+            if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+            ghost = null;
+            item.classList.remove("dragging", "drag-placeholder");
+            if (!commit) {
+              // volta pra casa original, sem bagunçar a ordem oficial
+              var grid = cfg.grid();
+              if (grid && origIndex >= 0) {
+                var others = cfg.items(grid).filter(function (el) { return el !== item; });
+                grid.insertBefore(item, origIndex < others.length ? others[origIndex] : null);
+              }
             }
-            // commit: renumera na ordem nova; cancel: refresh devolve
-            // os cartões pra ordem oficial anterior
-            refreshOutputNames();
+            cfg.onEnd(commit);
           }
-          card.addEventListener("pointerup", function () { endDrag(true); });
-          card.addEventListener("pointercancel", function () { endDrag(false); });
+          item.addEventListener("pointerup", function () { endDrag(true); });
+          item.addEventListener("pointercancel", function () { endDrag(false); });
+        }
+        function attachCardDrag(card, item) {
+          attachFreeDrag(card, {
+            grid: function () { return els.grid; },
+            items: function (grid) { return Array.prototype.slice.call(grid.querySelectorAll(".card")); },
+            // botões e campos continuam clicáveis — arrastar é pelo cartão
+            ignore: "button, input, select, a, textarea",
+            onEnd: function (commit) {
+              cardDragSuppressClickUntil = Date.now() + 400;
+              if (commit) {
+                syncItemsFromGrid();
+                state.manualOrder = true;
+                toast("Ordem reorganizada — a numeração segue essa sequência.");
+              }
+              // commit: renumera na ordem nova; cancel: refresh devolve
+              // os cartões pra ordem oficial anterior
+              refreshOutputNames();
+            }
+          });
           card.addEventListener("click", function (e) {
             if (Date.now() < cardDragSuppressClickUntil) { e.preventDefault(); e.stopPropagation(); }
           }, true);
@@ -2896,17 +2970,19 @@
         function outputFor(item, seq) {
           // Renomear é exclusivo da ferramenta Renomear: no modo
           // Assinar o nome base é ignorado e cada arquivo baixa com
-          // o nome original + " Assinado" no fim (v10.15) — assim dá
+          // o nome original + " (ASSINADO)" no fim (v10.15, maiúsculas
+          // e parênteses desde a v10.16, pra destacar) — assim dá
           // pra identificar a assinada na lista de nomes ao carregar
           // no site, onde às vezes só aparecem os nomes. Se o arquivo
-          // já termina em " Assinado", não duplica.
+          // já termina em " (ASSINADO)", não duplica; sufixo antigo
+          // " Assinado" é trocado, não empilhado.
           // No modo Renomear nada muda: nome base + numeração
           // sequencial (exemplo 1, 2, 3…) ou o nome original puro.
           var typed = isRenameMode() ? cleanBaseName(els.baseName.value) : "";
           var stem = item.name.replace(/\.[^.]+$/, "");
           var base = typed ? typed + " " + seq
             : isRenameMode() ? stem
-            : (/ Assinado$/i.test(stem) ? stem : stem + " Assinado");
+            : (/ \(ASSINADO\)$/i.test(stem) ? stem : stem.replace(/ Assinado$/i, "") + " (ASSINADO)");
           if (isRenameMode()) {
             return { name: base + originalExtension(item), type: item.file.type || "application/octet-stream" };
           }
@@ -3326,7 +3402,7 @@
           if (els.signViewTitle) els.signViewTitle.textContent = rename ? "Renomear originais em lote" : "Assinar imagens em lote";
           if (els.signViewLede) els.signViewLede.innerHTML = rename
             ? "Renomeie os originais sem tocar na imagem: o arquivo volta <strong>byte a byte igual ao original</strong> — mesma qualidade, resolução e formato, só muda o nome."
-            : "Assine as artes com sua assinatura no canto inferior direito, a 85%, em qualquer formato. Os arquivos baixam com o <strong>nome original + “Assinado”</strong> no fim (ex.: “arte Assinado.png”) — pra renomear originais, use a ferramenta <strong>Renomear originais</strong> no menu lateral. Dá pra <strong>arrastar os cartões</strong> pra reorganizar a ordem das imagens.";
+            : "Assine as artes com sua assinatura no canto inferior direito, a 85%, em qualquer formato. Os arquivos baixam com o <strong>nome original + “(ASSINADO)”</strong> no fim (ex.: “arte (ASSINADO).png”) — pra renomear originais, use a ferramenta <strong>Renomear originais</strong> no menu lateral. Dá pra <strong>arrastar os cartões</strong> pra reorganizar a ordem das imagens.";
           if (els.signSteps) els.signSteps.innerHTML = rename
             ? '<li><b>1</b>Arraste as imagens</li><li><b>2</b>Dê um nome ao lote</li><li><b>3</b>Baixe tudo em ZIP ou todas sem ZIP (arquivos separados)</li>'
             : '<li><b>1</b>Arraste as imagens</li><li><b>2</b>Confira a assinatura</li><li><b>3</b>Baixe tudo em ZIP ou todas sem ZIP (arquivos separados)</li>';
@@ -4817,10 +4893,67 @@
           $("promptFormFold").open = true;
           $("promptFormFold").scrollIntoView({ behavior: "smooth", block: "start" });
         }
-        function attachPromptDrag(item) {
+        /* -------- v10.16: arrastar livre, encaixe só ao soltar --------
+           Antes o item era reinserido na grade a cada movimento e
+           "grudava" casa a casa: mover uma posição, travar, soltar
+           e pegar de novo (diagonal nem ia). Agora um fantasma
+           (clone) segue o ponteiro livremente, inclusive diagonal;
+           o item original vira o espaço reservado tracejado que
+           abre caminho entre os outros, e só fixa na grade quando
+           solta. As casas são medidas uma vez, no começo do
+           arrastar, então atravessar várias posições num gesto só
+           não oscila. cfg: { grid(), items(grid), ignore, onEnd(commit) } */
+        function attachFreeDrag(item, cfg) {
           var startX = 0, startY = 0, dragging = false, pointerId = null;
+          var ghost = null, offX = 0, offY = 0, slots = [], origIndex = -1;
+          function begin(e) {
+            var grid = cfg.grid();
+            if (!grid) return false;
+            var items = cfg.items(grid);
+            origIndex = items.indexOf(item);
+            slots = items.filter(function (el) { return el !== item; }).map(function (el) {
+              var r = el.getBoundingClientRect();
+              return { el: el, cx: r.left + r.width / 2, cy: r.top + r.height / 2, h: r.height || 1 };
+            });
+            var rect = item.getBoundingClientRect();
+            offX = startX - rect.left; offY = startY - rect.top;
+            ghost = item.cloneNode(true);
+            ghost.classList.remove("dragging");
+            ghost.classList.add("drag-ghost");
+            ghost.removeAttribute("id");
+            Array.prototype.forEach.call(ghost.querySelectorAll("[id]"), function (n) { n.removeAttribute("id"); });
+            // cloneNode não copia o desenho do canvas — copia na mão
+            var srcCanvas = item.querySelectorAll("canvas");
+            var dstCanvas = ghost.querySelectorAll("canvas");
+            for (var i = 0; i < srcCanvas.length && i < dstCanvas.length; i++) {
+              try {
+                dstCanvas[i].width = srcCanvas[i].width;
+                dstCanvas[i].height = srcCanvas[i].height;
+                dstCanvas[i].getContext("2d").drawImage(srcCanvas[i], 0, 0);
+              } catch (err) {}
+            }
+            ghost.style.width = rect.width + "px";
+            ghost.style.height = rect.height + "px";
+            ghost.style.left = (e.clientX - offX) + "px";
+            ghost.style.top = (e.clientY - offY) + "px";
+            document.body.appendChild(ghost);
+            item.classList.add("dragging", "drag-placeholder");
+            return true;
+          }
+          function movePlaceholder(e) {
+            var grid = cfg.grid();
+            if (!grid) return;
+            var idx = 0;
+            slots.forEach(function (s) {
+              if (e.clientY > s.cy + s.h / 2) idx++;
+              else if (Math.abs(e.clientY - s.cy) <= s.h / 2 && e.clientX > s.cx) idx++;
+            });
+            var ref = idx < slots.length ? slots[idx].el : null;
+            if (item.nextSibling !== ref) grid.insertBefore(item, ref);
+          }
           item.addEventListener("pointerdown", function (e) {
             if (e.button != null && e.button !== 0) return;
+            if (cfg.ignore && e.target && e.target.closest && e.target.closest(cfg.ignore)) return;
             startX = e.clientX || 0; startY = e.clientY || 0;
             dragging = false; pointerId = e.pointerId;
             try { item.setPointerCapture(e.pointerId); } catch (err) {}
@@ -4829,47 +4962,58 @@
             if (pointerId == null || (e.pointerId != null && e.pointerId !== pointerId)) return;
             var dx = (e.clientX || 0) - startX, dy = (e.clientY || 0) - startY;
             if (!dragging && Math.sqrt(dx * dx + dy * dy) < 8) return;
-            if (!dragging) { dragging = true; item.classList.add("dragging"); }
+            if (!dragging) { if (!begin(e)) return; dragging = true; }
             if (e.preventDefault) e.preventDefault();
-            var grid = $("promptGrid");
-            if (!grid) return;
-            var items = Array.prototype.slice.call(grid.querySelectorAll(".prompt-tile"));
-            var target = null;
-            for (var i = 0; i < items.length; i++) {
-              if (items[i] === item) continue;
-              var r = items[i].getBoundingClientRect();
-              if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { target = items[i]; break; }
+            if (ghost) {
+              ghost.style.left = (e.clientX - offX) + "px";
+              ghost.style.top = (e.clientY - offY) + "px";
             }
-            if (!target) return;
-            var dragIdx = items.indexOf(item), targetIdx = items.indexOf(target);
-            if (dragIdx < targetIdx) grid.insertBefore(item, target.nextSibling);
-            else grid.insertBefore(item, target);
+            movePlaceholder(e);
           });
           function endDrag(commit) {
             if (pointerId == null) return;
             pointerId = null;
             if (!dragging) return;
             dragging = false;
-            item.classList.remove("dragging");
-            promptDragSuppressClickUntil = Date.now() + 400;
-            if (!commit) { renderPrompts(); return; }
-            var grid = $("promptGrid");
-            var ids = grid ? Array.prototype.slice.call(grid.querySelectorAll(".prompt-tile")).map(function (el) { return el.getAttribute("data-prompt-id"); }) : [];
-            var byId = {};
-            (DB.prompts || []).forEach(function (x) { byId[x.id] = x; });
-            // Reordena só os visíveis, mantendo os filtrados no lugar.
-            var visible = {};
-            ids.forEach(function (id) { visible[id] = true; });
-            var queue = ids.map(function (id) { return byId[id]; }).filter(function (x) { return !!x; });
-            DB.prompts = (DB.prompts || []).map(function (x) {
-              return visible[x.id] ? queue.shift() : x;
-            }).filter(function (x) { return !!x; });
-            DB.settings.promptSort = "custom";
-            markDirty();
-            renderPrompts();
+            if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+            ghost = null;
+            item.classList.remove("dragging", "drag-placeholder");
+            if (!commit) {
+              // volta pra casa original, sem bagunçar a ordem oficial
+              var grid = cfg.grid();
+              if (grid && origIndex >= 0) {
+                var others = cfg.items(grid).filter(function (el) { return el !== item; });
+                grid.insertBefore(item, origIndex < others.length ? others[origIndex] : null);
+              }
+            }
+            cfg.onEnd(commit);
           }
           item.addEventListener("pointerup", function () { endDrag(true); });
           item.addEventListener("pointercancel", function () { endDrag(false); });
+        }
+        function attachPromptDrag(item) {
+          attachFreeDrag(item, {
+            grid: function () { return $("promptGrid"); },
+            items: function (grid) { return Array.prototype.slice.call(grid.querySelectorAll(".prompt-tile")); },
+            onEnd: function (commit) {
+              promptDragSuppressClickUntil = Date.now() + 400;
+              if (!commit) { renderPrompts(); return; }
+              var grid = $("promptGrid");
+              var ids = grid ? Array.prototype.slice.call(grid.querySelectorAll(".prompt-tile")).map(function (el) { return el.getAttribute("data-prompt-id"); }) : [];
+              var byId = {};
+              (DB.prompts || []).forEach(function (x) { byId[x.id] = x; });
+              // Reordena só os visíveis, mantendo os filtrados no lugar.
+              var visible = {};
+              ids.forEach(function (id) { visible[id] = true; });
+              var queue = ids.map(function (id) { return byId[id]; }).filter(function (x) { return !!x; });
+              DB.prompts = (DB.prompts || []).map(function (x) {
+                return visible[x.id] ? queue.shift() : x;
+              }).filter(function (x) { return !!x; });
+              DB.settings.promptSort = "custom";
+              markDirty();
+              renderPrompts();
+            }
+          });
         }
         function renderPrompts() {
           var list = $("promptList");
@@ -7636,56 +7780,26 @@
         }
         var iaDragSuppressClickUntil = 0;
         function attachIaDrag(item, group) {
-          var startX = 0, startY = 0, dragging = false, pointerId = null;
-          item.addEventListener("pointerdown", function (e) {
-            if (e.target && e.target.closest && e.target.closest(".ia-edit-btn")) return;
-            if (e.button != null && e.button !== 0) return;
-            startX = e.clientX || 0; startY = e.clientY || 0;
-            dragging = false; pointerId = e.pointerId;
-            try { item.setPointerCapture(e.pointerId); } catch (err) {}
-          });
-          item.addEventListener("pointermove", function (e) {
-            if (pointerId == null || (e.pointerId != null && e.pointerId !== pointerId)) return;
-            var dx = (e.clientX || 0) - startX, dy = (e.clientY || 0) - startY;
-            if (!dragging && Math.sqrt(dx * dx + dy * dy) < 8) return;
-            if (!dragging) { dragging = true; item.classList.add("dragging"); }
-            if (e.preventDefault) e.preventDefault();
-            var grid = $("iaGrid");
-            if (!grid) return;
-            var items = Array.prototype.slice.call(grid.querySelectorAll(".ia-item"));
-            var target = null;
-            for (var i = 0; i < items.length; i++) {
-              if (items[i] === item) continue;
-              var r = items[i].getBoundingClientRect();
-              if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { target = items[i]; break; }
+          attachFreeDrag(item, {
+            grid: function () { return $("iaGrid"); },
+            items: function (grid) { return Array.prototype.slice.call(grid.querySelectorAll(".ia-item")); },
+            ignore: ".ia-edit-btn",
+            onEnd: function (commit) {
+              iaDragSuppressClickUntil = Date.now() + 400;
+              if (!commit) { renderFavorites(); return; }
+              var grid = $("iaGrid");
+              var ids = grid ? Array.prototype.slice.call(grid.querySelectorAll(".ia-item")).map(function (el) { return el.getAttribute("data-ia-id"); }) : [];
+              var byId = {};
+              (group.links || []).forEach(function (x) { byId[x.id] = x; });
+              var reordered = ids.map(function (id) { return byId[id]; }).filter(function (x) { return !!x; });
+              (group.links || []).forEach(function (x) { if (reordered.indexOf(x) < 0) reordered.push(x); });
+              group.links = reordered;
+              group.sort = "custom";
+              syncFavLegacy();
+              markDirty();
+              renderFavorites();
             }
-            if (!target) return;
-            var dragIdx = items.indexOf(item), targetIdx = items.indexOf(target);
-            if (dragIdx < targetIdx) grid.insertBefore(item, target.nextSibling);
-            else grid.insertBefore(item, target);
           });
-          function endDrag(commit) {
-            if (pointerId == null) return;
-            pointerId = null;
-            if (!dragging) return;
-            dragging = false;
-            item.classList.remove("dragging");
-            iaDragSuppressClickUntil = Date.now() + 400;
-            if (!commit) { renderFavorites(); return; }
-            var grid = $("iaGrid");
-            var ids = grid ? Array.prototype.slice.call(grid.querySelectorAll(".ia-item")).map(function (el) { return el.getAttribute("data-ia-id"); }) : [];
-            var byId = {};
-            (group.links || []).forEach(function (x) { byId[x.id] = x; });
-            var reordered = ids.map(function (id) { return byId[id]; }).filter(function (x) { return !!x; });
-            (group.links || []).forEach(function (x) { if (reordered.indexOf(x) < 0) reordered.push(x); });
-            group.links = reordered;
-            group.sort = "custom";
-            syncFavLegacy();
-            markDirty();
-            renderFavorites();
-          }
-          item.addEventListener("pointerup", function () { endDrag(true); });
-          item.addEventListener("pointercancel", function () { endDrag(false); });
         }
         function renderFavGroups() {
           var grid = $("favGroupGrid");
