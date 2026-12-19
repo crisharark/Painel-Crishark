@@ -287,7 +287,16 @@
         border-radius: 12px; overflow: hidden; box-shadow: var(--shadow);
         display: flex; flex-direction: column;
       }
-      .card .thumb { position: relative; background: #000; max-height: 430px; }
+      .card .thumb { position: relative; background: #000; max-height: 430px; cursor: grab; touch-action: none; }
+      /* v10.15: arrastar cartões pra reorganizar (mouse e dedo) */
+      .card.dragging { opacity: .45; outline: 2px solid var(--accent); outline-offset: -2px; cursor: grabbing; }
+      .card .thumb .seq-badge {
+        position: absolute; top: 8px; right: 8px;
+        background: var(--accent); color: var(--accent-ink);
+        font-family: "IBM Plex Mono", monospace; font-size: .72rem; font-weight: 800;
+        min-width: 24px; height: 24px; padding: 0 6px; border-radius: 99px;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
       .card .thumb canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
       .card .thumb .badge {
         position: absolute; top: 8px; left: 8px;
@@ -733,7 +742,16 @@
       .prompt-tile.dragging { opacity:.45; cursor:grabbing; }
       .prompt-tile.dragging .tile-icon { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
       .dash { display:grid; grid-template-columns:repeat(12,1fr); gap:14px; margin:16px 0 4px; }
-      .dash-card { grid-column:span 12; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px; min-width:0; }
+      /* v10.15: cartão em coluna flexível e gráfico ocupando a
+         altura toda do cartão — antes o gráfico de quantidade
+         ficava espremido no topo com um vazio enorme embaixo,
+         porque o cartão esticava pra acompanhar o vizinho e o
+         desenho não. Vale pros outros cartões de gráfico também. */
+      .dash-card { grid-column:span 12; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px; min-width:0; display:flex; flex-direction:column; }
+      .dash-chart { flex:1; min-height:300px; }
+      .dash-chart svg { width:100%; height:100%; display:block; }
+      .dash-hbar-list { flex:1; display:flex; flex-direction:column; }
+      .dash-hbar-list .dash-hbar { flex:1; }
       .dash-card h3 { margin:0 0 4px; font-size:.98rem; }
       .dash-card .hint { margin-bottom:10px; }
       .dash-kpis { grid-column:span 12; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
@@ -747,7 +765,8 @@
         .dash-span8 { grid-column:span 8; } .dash-span7 { grid-column:span 7; }
         .dash-span6 { grid-column:span 6; } .dash-span5 { grid-column:span 5; } .dash-span4 { grid-column:span 4; }
       }
-      .dash-months { display:flex; align-items:flex-end; gap:6px; height:168px; padding-top:18px; }
+      .dash-months { display:flex; align-items:stretch; gap:6px; flex:1; min-height:210px; padding-top:6px; }
+      .dash-month-bar-wrap { flex:1; width:100%; display:flex; align-items:flex-end; justify-content:center; min-height:0; }
       .dash-month { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:5px; height:100%; background:none; border:0; color:var(--ink-soft); font:inherit; cursor:pointer; padding:0; border-radius:8px; }
       .dash-month:hover .dash-month-bar { background:var(--accent-strong); }
       .dash-month-bar { width:min(38px,80%); min-height:3px; border-radius:5px 5px 0 0; background:var(--accent); }
@@ -758,17 +777,19 @@
       .dash-hbar:last-child { border-bottom:none; } .dash-hbar:hover .bar-fill { background:var(--accent-strong); }
       .dash-hbar .bar-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
       .dash-hbar .bar-val { font-family:"IBM Plex Mono",monospace; font-size:.8rem; white-space:nowrap; }
-      .dash-donut-wrap { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+      .dash-donut-wrap { display:flex; align-items:center; gap:18px; flex-wrap:wrap; flex:1; }
       .dash-legend { display:grid; gap:6px; font-size:.86rem; min-width:150px; flex:1; }
       .dash-legend .lg { display:flex; align-items:center; gap:8px; }
       .dash-legend .sw { width:12px; height:12px; border-radius:3px; flex:0 0 auto; }
       .dash-legend .lg-val { margin-left:auto; font-family:"IBM Plex Mono",monospace; font-size:.8rem; color:var(--ink-soft); }
-      .dash-table { width:100%; border-collapse:collapse; font-size:.88rem; }
+      .dash-table { width:100%; border-collapse:collapse; font-size:.88rem; flex:1; }
+      .dash-table td { vertical-align:middle; }
       .dash-table th, .dash-table td { padding:7px 6px; border-bottom:1px solid var(--line); text-align:right; font-family:"IBM Plex Mono",monospace; }
       .dash-table th:first-child, .dash-table td:first-child { text-align:left; font-family:inherit; font-weight:700; }
       .dash-table tr:last-child td { border-bottom:none; }
-      .dash-stack { display:flex; align-items:flex-end; gap:14px; height:150px; padding-top:16px; }
-      .dash-quarter { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:5px; height:100%; min-width:0; }
+      .dash-stack { display:flex; align-items:stretch; gap:14px; flex:1; min-height:200px; padding-top:6px; }
+      .dash-quarter { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:5px; min-width:0; }
+      .dash-stack-bar-wrap { flex:1; width:100%; display:flex; align-items:flex-end; justify-content:center; min-height:0; }
       .dash-stack-bar { width:min(52px,82%); display:flex; flex-direction:column-reverse; border-radius:5px 5px 0 0; overflow:hidden; min-height:3px; }
       .dash-stack-seg { width:100%; }
       .dash-highlights { grid-column:span 12; display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
@@ -903,7 +924,7 @@
       <header>
         <span class="script">Crishark</span>
         <h1 id="signViewTitle">Assinar imagens em lote</h1>
-        <p class="lede" id="signViewLede">Assine as artes com sua assinatura no canto inferior direito, a 85%, em qualquer formato. Os arquivos baixam com o <strong>nome original</strong> de cada imagem — pra renomear originais, use a ferramenta <strong>Renomear originais</strong> no menu lateral.</p>
+        <p class="lede" id="signViewLede">Assine as artes com sua assinatura no canto inferior direito, a 85%, em qualquer formato. Os arquivos baixam com o <strong>nome original + “Assinado”</strong> no fim (ex.: “arte Assinado.png”) — pra renomear originais, use a ferramenta <strong>Renomear originais</strong> no menu lateral. Dá pra <strong>arrastar os cartões</strong> pra reorganizar a ordem das imagens.</p>
         <ol class="steps" id="signSteps">
           <li><b>1</b>Arraste as imagens</li>
           <li><b>2</b>Confira a assinatura</li>
@@ -977,7 +998,7 @@
 
       <section class="panel name-panel" id="namePanel" aria-labelledby="name-title" hidden>
         <label id="name-title" for="baseNameInput">Nome dos arquivos</label>
-        <p class="hint" id="nameHint">Digite um nome aqui e os <strong>originais</strong> baixam com ele, numerados com prioridade por formato: <strong>16:9 primeiro, outros formatos no meio e 9:16 por último</strong> — ex.: <strong>Vanessa 1, Vanessa 2, Vanessa 3…</strong> — mantendo a extensão original de cada arquivo. Dentro de cada formato, vale a ordem em que você adicionou. O número final aparece em cada cartão. Vale pro download individual, pra baixar todas (sem ZIP) e pra baixar tudo em ZIP. Se deixar vazio, cada imagem mantém o nome original.</p>
+        <p class="hint" id="nameHint">Digite um nome aqui e os <strong>originais</strong> baixam com ele, numerados com prioridade por formato: <strong>16:9 primeiro, outros formatos no meio e 9:16 por último</strong> — ex.: <strong>Vanessa 1, Vanessa 2, Vanessa 3…</strong> — mantendo a extensão original de cada arquivo. Dentro de cada formato, vale a ordem em que você adicionou — ou <strong>arraste os cartões</strong> pra montar a sequência do seu jeito: a numeração segue a ordem arrastada. O número final aparece no selo de cada cartão. Vale pro download individual, pra baixar todas (sem ZIP) e pra baixar tudo em ZIP. Se deixar vazio, cada imagem mantém o nome original.</p>
         <input class="name-input" id="baseNameInput" type="text" placeholder="Ex.: Vanessa" autocomplete="off" />
       </section>
 
@@ -1248,6 +1269,7 @@
                           <option value="Exclusive Offer">Exclusive Offer</option>
                           <option value="Subscription">Subscription</option>
                           <option value="Commission">Commission</option>
+                          <option value="Resell">Resell</option>
                           <option value="Tip">Tip</option>
                           <option value="__custom">Outro (digitar)</option>
                         </select>
@@ -1963,6 +1985,7 @@
               <option value="Exclusive Offer">Exclusive Offer</option>
               <option value="Subscription">Subscription</option>
               <option value="Commission">Commission</option>
+              <option value="Resell">Resell</option>
               <option value="Tip">Tip</option>
               <option value="__custom">Outro (digitar)</option>
             </select>
@@ -2117,6 +2140,7 @@
           sigSuppressNotify: false,
           sigLoadSeq: 0,
           sigTinted: null,     // { stamp, color, canvas } cache da assinatura recolorida
+          manualOrder: false,  // v10.15: true depois que ele arrasta um cartão — a ordem dele manda na numeração
           items: []            // { id, file, url, img, name, w, h, cache }
         };
 
@@ -2647,8 +2671,12 @@
           var badge = document.createElement("span");
           badge.className = "badge";
           badge.textContent = isRenameMode() ? "original" : "assinada";
+          var seqBadge = document.createElement("span");
+          seqBadge.className = "seq-badge";
+          seqBadge.title = "Posição na sequência — arraste o cartão pra reorganizar";
           thumb.appendChild(canvas);
           thumb.appendChild(badge);
+          thumb.appendChild(seqBadge);
 
           var body = document.createElement("div");
           body.className = "body";
@@ -2691,10 +2719,86 @@
           item.card = card;
           item.outEl = outname;
           item.badgeEl = badge;
+          item.seqEl = seqBadge;
+          card.setAttribute("data-item-id", item.id);
+          card.title = "Arraste pra reorganizar a ordem";
+          attachCardDrag(card, item);
           item.cache = null;
           renderPreview(item);
           refreshOutputNames();
           schedulePreRender();
+        }
+
+        /* -------- v10.15: arrastar cartões pra reorganizar --------
+           Mesmo gesto dos ícones (Favoritos/Prompts): pointerdown,
+           limiar de 8px pra não brigar com clique, o cartão entra
+           na posição do cartão sob o ponteiro. Ao soltar, a ordem
+           da tela vira a ordem oficial (state.items) e a numeração
+           sequencial (exemplo 1, 2, 3…) segue a ordem que ele
+           montou — no download individual, no "todas sem ZIP" e no
+           ZIP, porque todos leem numberingOrder()/seqFor(). Arrastar
+           desliga a prioridade automática por formato (16:9 →
+           outros → 9:16) neste lote: quem manda é ele. */
+        var cardDragSuppressClickUntil = 0;
+        function syncItemsFromGrid() {
+          var byId = {};
+          state.items.forEach(function (i) { byId[i.id] = i; });
+          var ordered = Array.prototype.slice.call(els.grid.querySelectorAll(".card"))
+            .map(function (el) { return byId[el.getAttribute("data-item-id")]; })
+            .filter(function (i) { return !!i; });
+          // qualquer item fora da grade (não deveria acontecer) vai pro fim
+          state.items.forEach(function (i) { if (ordered.indexOf(i) < 0) ordered.push(i); });
+          state.items = ordered;
+        }
+        function attachCardDrag(card, item) {
+          var startX = 0, startY = 0, dragging = false, pointerId = null;
+          card.addEventListener("pointerdown", function (e) {
+            if (e.button != null && e.button !== 0) return;
+            // botões e campos continuam clicáveis — arrastar é pelo cartão
+            if (e.target && e.target.closest && e.target.closest("button, input, select, a, textarea")) return;
+            startX = e.clientX || 0; startY = e.clientY || 0;
+            dragging = false; pointerId = e.pointerId;
+            try { card.setPointerCapture(e.pointerId); } catch (err) {}
+          });
+          card.addEventListener("pointermove", function (e) {
+            if (pointerId == null || (e.pointerId != null && e.pointerId !== pointerId)) return;
+            var dx = (e.clientX || 0) - startX, dy = (e.clientY || 0) - startY;
+            if (!dragging && Math.sqrt(dx * dx + dy * dy) < 8) return;
+            if (!dragging) { dragging = true; card.classList.add("dragging"); }
+            if (e.preventDefault) e.preventDefault();
+            var cards = Array.prototype.slice.call(els.grid.querySelectorAll(".card"));
+            var target = null;
+            for (var i = 0; i < cards.length; i++) {
+              if (cards[i] === card) continue;
+              var r = cards[i].getBoundingClientRect();
+              if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { target = cards[i]; break; }
+            }
+            if (!target) return;
+            var dragIdx = cards.indexOf(card), targetIdx = cards.indexOf(target);
+            if (dragIdx < targetIdx) els.grid.insertBefore(card, target.nextSibling);
+            else els.grid.insertBefore(card, target);
+          });
+          function endDrag(commit) {
+            if (pointerId == null) return;
+            pointerId = null;
+            if (!dragging) return;
+            dragging = false;
+            card.classList.remove("dragging");
+            cardDragSuppressClickUntil = Date.now() + 400;
+            if (commit) {
+              syncItemsFromGrid();
+              state.manualOrder = true;
+              toast("Ordem reorganizada — a numeração segue essa sequência.");
+            }
+            // commit: renumera na ordem nova; cancel: refresh devolve
+            // os cartões pra ordem oficial anterior
+            refreshOutputNames();
+          }
+          card.addEventListener("pointerup", function () { endDrag(true); });
+          card.addEventListener("pointercancel", function () { endDrag(false); });
+          card.addEventListener("click", function (e) {
+            if (Date.now() < cardDragSuppressClickUntil) { e.preventDefault(); e.stopPropagation(); }
+          }, true);
         }
 
         function removeItem(item) {
@@ -2753,6 +2857,7 @@
             URL.revokeObjectURL(item.url);
           });
           state.items = [];
+          state.manualOrder = false;
           els.grid.innerHTML = "";
           els.progressBox.classList.remove("visible");
           updateToolbar();
@@ -2790,10 +2895,18 @@
         // o formato nunca muda, porque o arquivo nem é reencodado.
         function outputFor(item, seq) {
           // Renomear é exclusivo da ferramenta Renomear: no modo
-          // Assinar o nome base é ignorado e cada arquivo baixa
-          // sempre com o nome original.
+          // Assinar o nome base é ignorado e cada arquivo baixa com
+          // o nome original + " Assinado" no fim (v10.15) — assim dá
+          // pra identificar a assinada na lista de nomes ao carregar
+          // no site, onde às vezes só aparecem os nomes. Se o arquivo
+          // já termina em " Assinado", não duplica.
+          // No modo Renomear nada muda: nome base + numeração
+          // sequencial (exemplo 1, 2, 3…) ou o nome original puro.
           var typed = isRenameMode() ? cleanBaseName(els.baseName.value) : "";
-          var base = typed ? typed + " " + seq : item.name.replace(/\.[^.]+$/, "");
+          var stem = item.name.replace(/\.[^.]+$/, "");
+          var base = typed ? typed + " " + seq
+            : isRenameMode() ? stem
+            : (/ Assinado$/i.test(stem) ? stem : stem + " Assinado");
           if (isRenameMode()) {
             return { name: base + originalExtension(item), type: item.file.type || "application/octet-stream" };
           }
@@ -2819,7 +2932,9 @@
         }
 
         function numberingOrder() {
-          if (!isRenameMode()) return state.items.slice();
+          // v10.15: se ele arrastou os cartões, a ordem dele é a
+          // sequência — sem prioridade por formato por cima.
+          if (!isRenameMode() || state.manualOrder) return state.items.slice();
           return state.items.slice().sort(function (a, b) {
             var pa = aspectPriority(a.w, a.h);
             var pb = aspectPriority(b.w, b.h);
@@ -2843,6 +2958,7 @@
           state.items.forEach(function (item) {
             if (item.outEl) item.outEl.textContent = (isRenameMode() ? "Renomeia pra: " : "Baixa como: ") + outputFor(item, seqFor(item)).name;
             if (item.badgeEl) item.badgeEl.textContent = isRenameMode() ? "original" : "assinada";
+            if (item.seqEl) item.seqEl.textContent = seqFor(item);
           });
           if (isRenameMode()) {
             var order = numberingOrder();
@@ -3210,7 +3326,7 @@
           if (els.signViewTitle) els.signViewTitle.textContent = rename ? "Renomear originais em lote" : "Assinar imagens em lote";
           if (els.signViewLede) els.signViewLede.innerHTML = rename
             ? "Renomeie os originais sem tocar na imagem: o arquivo volta <strong>byte a byte igual ao original</strong> — mesma qualidade, resolução e formato, só muda o nome."
-            : "Assine as artes com sua assinatura no canto inferior direito, a 85%, em qualquer formato. Os arquivos baixam com o <strong>nome original</strong> de cada imagem — pra renomear originais, use a ferramenta <strong>Renomear originais</strong> no menu lateral.";
+            : "Assine as artes com sua assinatura no canto inferior direito, a 85%, em qualquer formato. Os arquivos baixam com o <strong>nome original + “Assinado”</strong> no fim (ex.: “arte Assinado.png”) — pra renomear originais, use a ferramenta <strong>Renomear originais</strong> no menu lateral. Dá pra <strong>arrastar os cartões</strong> pra reorganizar a ordem das imagens.";
           if (els.signSteps) els.signSteps.innerHTML = rename
             ? '<li><b>1</b>Arraste as imagens</li><li><b>2</b>Dê um nome ao lote</li><li><b>3</b>Baixe tudo em ZIP ou todas sem ZIP (arquivos separados)</li>'
             : '<li><b>1</b>Arraste as imagens</li><li><b>2</b>Confira a assinatura</li><li><b>3</b>Baixe tudo em ZIP ou todas sem ZIP (arquivos separados)</li>';
@@ -3223,7 +3339,7 @@
           els.dropHint.textContent = rename
             ? "JPG, PNG ou WebP — os arquivos entram e saem idênticos, só muda o nome. Pode mandar a noite inteira de uma vez. Nada sai do seu aparelho."
             : "JPG, PNG ou WebP — pode mandar a noite inteira de uma vez, misturando 16:9, 9:16, 4:5 e outros formatos: o tamanho de cada imagem é detectado automaticamente. Nada sai do seu aparelho: o processamento é todo no navegador.";
-          els.nameHint.innerHTML = "Digite um nome aqui e os <strong>originais</strong> baixam com ele, numerados com prioridade por formato: <strong>16:9 primeiro, outros formatos no meio e 9:16 por último</strong> — ex.: <strong>Vanessa 1, Vanessa 2, Vanessa 3…</strong> — mantendo a extensão original de cada arquivo. Dentro de cada formato, vale a ordem em que você adicionou. O número final aparece em cada cartão. Vale pro download individual, pra baixar todas (sem ZIP) e pra baixar tudo em ZIP. Se deixar vazio, cada imagem mantém o nome original.";
+          els.nameHint.innerHTML = "Digite um nome aqui e os <strong>originais</strong> baixam com ele, numerados com prioridade por formato: <strong>16:9 primeiro, outros formatos no meio e 9:16 por último</strong> — ex.: <strong>Vanessa 1, Vanessa 2, Vanessa 3…</strong> — mantendo a extensão original de cada arquivo. Dentro de cada formato, vale a ordem em que você adicionou — ou <strong>arraste os cartões</strong> pra montar a sequência do seu jeito: a numeração segue a ordem arrastada. O número final aparece no selo de cada cartão. Vale pro download individual, pra baixar todas (sem ZIP) e pra baixar tudo em ZIP. Se deixar vazio, cada imagem mantém o nome original.";
           renderAllPreviews();
           refreshOutputNames();
           updateToolbar();
@@ -3432,6 +3548,15 @@
           if (/^support$/i.test(t)) return "Subscription";
           if (/^subscription$/i.test(t)) return "Subscription";
           if (/^subscriptions$/i.test(t)) return "Subscription";
+          // v10.15: "Resell"/"Resalle" (e grafias vizinhas) são o
+          // mesmo tipo — unifica em "Resell". Como tudo passa por
+          // aqui (backup importado, CSV, lançamento, edição, filtro
+          // e Analytics), os lançamentos antigos com a grafia
+          // variante são corrigidos na leitura, sem apagar venda
+          // nenhuma, e voltam "Resell" no próximo backup exportado.
+          if (/^re-?sell(e)?$/i.test(t)) return "Resell";
+          if (/^resalle$/i.test(t)) return "Resell";
+          if (/^resale$/i.test(t)) return "Resell";
           return t;
         }
         // Desconto do DA calculado SÓ em centavos inteiros, sem ponto flutuante:
@@ -3609,7 +3734,22 @@
             return true;
           } catch (e) { return false; }
         }
-        function markDirty() { if (!dirty) bannerDismissed = false; dirty = true; saveAutoLocal(); updateDirtyUI(); }
+        // v10.15: o lembrete de exportar tinha parado de aparecer depois
+        // de uma alteração (ex.: editar preset). Causa: mudanças só de
+        // interface da v10.14 (minimizar ajuda, abrir/fechar dia ou mês)
+        // também marcavam dirty e mostravam o banner; ao fechar no ×,
+        // bannerDismissed ficava ligado e, como dirty já era true, o
+        // markDirty seguinte nunca religava o lembrete. Agora:
+        // - markDirty() (alteração de verdade) sempre religa o lembrete,
+        //   mesmo se ele foi fechado antes nesta sessão;
+        // - markDirty(true) é só estado de interface: salva no
+        //   autobackup e marca dirty (beforeunload continua avisando),
+        //   mas não faz o banner pular na tela sozinho.
+        function markDirty(quiet) {
+          if (!quiet) bannerDismissed = false;
+          else if (!dirty) bannerDismissed = true;
+          dirty = true; saveAutoLocal(); updateDirtyUI();
+        }
         // v10.11: customização da assinatura persiste — o script da
         // assinatura avisa cada mudança e ela entra em DB.settings
         // (autobackup + backup .json).
@@ -5119,7 +5259,7 @@
             det.addEventListener("toggle", function () {
               if (det.open) buildDayBody();
               var ui = uiState();
-              if (ui.salesDays[day] !== det.open) { ui.salesDays[day] = det.open; markDirty(); }
+              if (ui.salesDays[day] !== det.open) { ui.salesDays[day] = det.open; markDirty(true); }
             });
             list.appendChild(det);
             syncDayCheck();
@@ -5148,7 +5288,7 @@
           $("esGross").value = saleGross(sale) ? saleGross(sale).toFixed(2) : "";
           $("esNet").value = saleNet(sale) ? saleNet(sale).toFixed(2) : "";
           var typeNorm = normalizeSaleType(sale.product) || "";
-          var known = ["PayPal", "Exclusives Fixed Price", "Exclusive Offer", "Subscription", "Commission", "Tip"];
+          var known = ["PayPal", "Exclusives Fixed Price", "Exclusive Offer", "Subscription", "Commission", "Resell", "Tip"];
           var sel = $("esProduct"), cust = $("esProductCustom");
           if (known.indexOf(typeNorm) >= 0) {
             sel.value = typeNorm; cust.value = ""; cust.hidden = true;
@@ -5857,12 +5997,12 @@
            destaques — tudo no padrão roxo/amarelo/ciano/bege e só com
            métricas que os dados dele suportam. Gráficos locais (SVG/CSS),
            sem biblioteca externa: o offline funciona sem internet. */
-        function dashVarHTML(cur, prev) {
+        function dashVarHTML(cur, prev, periodLabel) {
           if (!prev) return '<span class="var-flat">— sem base anterior</span>';
           var pct = (cur - prev) / Math.abs(prev) * 100;
           var cls = pct > 0.05 ? "var-up" : (pct < -0.05 ? "var-down" : "var-flat");
           var arrow = pct > 0.05 ? "▲ " : (pct < -0.05 ? "▼ " : "■ ");
-          return '<span class="' + cls + '">' + arrow + Math.abs(pct).toFixed(1).replace(".", ",") + '%</span> vs mês anterior';
+          return '<span class="' + cls + '">' + arrow + Math.abs(pct).toFixed(1).replace(".", ",") + '%</span> ' + esc(periodLabel || "vs mês anterior");
         }
         function dashMonthKey(offset) {
           var d = new Date();
@@ -5884,9 +6024,30 @@
           var curMk = dashMonthKey(0), prevMk = dashMonthKey(-1);
           var curRows = DB.sales.filter(function (s) { return (s.date || "").slice(0, 7) === curMk; });
           var prevRows = DB.sales.filter(function (s) { return (s.date || "").slice(0, 7) === prevMk; });
-          var curCents = centsOf(curRows), prevCents = centsOf(prevRows);
+          var curCents = centsOf(curRows);
+          // v10.15: comparação por dias equivalentes — mês pela
+          // metade contra mês cheio engana (mostrava -35% só porque
+          // dezembro tinha 18 dias). Compara 1..hoje do mês atual
+          // contra 1..hoje do mês anterior; se hoje é o último dia
+          // do mês, compara os dois meses inteiros. O período
+          // comparado aparece escrito no cartão e na tabela.
+          var nowD = new Date();
+          var curLastDay = new Date(nowD.getFullYear(), nowD.getMonth() + 1, 0).getDate();
+          var prevLastDay = new Date(nowD.getFullYear(), nowD.getMonth(), 0).getDate();
+          var monthClosed = nowD.getDate() >= curLastDay;
+          var cmpDay = monthClosed ? prevLastDay : Math.min(nowD.getDate(), prevLastDay);
+          function dayOf(s) { return parseInt((s.date || "").slice(8, 10), 10) || 0; }
+          var curCmpRows = monthClosed ? curRows : curRows.filter(function (s) { return dayOf(s) <= cmpDay; });
+          var prevCmpRows = monthClosed ? prevRows : prevRows.filter(function (s) { return dayOf(s) <= cmpDay; });
+          var curCmpCents = centsOf(curCmpRows), prevCents = centsOf(prevCmpRows);
           var curTicket = curRows.length ? curCents / curRows.length : 0;
-          var prevTicket = prevRows.length ? prevCents / prevRows.length : 0;
+          var curCmpTicket = curCmpRows.length ? curCmpCents / curCmpRows.length : 0;
+          var prevTicket = prevCmpRows.length ? prevCents / prevCmpRows.length : 0;
+          function ddmm(mk, day) { return day + "/" + mk.slice(5, 7); }
+          var cmpPeriodTxt = monthClosed
+            ? monthLabelBR(curMk) + " contra " + monthLabelBR(prevMk) + " (meses inteiros)"
+            : "1–" + ddmm(curMk, cmpDay) + " contra 1–" + ddmm(prevMk, cmpDay) + " (mesmos dias)";
+          var cmpVarTxt = monthClosed ? "vs mês anterior" : "vs 1–" + ddmm(prevMk, cmpDay) + " (mesmos dias)";
           var goal = parseFloat(DB.settings.monthlyGoalBRL) || 0;
           var curBRL = curCents / 100 * rate;
           var byBuyer = {}, byType = {}, byMonth = {}, byChar = {};
@@ -5920,9 +6081,9 @@
           var topChar = chars[0] ? charById(chars[0].id) : null;
           var html = "";
           html += '<div class="dash-kpis">' +
-            '<div class="kpi-card"><span class="kpi-lbl">Líquido do mês</span><span class="kpi-val">' + fmtBRL(curBRL) + '</span><span class="kpi-sub">' + dashVarHTML(curCents, prevCents) + '</span></div>' +
-            '<div class="kpi-card"><span class="kpi-lbl">Vendas no mês</span><span class="kpi-val">' + curRows.length + '</span><span class="kpi-sub">' + dashVarHTML(curRows.length, prevRows.length) + '</span></div>' +
-            '<div class="kpi-card"><span class="kpi-lbl">Ticket médio do mês</span><span class="kpi-val">' + fmtUSD(curTicket / 100) + '</span><span class="kpi-sub">' + dashVarHTML(curTicket, prevTicket) + '</span></div>' +
+            '<div class="kpi-card"><span class="kpi-lbl">Líquido do mês</span><span class="kpi-val">' + fmtBRL(curBRL) + '</span><span class="kpi-sub">' + dashVarHTML(curCmpCents, prevCents, cmpVarTxt) + '</span></div>' +
+            '<div class="kpi-card"><span class="kpi-lbl">Vendas no mês</span><span class="kpi-val">' + curRows.length + '</span><span class="kpi-sub">' + dashVarHTML(curCmpRows.length, prevCmpRows.length, cmpVarTxt) + '</span></div>' +
+            '<div class="kpi-card"><span class="kpi-lbl">Ticket médio do mês</span><span class="kpi-val">' + fmtUSD(curTicket / 100) + '</span><span class="kpi-sub">' + dashVarHTML(curCmpTicket, prevTicket, cmpVarTxt) + '</span></div>' +
             (goal > 0
               ? '<div class="kpi-card"><span class="kpi-lbl">Meta do mês</span><span class="kpi-val">' + Math.round(curBRL / goal * 100) + '%</span><span class="kpi-sub">' + fmtBRL(curBRL) + ' de ' + fmtBRL(goal) + '</span></div>'
               : '<div class="kpi-card"><span class="kpi-lbl">Líquido no recorte</span><span class="kpi-val">' + fmtUSD(totalCents / 100) + '</span><span class="kpi-sub">' + rows.length + ' vendas · ' + fmtBRL(totalCents / 100 * rate) + '</span></div>') +
@@ -5933,10 +6094,10 @@
           if (maxMonth <= 0) maxMonth = 1;
           html += '<section class="dash-card dash-span8"><h3>Faturamento por mês</h3><p class="hint">Líquido de cada mês no recorte. Clique numa barra pra filtrar o período nela. Ciano = mês de pico.</p><div class="dash-months">' +
             months.map(function (m) {
-              var h = Math.max(2, Math.round(m.cents / maxMonth * 118));
+              var h = Math.max(2, m.cents / maxMonth * 100);
               return '<button type="button" class="dash-month' + (peakMonth && m.key === peakMonth.key ? " peak" : "") + '" data-dash-month="' + esc(m.key) + '" title="' + esc(monthLabelBR(m.key)) + ': ' + esc(fmtUSD(m.cents / 100)) + ' · ' + m.count + ' vendas — clique pra filtrar">' +
                 '<span class="dash-month-val">' + esc(shortUSD(m.cents / 100)) + '</span>' +
-                '<span class="dash-month-bar" style="height:' + h + 'px"></span>' +
+                '<span class="dash-month-bar-wrap"><span class="dash-month-bar" style="height:' + h.toFixed(1) + '%"></span></span>' +
                 '<span class="dash-month-lbl">' + esc(monthLabelBR(m.key)) + '</span></button>';
             }).join("") + '</div></section>';
           var donut = "";
@@ -5962,18 +6123,24 @@
           var maxChar = chars.length ? chars[0].cents : 1;
           if (maxChar <= 0) maxChar = 1;
           html += '<section class="dash-card dash-span7"><h3>Vendas por personagem</h3><p class="hint">Top personagens no recorte — clique pra abrir o detalhe mês a mês.</p>' +
-            (chars.length ? chars.slice(0, 8).map(function (c) {
+            (chars.length ? '<div class="dash-hbar-list">' + chars.slice(0, 8).map(function (c) {
               var ch = charById(c.id);
               var pct = totalCents > 0 ? (c.cents / totalCents * 100) : 0;
               return '<button type="button" class="dash-hbar" data-dash-char="' + esc(c.id) + '" title="Ver ' + esc(ch.name) + ' no detalhe">' +
                 '<span class="bar-name">' + esc(ch.name) + '<span class="bar-sub">' + c.count + (c.count === 1 ? " venda" : " vendas") + '</span></span>' +
                 '<span class="bar-track"><span class="bar-fill" style="display:block; width:' + Math.max(1.5, c.cents / maxChar * 100).toFixed(1) + '%"></span></span>' +
                 '<span class="bar-val">' + fmtUSD(c.cents / 100) + ' · ' + pct.toFixed(1).replace(".", ",") + '%</span></button>';
-            }).join("") : '<p class="hint" style="margin:0">Nenhuma venda identificada por personagem no recorte.</p>') +
+            }).join("") + '</div>' : '<p class="hint" style="margin:0">Nenhuma venda identificada por personagem no recorte.</p>') +
             '</section>';
           var line = "";
           if (months.length >= 2) {
-            var W = 640, H = 190, base = 158, top = 26, pad = 14;
+            // v10.15: gráfico alto ocupando o cartão inteiro (antes:
+            // 640x190 espremido no topo, vazio enorme embaixo — print
+            // do Cris). viewBox perto da proporção real do cartão,
+            // preserveAspectRatio="none" pra preencher a altura que o
+            // cartão tiver, grade horizontal, mês marcado sob cada
+            // ponto e valor em cima de cada ponto.
+            var W = 640, H = 560, base = 488, top = 44, pad = 26;
             var maxCount = 0, peakIdx = 0;
             months.forEach(function (m, i) { if (m.count > maxCount) { maxCount = m.count; peakIdx = i; } });
             if (maxCount <= 0) maxCount = 1;
@@ -5981,17 +6148,23 @@
               return [pad + (W - 2 * pad) * (i / (months.length - 1)), base - (m.count / maxCount) * (base - top)];
             });
             var linePts = pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
-            line = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%; height:auto; display:block" role="img" aria-label="Quantidade de vendas por mês">' +
+            var grid = [0.25, 0.5, 0.75, 1].map(function (f) {
+              var gy = base - f * (base - top);
+              return '<line x1="' + pad + '" y1="' + gy.toFixed(1) + '" x2="' + (W - pad) + '" y2="' + gy.toFixed(1) + '" stroke="var(--line)" stroke-width="1" opacity="0.55"/>' +
+                '<text x="' + (pad - 5) + '" y="' + (gy + 5).toFixed(1) + '" text-anchor="end" font-size="13" fill="var(--ink-soft)" font-family="IBM Plex Mono, monospace">' + Math.round(maxCount * f) + '</text>';
+            }).join("");
+            line = '<div class="dash-chart"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Quantidade de vendas por mês">' +
+              grid +
               '<polygon points="' + linePts + ' ' + pts[pts.length - 1][0].toFixed(1) + ',' + base + ' ' + pts[0][0].toFixed(1) + ',' + base + '" fill="var(--accent2)" opacity="0.14"/>' +
-              '<polyline points="' + linePts + '" fill="none" stroke="var(--accent2)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+              '<polyline points="' + linePts + '" fill="none" stroke="var(--accent2)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
               pts.map(function (p, i) {
                 var peak = i === peakIdx;
-                return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (peak ? 6 : 3.5) + '" fill="' + (peak ? "var(--accent)" : "var(--accent2)") + '"' + (peak ? ' stroke="var(--ink)" stroke-width="1.5"' : "") + '><title>' + esc(monthLabelBR(months[i].key)) + ': ' + months[i].count + ' vendas</title></circle>' +
-                  (peak ? '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] - 12).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="bold" fill="var(--accent)" font-family="IBM Plex Mono, monospace">pico: ' + months[i].count + '</text>' : '');
+                var anchor = i === 0 ? "start" : (i === pts.length - 1 ? "end" : "middle");
+                return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (peak ? 8 : 5) + '" fill="' + (peak ? "var(--accent)" : "var(--accent2)") + '"' + (peak ? ' stroke="var(--ink)" stroke-width="2"' : "") + '><title>' + esc(monthLabelBR(months[i].key)) + ': ' + months[i].count + ' vendas</title></circle>' +
+                  '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] - 16).toFixed(1) + '" text-anchor="' + anchor + '" font-size="' + (peak ? 19 : 15) + '" font-weight="' + (peak ? "bold" : "normal") + '" fill="' + (peak ? "var(--accent)" : "var(--ink-soft)") + '" font-family="IBM Plex Mono, monospace">' + (peak ? "pico: " : "") + months[i].count + '</text>' +
+                  '<text x="' + p[0].toFixed(1) + '" y="' + (base + 30) + '" text-anchor="' + anchor + '" font-size="15" fill="var(--ink-soft)" font-family="IBM Plex Mono, monospace">' + esc(monthLabelBR(months[i].key)) + '</text>';
               }).join("") +
-              '<text x="' + pts[0][0].toFixed(1) + '" y="' + (base + 18) + '" font-size="10" fill="var(--ink-soft)" font-family="IBM Plex Mono, monospace">' + esc(monthLabelBR(months[0].key)) + '</text>' +
-              '<text x="' + pts[pts.length - 1][0].toFixed(1) + '" y="' + (base + 18) + '" text-anchor="end" font-size="10" fill="var(--ink-soft)" font-family="IBM Plex Mono, monospace">' + esc(monthLabelBR(months[months.length - 1].key)) + '</text>' +
-              '<line x1="0" y1="' + base + '" x2="' + W + '" y2="' + base + '" stroke="var(--line)"/></svg>';
+              '<line x1="' + pad + '" y1="' + base + '" x2="' + (W - pad) + '" y2="' + base + '" stroke="var(--line)" stroke-width="1.5"/></svg></div>';
           } else line = '<p class="hint" style="margin:0">Precisa de vendas em pelo menos 2 meses no recorte.</p>';
           html += '<section class="dash-card dash-span5"><h3>Quantidade de vendas por mês</h3><p class="hint">Trajetória do volume — ponto amarelo é o pico.</p>' + line + '</section>';
           var byQuarter = {};
@@ -6013,13 +6186,13 @@
           types.forEach(function (t, i) { typeColor[t.name] = PALETTE[i % PALETTE.length]; });
           html += '<section class="dash-card dash-span6"><h3>Por trimestre</h3><p class="hint">Líquido empilhado por tipo de venda, últimos trimestres do recorte.</p><div class="dash-stack">' +
             quarters.map(function (q) {
-              var totalH = Math.max(3, Math.round(q.cents / maxQ * 104));
+              var totalH = Math.max(3, q.cents / maxQ * 100);
               var segs = Object.keys(q.byType).sort(function (a, b) { return q.byType[b] - q.byType[a]; }).map(function (t) {
-                var h = q.cents > 0 ? Math.max(1, Math.round(q.byType[t] / q.cents * totalH)) : 1;
-                return '<span class="dash-stack-seg" style="height:' + h + 'px; background:' + (typeColor[t] || "var(--ink-soft)") + '" title="' + esc(t) + ': ' + esc(fmtUSD(q.byType[t] / 100)) + '"></span>';
+                var h = q.cents > 0 ? Math.max(1, q.byType[t] / q.cents * 100) : 1;
+                return '<span class="dash-stack-seg" style="height:' + h.toFixed(1) + '%; background:' + (typeColor[t] || "var(--ink-soft)") + '" title="' + esc(t) + ': ' + esc(fmtUSD(q.byType[t] / 100)) + '"></span>';
               }).join("");
               return '<div class="dash-quarter"><span class="dash-month-val">' + esc(shortUSD(q.cents / 100)) + '</span>' +
-                '<span class="dash-stack-bar" style="height:' + totalH + 'px">' + segs + '</span>' +
+                '<span class="dash-stack-bar-wrap"><span class="dash-stack-bar" style="height:' + totalH.toFixed(1) + '%">' + segs + '</span></span>' +
                 '<span class="dash-month-lbl">' + esc(q.key.replace("-", " ")) + '</span></div>';
             }).join("") + '</div></section>';
           function cmpRow(label, cur, prev, fmt) {
@@ -6032,11 +6205,11 @@
             }
             return '<tr><td>' + label + '</td><td>' + fmt(prev) + '</td><td>' + fmt(cur) + '</td><td>' + varCell + '</td></tr>';
           }
-          html += '<section class="dash-card dash-span6"><h3>Mês atual vs anterior</h3><p class="hint">' + esc(monthLabelBR(curMk)) + ' contra ' + esc(monthLabelBR(prevMk)) + ', todas as vendas.</p>' +
-            '<table class="dash-table"><thead><tr><th></th><th>' + esc(monthLabelBR(prevMk)) + '</th><th>' + esc(monthLabelBR(curMk)) + '</th><th>Variação</th></tr></thead><tbody>' +
-            cmpRow("Líquido", curCents, prevCents, function (v) { return fmtUSD(v / 100); }) +
-            cmpRow("Vendas", curRows.length, prevRows.length, function (v) { return String(v); }) +
-            cmpRow("Ticket médio", curTicket, prevTicket, function (v) { return fmtUSD(v / 100); }) +
+          html += '<section class="dash-card dash-span6"><h3>Mês atual vs anterior</h3><p class="hint">' + esc(cmpPeriodTxt) + ', todas as vendas.</p>' +
+            '<table class="dash-table"><thead><tr><th></th><th>' + esc(monthLabelBR(prevMk)) + (monthClosed ? "" : " (1–" + cmpDay + ")") + '</th><th>' + esc(monthLabelBR(curMk)) + (monthClosed ? "" : " (1–" + cmpDay + ")") + '</th><th>Variação</th></tr></thead><tbody>' +
+            cmpRow("Líquido", curCmpCents, prevCents, function (v) { return fmtUSD(v / 100); }) +
+            cmpRow("Vendas", curCmpRows.length, prevCmpRows.length, function (v) { return String(v); }) +
+            cmpRow("Ticket médio", curCmpTicket, prevTicket, function (v) { return fmtUSD(v / 100); }) +
             '</tbody></table></section>';
           var now = Date.now();
           var growth = null;
@@ -6523,7 +6696,7 @@
             det.addEventListener("toggle", function () {
               if (det.open) buildMonthBody();
               var ui = uiState();
-              if (ui.invMonths[month] !== det.open) { ui.invMonths[month] = det.open; markDirty(); }
+              if (ui.invMonths[month] !== det.open) { ui.invMonths[month] = det.open; markDirty(true); }
             });
             list.appendChild(det);
           });
@@ -8238,7 +8411,7 @@
               btn.addEventListener("click", function () {
                 var ui = uiState();
                 ui.helpCollapsed[key] = !ui.helpCollapsed[key];
-                markDirty();
+                markDirty(true);
                 applyHelpToggles();
               });
             }
